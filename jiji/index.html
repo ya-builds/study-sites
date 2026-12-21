@@ -1,0 +1,850 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>時事クイズ</title>
+<meta name="description" content="その週のニュースから作った時事クイズを1日5問、四択で。政治・経済・世界・科学・スポーツ・文化をバランスよく、出題ごとに出典と全選択肢の解説付き。" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="時事クイズ" />
+<meta property="og:description" content="その週のニュースから1日5問、四択。出典リンクと全選択肢の解説付き。" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#e9eff2; --card:#ffffff; --ink:#1b2a32; --sub:#5a6d76;
+    --accent:#2e6b8a; --accent-soft:#dce9ef; --line:#cfdde4;
+    --good:#1e7d4f; --good-bg:#e2f2e8; --bad:#b23a3a; --bad-bg:#f9e7e7;
+    --chip:#eef4f7; --shadow:0 10px 30px rgba(27,52,66,.10);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#121a1f; --card:#1c272e; --ink:#e8f0f3; --sub:#9db2bc;
+      --accent:#7fb6cf; --accent-soft:#243a45; --line:#31434d;
+      --good:#5fce96; --good-bg:#173528; --bad:#f08a8a; --bad-bg:#3a2121;
+      --chip:#24333b; --shadow:0 10px 30px rgba(0,0,0,.35);
+    }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Noto Sans JP",-apple-system,"Hiragino Kaku Gothic ProN",sans-serif;
+    line-height:1.75;-webkit-font-smoothing:antialiased;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+  .wrap{max-width:760px;margin:0 auto;padding:24px 18px 56px}
+  h1{font-family:"Zen Maru Gothic","Noto Sans JP",sans-serif;font-size:clamp(26px,6vw,36px);font-weight:900;line-height:1.3;margin:4px 0 4px}
+  .lead{color:var(--sub);font-size:14.5px;margin:0 0 14px}
+  .lead details{display:inline}
+  .lead summary{display:inline;color:var(--accent);font-weight:700;cursor:pointer}
+  .date{font-weight:700;font-size:15px;color:var(--sub)}
+  .date b{color:var(--ink);font-size:17px}
+  .tabbar{position:sticky;top:0;z-index:30;background:var(--bg);padding:10px 0 12px;border-bottom:1px solid var(--line)}
+  .tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .tab{background:var(--card);color:var(--ink);border:1.5px solid var(--line);border-radius:14px;
+    font:inherit;font-weight:900;font-size:16px;padding:10px 4px;min-height:52px;cursor:pointer}
+  .tab[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+  @media (prefers-color-scheme: dark){.tab[aria-selected="true"]{color:#0e1a20}}
+  section{margin-top:22px}
+  h2{font-family:"Zen Maru Gothic",sans-serif;font-size:19px;font-weight:900;margin:0 0 12px}
+  h3{font-size:15.5px;font-weight:900;margin:22px 0 10px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:22px 20px}
+  @media(max-width:560px){.card{padding:20px 16px}}
+  .progress-row{display:flex;align-items:center;gap:12px;margin:0 0 12px}
+  .progress{flex:1;height:10px;border-radius:999px;background:var(--accent-soft);overflow:hidden}
+  .progress-bar{height:100%;width:0;background:var(--accent);border-radius:999px;transition:width .25s}
+  .progress-label{font-size:13px;font-weight:700;color:var(--sub);white-space:nowrap}
+  .day-bar{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+  .day-btn{background:var(--card);color:var(--ink);border:1.5px solid var(--line);border-radius:999px;
+    font:inherit;font-weight:700;font-size:13px;padding:7px 13px;min-height:40px;cursor:pointer}
+  .day-btn[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+  @media (prefers-color-scheme: dark){.day-btn[aria-pressed="true"]{color:#0e1a20}}
+  .quick-row{display:flex;gap:8px;margin:0 0 16px}
+  .quick-btn{flex:1;background:var(--card);color:var(--bad);border:1.5px solid var(--bad);border-radius:14px;
+    font:inherit;font-weight:900;font-size:14.5px;padding:10px 6px;min-height:50px;cursor:pointer}
+  .quick-btn[aria-pressed="true"]{background:var(--bad-bg)}
+  .quick-btn small{display:block;font-size:11.5px;font-weight:700;color:var(--sub)}
+  .qlist{display:grid;gap:16px}
+  .meta{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+  .qno{font-family:"Zen Maru Gothic",sans-serif;font-weight:900;font-size:15px;color:var(--accent)}
+  .domain{background:var(--accent-soft);color:var(--accent);font-weight:700;font-size:12.5px;padding:3px 12px;border-radius:999px}
+  .done-mark{font-size:12.5px;font-weight:700;color:var(--sub)}
+  .bm-btn{margin-left:auto;background:var(--card);color:var(--sub);border:1.5px solid var(--line);border-radius:999px;
+    font:inherit;font-weight:700;font-size:13px;padding:7px 14px;min-height:40px;cursor:pointer}
+  .bm-btn[aria-pressed="true"]{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
+  .question{font-size:clamp(16.5px,4.2vw,19px);font-weight:700;line-height:1.8;margin:0 0 16px}
+  .choices{display:grid;gap:10px;margin:0 0 18px}
+  .choice{display:flex;align-items:flex-start;gap:12px;text-align:left;width:100%;
+    background:var(--card);color:var(--ink);border:1.5px solid var(--line);border-radius:14px;
+    padding:13px 16px;font:inherit;font-size:16px;line-height:1.6;cursor:pointer;min-height:52px}
+  .choice .mark{flex:none;width:28px;height:28px;border-radius:50%;border:1.5px solid var(--line);
+    display:grid;place-items:center;font-weight:900;font-size:14px;color:var(--sub);margin-top:1px}
+  .choice.selected{border-color:var(--accent);background:var(--accent-soft)}
+  .choice.selected .mark{background:var(--accent);border-color:var(--accent);color:#fff}
+  .choice.correct{border-color:var(--good);background:var(--good-bg)}
+  .choice.correct .mark{background:var(--good);border-color:var(--good);color:#fff}
+  .choice.wrong{border-color:var(--bad);background:var(--bad-bg)}
+  .choice.wrong .mark{background:var(--bad);border-color:var(--bad);color:#fff}
+  .choice:disabled{cursor:default;opacity:1}
+  .reveal-btn{display:block;width:100%;border:none;border-radius:14px;cursor:pointer;
+    background:var(--accent);color:#fff;font:inherit;font-weight:900;font-size:15.5px;padding:13px;min-height:50px}
+  @media (prefers-color-scheme: dark){.reveal-btn{color:#0e1a20}}
+  .answer{margin-top:18px;border-top:1.5px dashed var(--line);padding-top:16px}
+  .verdict{font-family:"Zen Maru Gothic",sans-serif;font-weight:900;font-size:18px;margin:0 0 10px}
+  .verdict.good{color:var(--good)} .verdict.bad{color:var(--bad)} .verdict.neutral{color:var(--accent)}
+  .why-list{margin:0 0 14px;padding:0;list-style:none;display:grid;gap:8px}
+  .why-list li{background:var(--chip);border-radius:12px;padding:10px 14px;font-size:14.5px;line-height:1.7}
+  .why-list b{color:var(--accent)}
+  .why-list li.is-answer b{color:var(--good)}
+  .source{font-size:13.5px;color:var(--sub);margin:0}
+  .source a{color:var(--accent);font-weight:700;padding:6px 0;display:inline-block}
+  .score{margin:16px 0 0;background:var(--accent-soft);border-radius:14px;padding:14px 18px;font-weight:700;font-size:15px;text-align:center}
+  .empty{color:var(--sub);font-size:14.5px;background:var(--card);border:1px dashed var(--line);border-radius:12px;padding:16px;margin:0}
+  .note-filter{display:flex;gap:8px;margin:0 0 14px}
+  .note-search{flex:1;min-width:0;background:var(--card);color:var(--ink);border:1.5px solid var(--line);
+    border-radius:12px;font:inherit;font-size:16px;padding:10px 12px;min-height:46px}
+  .note-filter-select{flex:0 1 40%;min-width:0;background:var(--card);color:var(--ink);border:1.5px solid var(--line);
+    border-radius:12px;font:inherit;font-size:16px;padding:10px 8px;min-height:46px}
+  .note-list{display:grid;gap:12px}
+  .note-card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+  .note-card .question{font-size:16px;margin-bottom:8px}
+  .note-answer{font-weight:900;color:var(--good);margin:0 0 6px;font-size:15px}
+  .note-your{color:var(--bad);font-weight:700;margin:0 0 6px;font-size:14px}
+  .weak-row{display:grid;grid-template-columns:76px 1fr auto;align-items:center;gap:12px;
+    background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:8px}
+  .weak-name{font-weight:700;font-size:14.5px}
+  .weak-bar{height:10px;border-radius:999px;background:var(--bad-bg);overflow:hidden}
+  .weak-fill{height:100%;background:var(--accent);border-radius:999px}
+  .weak-fill.low{background:var(--bad)}
+  .weak-num{font-size:13px;font-weight:700;color:var(--sub);white-space:nowrap}
+  .cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+  .cal-head b{font-size:15.5px}
+  .cal-nav{display:flex;gap:8px}
+  .cal-nav button{background:var(--card);color:var(--accent);border:1.5px solid var(--line);border-radius:10px;
+    font:inherit;font-weight:900;font-size:15px;min-width:44px;min-height:44px;cursor:pointer}
+  .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+  .cal .dow{text-align:center;font-size:12px;font-weight:700;color:var(--sub);padding:2px 0}
+  .cal .day{aspect-ratio:1;display:grid;place-items:center;border-radius:10px;background:var(--chip);
+    font-size:13.5px;font-weight:700;color:var(--sub);position:relative}
+  .cal .day.blank{background:transparent}
+  .cal .day.did{background:var(--accent-soft);color:var(--accent)}
+  .cal .day.today{outline:2px solid var(--accent);outline-offset:-2px}
+  .cal .day small{position:absolute;bottom:2px;font-size:9.5px;line-height:1}
+  .report{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+  .report p{margin:0 0 6px;font-size:15px}
+  .report p:last-child{margin-bottom:0}
+  .btn-row{display:flex;gap:8px}
+  .btn-row button{flex:1;background:var(--card);color:var(--accent);border:1.5px solid var(--accent);
+    border-radius:14px;font:inherit;font-weight:900;font-size:15px;padding:12px 6px;min-height:52px;cursor:pointer}
+  .status-line{font-size:13.5px;color:var(--sub);margin:10px 0 0;min-height:1.5em}
+  .confirm-box{margin-top:14px;background:var(--chip);border-radius:14px;padding:16px}
+  .confirm-box p{margin:0 0 12px;font-size:14.5px}
+  footer{margin-top:40px;color:var(--sub);font-size:12.5px;line-height:1.7}
+  [hidden]{display:none !important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="date" id="todayLine"></div>
+  <h1>時事クイズ</h1>
+  <p class="lead">その週のニュースから1日5問、四択。選択肢を選ぶと判定と解説がすぐ出ます。
+    <details><summary>くわしく</summary><span> 政治・経済・世界・科学・スポーツ・文化からバランスよく出題し、各問に出典（媒体名・日付・リンク）と全選択肢の解説を付けています。解答を見ただけでは実施済みになりません。収録は9日分（45問、2026年12月13〜21日分）で、9日で一巡します。記録はこの端末に保存されます。</span></details>
+  </p>
+
+  <div class="tabbar">
+    <div class="tabs" role="tablist" aria-label="ページ切り替え">
+      <button class="tab" role="tab" id="tab-play" aria-selected="true">実施</button>
+      <button class="tab" role="tab" id="tab-results" aria-selected="false">実績</button>
+      <button class="tab" role="tab" id="tab-settings" aria-selected="false">設定</button>
+    </div>
+  </div>
+
+  <section id="page-play">
+    <div class="progress-row">
+      <div class="progress"><div class="progress-bar" id="progressBar"></div></div>
+      <div class="progress-label" id="progressLabel"></div>
+    </div>
+    <div class="day-bar" id="dayBar" aria-label="日付の切り替え"></div>
+    <div class="quick-row">
+      <button class="quick-btn" id="weakBtn" aria-pressed="false">弱点だけ5問<small id="weakNote"></small></button>
+    </div>
+    <div class="qlist" id="qlist"></div>
+    <div class="score" id="scoreBox" hidden></div>
+  </section>
+
+  <section id="page-results" hidden>
+    <h2>間違いノート</h2>
+    <div class="note-filter">
+      <input class="note-search" id="noteSearch" type="search" placeholder="キーワードで検索" aria-label="間違いノートを検索">
+      <select class="note-filter-select" id="noteField" aria-label="分野で絞り込み">
+        <option value="">すべての分野</option>
+      </select>
+    </div>
+    <div class="note-list" id="noteList"></div>
+
+    <h3>ブックマーク</h3>
+    <div class="note-list" id="bmList"></div>
+
+    <h3>苦手・正解率</h3>
+    <div id="weakList"></div>
+
+    <h3>カレンダー</h3>
+    <div class="card">
+      <div class="cal-head">
+        <b id="calTitle"></b>
+        <div class="cal-nav">
+          <button id="calPrev" aria-label="前の月">‹</button>
+          <button id="calNext" aria-label="次の月">›</button>
+        </div>
+      </div>
+      <div class="cal" id="calGrid"></div>
+    </div>
+
+    <h3>週次レポート</h3>
+    <div class="report" id="weeklyReport"></div>
+  </section>
+
+  <section id="page-settings" hidden>
+    <h2>記録の書き出し・読み込み</h2>
+    <div class="card">
+      <div class="btn-row">
+        <button id="exportBtn">記録を書き出す</button>
+        <button id="importBtn">記録を読み込む</button>
+      </div>
+      <input type="file" id="importFile" accept=".json,application/json" hidden>
+      <div class="confirm-box" id="importConfirm" hidden>
+        <p id="importSummary"></p>
+        <div class="btn-row">
+          <button id="importYes">読み込む</button>
+          <button id="importNo">やめる</button>
+        </div>
+      </div>
+      <p class="status-line" id="ioStatus"></p>
+      <p class="status-line" id="lastExportLine"></p>
+      <p class="status-line" id="storageLine"></p>
+    </div>
+    <h3>収録について</h3>
+    <div class="card">
+      <p style="margin:0;font-size:14.5px">収録は9日分（45問、2026年12月13〜21日分）です。問題文はオリジナルで、ニュース本文は転載していません。各問の出典リンクから元の記事を確認できます。</p>
+    </div>
+  </section>
+
+  <footer>時事クイズ｜1日5問・四択・出典付き。記録はこの端末に保存されます。</footer>
+</div>
+<script>
+"use strict";
+var FIELDS = ["政治","経済","世界","科学","スポーツ","文化"];
+var QUESTIONS = [
+{id:"q01",f:"政治",q:"政府が12月18日に閣議決定した安全保障関連3文書で、今後5年間の防衛費総額はいくらとされたでしょう？",c:["約43兆円","約55兆円","約66.3兆円","約90兆円"],a:2,why:["43兆円はこれまでの計画の水準で、新しい総額ではありません。","55兆円という数字は文書に記されていません。","正解。2027〜31年度の5年間で66.3兆円とされ、これまでの計画の約1.5倍です。","約90兆円は他省庁の関連予算も含めた5年間の合計の目安で、防衛費そのものではありません。"],src:{m:"朝日新聞（Yahoo!ニュース）",d:"2026年12月18日",u:"https://news.yahoo.co.jp/articles/0538bdbdc1608d358e17f653217b9268b5508d58"}},
+{id:"q02",f:"経済",q:"日本銀行が12月18日の金融政策決定会合で決めた政策金利の誘導目標は、どれでしょう？",c:["0.75％程度","1.0％程度","1.25％程度","1.5％程度"],a:3,why:["0.75％程度は今回より前の段階の水準で、今回の決定ではありません。","1.0％程度も今回の決定ではなく、すでに過ぎた水準です。","1.25％程度は引き上げ前の水準です。","正解。1.25％程度から1.5％程度へ0.25ポイント引き上げられ、1995年以来約31年ぶりの高水準となりました。"],src:{m:"産経ニュース",d:"2026年12月18日",u:"https://www.sankei.com/article/20261218-GNHNXTILV5JFVOJUPPSROG6MNE/?outputType=asynd"}},
+{id:"q03",f:"世界",q:"米マイアミで開かれたG20首脳会議で採択された「ドラル宣言」に盛り込まれた内容は、どれでしょう？",c:["不必要な輸出規制を避けるよう各国に求めること","気候変動対策の数値目標を新たに定めること","ウクライナへの軍事支援を拡大すること","関税を一律に引き下げること"],a:0,why:["正解。重要鉱物などの安定供給が世界経済に不可欠だとして、不必要な輸出規制の自制を促す内容が入りました。","宣言は気候変動には触れていないと報じられています。","ウクライナについても宣言では触れられていません。","関税の一律引き下げは宣言の内容ではありません。"],src:{m:"中央日報日本語版（Yahoo!ニュース）",d:"2026年12月16日",u:"https://news.yahoo.co.jp/articles/53f006e41458d2096b07e4e7f036906e92af7156"}},
+{id:"q04",f:"科学",q:"日本の水星探査機「みお」について、JAXAが12月14日に発表した内容は、どれでしょう？",c:["水星への着陸に成功した","欧州の探査機から分離し、機体が正常に機能していることを確認した","地球へ帰還する軌道に入った","観測を終えて運用を終了した"],a:1,why:["みおは水星を周回して観測する探査機で、着陸はしません。","正解。12月10日に欧州宇宙機関の探査機MPOから分離し、電波を受信して正常な動作が確認されました。","みおは水星の周回軌道に入ったばかりで、地球へは戻りません。","観測はこれから始まる段階で、運用終了ではありません。"],src:{m:"日本経済新聞",d:"2026年12月14日",u:"https://www.nikkei.com/article/DGXZQOSG144400U6A211C2000000/"}},
+{id:"q05",f:"スポーツ",q:"12月17日の日本プロスポーツ大賞で大賞に選ばれたのは、誰でしょう？",c:["村上宗隆選手","桑木志帆選手","三浦璃来・木原龍一ペア","上地結衣選手"],a:2,why:["村上宗隆選手は殊勲賞に選ばれました。","桑木志帆選手も殊勲賞です。","正解。ミラノ・コルティナ五輪フィギュアスケート・ペアで日本初の金メダルを獲得した「りくりゅう」が大賞で、フィギュア界の大賞受賞は1968年の創設以来初めてでした。","上地結衣選手はNHK賞を受賞しました。"],src:{m:"日刊スポーツ",d:"2026年12月17日",u:"https://www.nikkansports.com/sports/figure/news/202612170001774.html"}},
+{id:"q06",f:"文化",q:"パリの競売で葛飾北斎の「神奈川沖浪裏」の版画が落札された額は、およそいくらだったでしょう？",c:["約4,700万円","約1億2,000万円","約2億8,000万円","約4億7,700万円"],a:3,why:["約4,700万円では落札額の10分の1ほどで、桁が違います。","約1億2,000万円という額ではありませんでした。","約2億8,000万円は落札額よりかなり低い数字です。","正解。274万3,280ユーロ（約4億7,700万円）で、日本の版画としては競売での世界最高額とされました。"],src:{m:"日本経済新聞",d:"2026年12月12日",u:"https://www.nikkei.com/article/DGXZQOCB120GA0S6A211C2000000/"}},
+{id:"q07",f:"政治",q:"安保関連3文書で、原子力潜水艦の導入についてはどう記されたでしょう？",c:["2027年度中を目途に結論を得る","直ちに建造を開始する","導入しないと明記する","2035年度までに就役させる"],a:0,why:["正解。導入の検討を明記し、2027年度中を目途に結論を得るとされました。","建造の開始が決まったわけではなく、検討段階です。","導入しないとは記されておらず、検討に踏み込んだ内容です。","就役の時期まで決められたわけではありません。"],src:{m:"朝日新聞（Yahoo!ニュース）",d:"2026年12月18日",u:"https://news.yahoo.co.jp/articles/0538bdbdc1608d358e17f653217b9268b5508d58"}},
+{id:"q08",f:"経済",q:"12月18日の東京株式市場で、日経平均株価の終値はどうなったでしょう？",c:["5万9,000円台で続落した","6万482円で、終値で6万円台を回復した","6万5,000円を超えて最高値を更新した","前日とほぼ変わらなかった"],a:1,why:["続落ではなく、前日比716円高の続伸でした。","正解。前日比716円39銭高の6万482円35銭で、終値で6万円台を回復しました。","6万5,000円には届いていません。","716円の上昇があり、ほぼ横ばいではありません。"],src:{m:"日本経済新聞",d:"2026年12月18日",u:"https://www.nikkei.com/article/DGXZQOFL186JC0Y6A211C2000000/"}},
+{id:"q09",f:"世界",q:"G20の会場で高市首相と中国の習近平国家主席が言葉を交わした際、主な話題は何だったでしょう？",c:["台湾をめぐる日本の立場","重要鉱物の輸出規制","中国で起きた地震への支援","米中関税休戦の延長"],a:2,why:["正式な首脳会談ではなく、台湾問題を議論した場ではありませんでした。","輸出規制への批判は会議の場で首相が述べたもので、立ち話の話題ではありません。","正解。約1分半の立ち話で、首相は中国・甘粛省の地震について支援が必要か尋ねたと説明しました。","関税休戦は米中首脳会談側の論点で、日中の立ち話の話題ではありません。"],src:{m:"中央日報日本語版（Yahoo!ニュース）",d:"2026年12月16日",u:"https://news.yahoo.co.jp/articles/53f006e41458d2096b07e4e7f036906e92af7156"}},
+{id:"q10",f:"科学",q:"月や火星の探査・利用の共通原則を定めた「アルテミス合意」に12月13日に署名し、79か国目の署名国となったのは、どの国でしょう？",c:["ベトナム","ウズベキスタン","トルコ","カザフスタン"],a:3,why:["ベトナムは2026年10月に78か国目として署名しました。","ウズベキスタンは2026年10月に77か国目として署名しました。","トルコは以前に署名済みで、今回の国ではありません。","正解。バイコヌール宇宙基地のあるカザフスタンが署名し、2026年の新規署名は20か国で過去最多となりました。"],src:{m:"sorae（Yahoo!ニュース）",d:"2026年12月15日",u:"https://news.yahoo.co.jp/articles/1e04b584a6b347ac238cb6f4300512219fa2e0d1"}},
+{id:"q11",f:"スポーツ",q:"スキージャンプのワールドカップで小林陵侑選手が今季初優勝したとき、通算何勝目となったでしょう？",c:["38勝目","30勝目","25勝目","42勝目"],a:0,why:["正解。ドイツでの個人第8戦で1回目146メートル、2回目134.5メートルを飛び、通算38勝目を挙げました。","30勝目はすでに超えている数字です。","25勝目もすでに超えています。","42勝目にはまだ届いていません。"],src:{m:"FNNプライムオンライン",d:"2026年12月14日",u:"https://www.fnn.jp/articles/-/1171268"}},
+{id:"q12",f:"文化",q:"大みそかの第77回NHK紅白歌合戦に特別企画で出場し、「北の国から〜遙かなる大地より〜」を披露するのは、誰でしょう？",c:["小田和正さん","さだまさしさん","松任谷由実さん","中島みゆきさん"],a:1,why:["今回の特別企画として発表されたのは小田和正さんではありません。","正解。ドラマ「北の国から」の主題歌を手がけたさだまさしさんが、23回目の出場で披露します。","松任谷由実さんの出場として発表されたものではありません。","中島みゆきさんではありません。"],src:{m:"NHK",d:"2026年12月14日",u:"https://www.nhk.or.jp/kouhaku/topics77/topics_261214-1.html"}},
+{id:"q13",f:"政治",q:"安保関連3文書の改定で、非核三原則についてはどう扱われたでしょう？",c:["「持ち込ませず」の例外を明記した","非核三原則を廃止した","「堅持する」と記し、例外の明記は見送った","三原則のうち二つだけを残した"],a:2,why:["例外の明記は検討されましたが、自民党の反発を受けて見送られました。","非核三原則は廃止されていません。","正解。「政策上の方針として堅持する」と記され、「持ち込ませず」の例外は明記されませんでした。","三原則はそのまま維持されています。"],src:{m:"産経ニュース",d:"2026年12月18日",u:"https://www.sankei.com/article/20261218-G2PQVSQDA5NARM5S7CGJX4DOSA/?outputType=asynd-theme_defence-and-security"}},
+{id:"q14",f:"経済",q:"政府・与党が調整に入った、ふるさと納税の仲介サイト事業者への手数料の上限は、最終的に何％とする方向でしょう？",c:["9％","6％","11％","3％"],a:3,why:["9％は2027年10月からの段階的な上限で、最終形ではありません。","6％は2028年10月からの上限で、最終形ではありません。","11％程度は現在の手数料の割合で、問題視されている水準です。","正解。9％、6％と段階的に下げ、2029年10月以降は3％とする方向で調整されています。"],src:{m:"東京新聞（共同通信）",d:"2026年12月14日",u:"https://www.tokyo-np.co.jp/article/534860?rct=economics"}},
+{id:"q15",f:"世界",q:"G20閉幕後に行われた日米首脳会談の時間は、およそどれくらいだったでしょう？",c:["約35分","約5分","約2時間半","行われなかった"],a:0,why:["正解。高市首相とトランプ大統領は現地時間12月15日午後、約35分間会談しました。","約5分の短い接触ではなく、正式な首脳会談が行われました。","約2時間半は、その後の米中首脳会談の長さです。","日米首脳会談は実際に開かれました。"],src:{m:"中央日報日本語版（Yahoo!ニュース）",d:"2026年12月16日",u:"https://news.yahoo.co.jp/articles/53f006e41458d2096b07e4e7f036906e92af7156"}},
+{id:"q16",f:"科学",q:"重力波の観測カタログ最新版「GWTC-6.0」で、2015年以来の検出の累計は何件になったでしょう？",c:["約290件","490件","約790件","1,000件を超えた"],a:1,why:["約290件は今回の累計より少ない数字です。","正解。新たに100件が加わり、累計は490件になりました。","約790件までは達していません。","1,000件にはまだ届いていません。"],src:{m:"LIGO（カリフォルニア工科大学）",d:"2026年12月16日",u:"https://www.ligo.caltech.edu/MIT/news/ligo20261216"}},
+{id:"q17",f:"スポーツ",q:"日本体操協会が12月18日に決めた、来秋の世界選手権男子代表の選出について、正しいのはどれでしょう？",c:["橋本大輝選手も選考会で争うことになった","代表は全員、来春の選考会で決める","橋本大輝選手は選考会を待たずに代表に選ばれた","女子の代表選考方法も同時に発表された"],a:2,why:["橋本選手は選考会を経ずに代表入りが決まりました。","残り4枠は選考で決まりますが、全員ではありません。","正解。世界選手権個人総合4連覇などの実績が評価され、橋本大輝選手は来春の選考会を待たずに代表に選出されました。","女子の代表選考方法はこの日は発表されませんでした。"],src:{m:"時事ドットコム",d:"2026年12月18日",u:"https://www.jiji.com/jc/article?k=2026121801277&g=spo"}},
+{id:"q18",f:"文化",q:"12月13日に最終回を迎えたNHK大河ドラマ「豊臣兄弟！」の期間平均世帯視聴率（関東地区）は、どれでしょう？",c:["9.5％","13.5％","8.8％","10.9％"],a:3,why:["9.5％は前作「べらぼう」の期間平均です。","13.5％は初回の視聴率で、期間最高でした。","8.8％は第43回の視聴率です。","正解。全48回の期間平均は10.9％で、前作を1.4ポイント上回りました。"],src:{m:"スポーツ報知",d:"2026年12月14日",u:"https://hochi.news/articles/20261214-OHT1T51020.html"}},
+{id:"q19",f:"政治",q:"12月18日に国連大学で開かれた式典は、日本の国連加盟から何周年の記念だったでしょう？",c:["70周年","60周年","75周年","80周年"],a:0,why:["正解。日本は1956年12月18日に国連に加盟し、2026年で70周年を迎えました。","60周年は10年前の節目です。","75周年にはまだなっていません。","80周年は10年先です。"],src:{m:"産経ニュース",d:"2026年12月18日",u:"https://www.sankei.com/article/20261218-PDCMST6ZGFKRBCHXLYAP7ZGAXQ/"}},
+{id:"q20",f:"経済",q:"国土交通省が12月18日に公表した「置き配」の指針で、指定場所に届けた後の盗難・紛失はどう扱われたでしょう？",c:["宅配事業者が全額補償する","原則として宅配事業者の補償対象外","国が補償する","通販会社が必ず補償する"],a:1,why:["全額補償とはされておらず、指定場所に置いた時点で配達完了とみなされます。","正解。配達完了後に生じた盗難・紛失や破損は、原則として宅配事業者の補償対象外と明確化されました。","国が補償する仕組みではありません。","通販会社の補償は各社の規約次第で、必ずではありません。"],src:{m:"産経ニュース",d:"2026年12月18日",u:"https://www.sankei.com/article/20261218-TLQ6DVFZJ5ISXLDC4CYSVI4H3M/"}},
+{id:"q21",f:"世界",q:"12月16日に北朝鮮が飛翔体を発射した方向と場所として、韓国軍が発表したのはどれでしょう？",c:["東海岸から日本海へ","南部の軍事境界線付近から南へ","北西部の定州周辺から黄海へ","内陸部から上空へ垂直に"],a:2,why:["日本海（東海）への発射は12月9〜10日のことで、16日は黄海方向でした。","軍事境界線付近からの発射ではありません。","正解。平安北道・定州周辺から朝鮮半島西の黄海に向け、近距離弾道ミサイルを含む飛翔体数発が発射されました。","垂直発射ではありません。"],src:{m:"聯合ニュース",d:"2026年12月16日",u:"https://m-jp.yna.co.kr/view/AJP20261216003300882?section=nk/index"}},
+{id:"q22",f:"科学",q:"NASAが12月上旬に公開したローマン宇宙望遠鏡の最初の画像は、何枚だったでしょう？",c:["1枚","3枚","12枚","7枚"],a:3,why:["1枚だけではなく、複数の天体を写した画像が公開されました。","3枚ではありません。","12枚も公開されていません。","正解。オリオン大星雲や天の川銀河の中心部など、最初の画像7枚が公開されました。"],src:{m:"宇宙旅行.com（宇宙ニュース週報）",d:"2026年12月12日",u:"https://xn--29sob207cg49a.com/calendar/space-news-weekly-dec6-12-2026/"}},
+{id:"q23",f:"スポーツ",q:"IOCが12月18日に公表した女子種目の性別確認指針で、調べる対象とされたのは何でしょう？",c:["Y染色体上のSRY遺伝子の有無","身長と体重の比率","血液中の酸素濃度","筋肉量の割合"],a:0,why:["正解。男性の特徴の発達に関わるSRY遺伝子の有無を調べ、陽性の場合は女子種目への出場を原則認めないとされました。","身長や体重の比率を調べる指針ではありません。","血液中の酸素濃度は対象ではありません。","筋肉量を測る指針ではありません。"],src:{m:"産経ニュース（共同通信）",d:"2026年12月19日",u:"https://www.sankei.com/article/20261219-35NY6VLLZZMWVNH6T52ORUY3KI/"}},
+{id:"q24",f:"文化",q:"エム・データが12月14日に発表した「2026年TVニュースランキング」の文化・芸能部門で1位となったのは、どれでしょう？",c:["Snow Manの記録更新","嵐の活動終了","カンヌ国際映画祭での日本作品の躍進","BTSの再始動"],a:1,why:["Snow Manは2位でした。","正解。「嵐活動終了、26年の歴史に幕」が露出時間8時間6分12秒で1位となりました。","カンヌ国際映画祭の話題は3位でした。","BTSの再始動は5位でした。"],src:{m:"ORICON NEWS",d:"2026年12月14日",u:"https://www.oricon.co.jp/news/2499445/full/"}},
+{id:"q25",f:"政治",q:"衆院議員定数削減法案について、12月18日の与野党協議で決まったことは、どれでしょう？",c:["12月21日に参院で審議入りする","法案は廃案になった","12月21日の審議入りは見送られた","会期を年明けまで延長する"],a:2,why:["与党は21日の審議入りを目指しましたが、折り合えませんでした。","廃案にはなっておらず、協議は続いています。","正解。野党が首相出席の集中審議の確約を求め、21日の審議入りは見送られました。会期末は23日です。","会期延長の決定は報じられていません。"],src:{m:"東京新聞",d:"2026年12月19日",u:"https://www.tokyo-np.co.jp/article/536009"}},
+{id:"q26",f:"経済",q:"総務省が12月18日に発表した2026年度12月分の特別交付税の総額は、どれでしょう？",c:["1,339億円","2,698億円","520億円","4,037億円"],a:3,why:["1,339億円は道府県分だけの額です。","2,698億円は市町村分だけの額です。","520億円は熊本県の復興基金の財源分です。","正解。道府県分と市町村分を合わせて計4,037億円を12月21日に配ると発表されました。"],src:{m:"東京新聞（共同通信）",d:"2026年12月18日",u:"https://www.tokyo-np.co.jp/article/535741"}},
+{id:"q27",f:"世界",q:"12月末で退任する国連のグテーレス事務総長について、12月16日時点の後任選びの状況は、どれでしょう？",c:["安保理の11回目の非公式投票でも候補を絞り込めなかった","後任はすでに決まっている","グテーレス氏の任期が1年延長された","後任選びは来年から始まる"],a:0,why:["正解。16日の11回目の非公式投票でも一致できず、後任未定のまま退任会見が行われました。","後任はまだ決まっていません。","任期の延長は決まっていません。","後任選びはすでに進められていますが、難航しています。"],src:{m:"日本経済新聞",d:"2026年12月17日",u:"https://www.nikkei.com/article/DGXZQOGN15BXW0V11C26A2000000/"}},
+{id:"q28",f:"科学",q:"水星探査機「みお」と欧州の探査機MPOによる2機体制の本格的な観測が始まるのは、いつ頃の予定でしょう？",c:["2026年12月から","2027年4月から","2028年1月から","すでに終了している"],a:1,why:["2026年12月は分離と準備の段階で、本格観測はまだです。","正解。アンテナの展開などの準備を経て、2027年4月から水星の磁場や大気などの観測が始まる予定です。","2028年1月より早く始まる予定です。","観測はこれからで、終了していません。"],src:{m:"東京新聞（共同通信）",d:"2026年12月14日",u:"https://www.tokyo-np.co.jp/article/534838"}},
+{id:"q29",f:"スポーツ",q:"日本サッカー協会が12月18日に発表した2027年の日程で、男子日本代表が2030年ワールドカップのアジア2次予選に臨むのは、いつからでしょう？",c:["2027年3月から","2027年6月から","2027年9月下旬から","2027年12月から"],a:2,why:["3月は国際親善試合が行われる時期です。","6月も親善試合の時期で、予選はまだ始まりません。","正解。親善試合6試合を経て、9月下旬からアジア2次予選に臨みます。","12月はアジアカップの開幕時期です。"],src:{m:"日本経済新聞",d:"2026年12月18日",u:"https://www.nikkei.com/article/DGXZQOKC18CPK0Y6A211C2000000/"}},
+{id:"q30",f:"文化",q:"東京バレエ団が12月にイタリアのトリノで達成した節目は、どれでしょう？",c:["海外公演通算500回","海外公演通算700回","創設100周年","海外公演通算800回"],a:3,why:["500回はすでに大きく超えています。","700回は2010年にミラノで達成済みです。","東京バレエ団は1964年創設で、100周年ではありません。","正解。トリノ王立歌劇場での公演初日で、海外公演通算800回を達成しました。"],src:{m:"東京新聞（共同通信）",d:"2026年12月11日",u:"https://www.tokyo-np.co.jp/article/534285"}},
+{id:"q31",f:"政治",q:"高市首相が12月18日に表明した、冬の電気・ガス料金支援の期間はどうなったでしょう？",c:["来年3月まで1か月延ばす","12月で終了する","来年6月まで延ばす","支援そのものを取りやめる"],a:0,why:["正解。来年2月までとしていた期間を1か月延ばし、3月まで続けると表明しました。","12月で終了とはならず、延長されました。","6月までの延長ではありません。","支援は継続されます。"],src:{m:"神戸新聞（共同通信）",d:"2026年12月18日",u:"https://www.kobe-np.co.jp/news/zenkoku/compact/202612/0021150525.shtml"}},
+{id:"q32",f:"経済",q:"日銀の2026年の利上げについて、正しいのはどれでしょう？",c:["今年初めての利上げだった","6月、9月に続く今年3回目で、年3回の利上げは1989年以来37年ぶり","年2回目の利上げで、10年ぶりのペースだった","利上げは見送られ、据え置きが決まった"],a:1,why:["今年初めてではなく、すでに2回実施されていました。","正解。6月、9月に続く3回目で、年3回の利上げはバブル期の1989年以来37年ぶりです。","回数も間隔も違います。","据え置きではなく、利上げが決まりました。"],src:{m:"朝日新聞",d:"2026年12月18日",u:"https://www.asahi.com/articles/ASVDK0SKXVDKULFA039M.html"}},
+{id:"q33",f:"世界",q:"グテーレス国連事務総長の任期について、正しいのはどれでしょう？",c:["1期5年で今月末に終わる","3期15年を務めた","2期10年で、2026年12月末に任期を終える","任期は2027年末まで続く"],a:2,why:["1期ではなく、2期務めました。","3期15年ではありません。","正解。2017年1月に就任し、2期10年の任期を2026年12月末で終えます。","任期は2026年末までです。"],src:{m:"日テレNEWS NNN",d:"2026年12月16日",u:"https://news.ntv.co.jp/category/international/29b26779b6614e5a93a367ec9a02d273"}},
+{id:"q34",f:"科学",q:"重力波カタログ「GWTC-6.0」に新たに加わった検出イベントは、何件でしょう？",c:["10件","50件","200件","100件"],a:3,why:["10件よりはるかに多く追加されました。","50件ではありません。","200件も追加されてはいません。","正解。第4観測期の最終部分の解析で100件が新たに加わり、累計490件になりました。"],src:{m:"LIGO（カリフォルニア工科大学）",d:"2026年12月16日",u:"https://www.ligo.caltech.edu/MIT/news/ligo20261216"}},
+{id:"q35",f:"スポーツ",q:"柔道のワールドマスターズ初日（12月18日、タジキスタン）で優勝した日本選手の組み合わせとして、正しいのはどれでしょう？",c:["女子57キロ級の大森朱莉選手と女子48キロ級の近藤美月選手","男子60キロ級の福田大和選手と女子57キロ級の大森朱莉選手","女子48キロ級の近藤美月選手と男子60キロ級の永山竜樹選手","優勝した日本選手はいなかった"],a:0,why:["正解。女子57キロ級は大森朱莉選手、48キロ級は近藤美月選手が優勝しました。","福田大和選手は男子60キロ級で準優勝でした。","永山竜樹選手は3回戦で敗退しました。","日本選手2人が優勝しています。"],src:{m:"時事ドットコム",d:"2026年12月19日",u:"https://www.jiji.com/jc/article?k=2026121900346&g=spo"}},
+{id:"q36",f:"経済",q:"2027年度の与党税制改正大綱で、電気自動車（EV）などに対する自動車税は、2028年10月以降に購入する新車についてどう変わる予定ですか。",c:["排気量に応じて課税され、EVは一律年2万5000円のままになる","車体の重さに応じて、年2万7000円から8万7800円が課される","車体の重さに関係なく、年8万7800円に一律で引き上げられる","EVについては自動車税そのものが廃止される"],a:1,why:["年2万5000円一律は現行の扱いで、新しい方式ではありません。","正解。2028年10月以降購入の新車を対象に、重量によって年2万7000〜8万7800円を課すと盛り込まれました。","8万7800円は重量別の上限額で、全車一律の金額ではありません。","廃止ではなく、重量に応じた課税方式への見直しです。"],src:{m:"時事通信（Yahoo!ニュース）",d:"2026年12月18日",u:"https://news.yahoo.co.jp/articles/4a75ce0db8d2efa43866fcf2212291e64cac868f"}},
+{id:"q37",f:"世界",q:"日本が表明し、ウクライナのゼレンスキー大統領が2026年12月19日に謝意を示した追加支援の内容として正しいものはどれですか。",c:["7億ドルを、国際通貨基金（IMF）を通じて支援する","35億ドルを、世界銀行を通じて支援する","35億ドルを、国連を通じて支援する","350億ドルを、世界銀行を通じて支援する"],a:1,why:["金額も経路も、今回日本が表明した追加支援とは異なります。","正解。片山さつき財務相が12月17日のG7財務相・中央銀行総裁会議後に、世界銀行を通じて35億ドル（約5660億円）の追加支援を実施すると明らかにしていました。","金額は合っていますが、経路は国連ではなく世界銀行です。","経路は合っていますが、金額は350億ドルではなく35億ドルです。"],src:{m:"産経ニュース（共同通信）",d:"2026年12月19日",u:"https://www.sankei.com/article/20261219-JN6H6YM74VL4VNELY73K3UBOAQ/"}},
+{id:"q38",f:"科学",q:"千葉工業大学などの研究グループが、健康な成人29人の安静時の脳波を解析して確認したことはどれですか。",c:["脳波の「波の大きさ」が、1秒先の「振動の速さ」を最もよく予測した","脳波の「振動の速さ」が、0.05〜0.1秒先の「波の大きさ」の予測に、逆向きの場合より役立った","この関係は、目を開けて運動しているときにだけ見られた","この関係は頭の前側の電極だけで見られ、後ろ側では見られなかった"],a:1,why:["予測に役立つ程度が大きかったのは逆向きで、時間も0.05〜0.1秒先でした。","正解。目を閉じて安静にしている29人の脳波で、「振動の速さ」の情報が少し先の「波の大きさ」の予測に役立つ程度は、逆向きより大きいことが分かりました。","解析したのは、目を閉じて安静にしているときの脳波です。","前側の電極でも後ろ側の電極でも共通して見られました。"],src:{m:"PR TIMES（千葉工業大学）",d:"2026年12月17日",u:"https://prtimes.jp/main/html/rd/p/000000128.000042635.html"}},
+{id:"q39",f:"スポーツ",q:"2026年12月19日にスイスのエンゲルベルクで行われたスキージャンプのワールドカップ女子個人第9戦で、丸山希選手はどんな結果でしたか。",c:["合計269.5点で2位だった","合計284.7点で今季初勝利を挙げ、通算7勝目となった","合計284.7点で優勝し、今季2勝目となった","132メートルと133メートルを飛んだが、表彰台には届かなかった"],a:1,why:["丸山選手の合計は269.5点ではなく284.7点で、優勝しました。","正解。132メートルと133メートルを飛んでいずれもトップの得点をマークし、合計284.7点で今季初勝利、通算7勝目を挙げました。","合計点は合っていますが、今季初勝利で、2勝目ではありません。","飛距離は合っていますが、両ジャンプともトップの得点で優勝し、表彰台も今季初めてでした。"],src:{m:"中日新聞Web（共同通信）",d:"2026年12月19日",u:"https://www.chunichi.co.jp/article/1355773"}},
+{id:"q40",f:"文化",q:"東京・世田谷区の五島美術館で2026年12月19日に始まった「館蔵 茶道具取合せ展」の展示の工夫として正しいものはどれですか。",c:["館内の茶室3室の床の間を原寸模型で再現し、千利休や弟子たちゆかりの茶道具など約70点を展示する","茶道具約700点を、模型を使わずに一列に並べて展示する","千利休ゆかりの品だけを10点に絞って展示する","展示は屋外の庭園だけで行い、室内には何も置かない"],a:0,why:["正解。茶室「古経楼」「松寿庵」「冨士見亭」の床の間の原寸模型をしつらえた展示室で、千利休と弟子の古田織部・細川三斎らゆかりの茶道具など約70点を展観します。会期は2027年2月7日までです。","点数は約700点ではなく約70点で、床の間の原寸模型も使われます。","利休だけでなく、古田織部や細川三斎らゆかりの品も含め約70点です。","展示室に原寸模型をしつらえて行う展覧会で、屋外だけの展示ではありません。"],src:{m:"東急・東急電鉄公式サイト",d:"2026年12月19日",u:"https://www.tokyu.co.jp/area/kaminoge/article/arti-01M9VRKQ3MJ4KJCMYNHGCPHGDD/"}},
+{id:"q41",f:"文化",q:"漫才日本一を決める「M-1グランプリ2026」の決勝が12月20日に行われました。優勝したコンビと、今年のエントリー組数の組み合わせとして正しいものはどれでしょう。",c:["豪快キャプテン／1万2663組","真空ジェシカ／1万2663組","豪快キャプテン／9863組","ちゃんぴおんず／1万2663組"],a:0,why:["正解。豪快キャプテンが22代目王者となり、優勝賞金1000万円を獲得しました。エントリーは過去最多の1万2663組でした。","真空ジェシカは最終決戦に残りましたが、審査員票は3票で、6票の豪快キャプテンに敗れました。組数は正しい数字です。","優勝コンビは合っていますが、エントリーは9863組ではなく、過去最多の1万2663組でした。","ちゃんぴおんずは敗者復活から最終決戦に進みましたが、優勝は豪快キャプテンでした。組数は正しい数字です。"],src:{m:"ORICON NEWS",d:"2026年12月20日",u:"https://www.oricon.co.jp/news/2501164/full/"}},
+{id:"q42",f:"政治",q:"12月20日に投開票された佐賀県知事選の結果として正しいものはどれでしょう。",c:["新人の吉田ゆかり氏が初当選し、投票率は50.63％だった","現職の山口祥義氏が4選し、投票率は50.63％だった","現職の山口祥義氏が3選し、投票率は33.28％だった","新人の吉田ゆかり氏が初当選し、投票率は33.28％だった"],a:1,why:["吉田ゆかり氏は元航空自衛官の新人で、現職に敗れました。投票率50.63％は正しい数字です。","正解。無所属現職の山口祥義氏が吉田ゆかり氏との一騎打ちを制して4選しました。投票率は50.63％で、前回を上回りました。","山口氏の当選は4回目です。33.28％は今回ではなく、前回選挙の投票率でした。","当選したのは現職の山口氏で、33.28％は前回の投票率です。どちらも今回の結果とは違います。"],src:{m:"朝日新聞",d:"2026年12月20日",u:"https://www.asahi.com/articles/ASVDN3QMWVDNTTHB00GM.html?iref=com_7_02"}},
+{id:"q43",f:"経済",q:"中国税関総署が12月20日に公表した貿易データで、11月のレアアース（希土類）磁石の輸出量について正しいものはどれでしょう。",c:["米国向けは前月比34.5％減の140トン、日本向けは20.3％増の678トンだった","米国向けも日本向けも前月より増え、どちらも200トンを上回った","米国向けは前月比20.3％増の678トン、日本向けは34.5％減の140トンだった","米国向けは678トンで前月比20.3％減、日本向けは140トンで34.5％増だった"],a:2,why:["米国向けと日本向けの数字が入れ替わっています。678トンは米国向け、140トンは日本向けです。","日本向けは140トンで、2カ月ぶりに200トンを下回りました。増えたのは米国向けだけです。","正解。米国向けは昨年1月以来の高水準となる678トンまで増えた一方、日本向けは140トンに減り、対日輸出規制の影響が続いているとみられます。","量は合っていますが、増減が逆です。米国向けは20.3％増、日本向けは34.5％減でした。"],src:{m:"東京新聞（共同通信）",d:"2026年12月20日",u:"https://www.tokyo-np.co.jp/article/536170"}},
+{id:"q44",f:"世界",q:"12月20日にイランの首都テヘラン近郊で起きた車両爆発について、報道内容として正しいものはどれでしょう。",c:["テヘラン西方のサファダシュトで車両が爆発して2人が死亡し、イランの半官営メディアは「暗殺」と報じたが、公式な確認はなく司法当局が調査を指示した","イラン政府が公式に「暗殺」と確認し、実行した組織の名前も発表した","爆発で10人が死亡し、イスラエルが犯行声明を出した","爆発はテヘラン市中心部の政府庁舎で起き、けが人は出なかった"],a:0,why:["正解。死亡したのは民間技術会社の幹部と運転手と報じられましたが、身元や爆発の原因は公式には確認されておらず、司法当局が調査を指示しました。","「暗殺」と報じたのは半官営メディアで、公式な確認はありません。実行組織の発表もありません。","死亡者は2人と報じられています。イスラエルの犯行声明も報じられていません。","現場はテヘラン西方のサファダシュトで、2人が死亡したと報じられています。"],src:{m:"Reuters",d:"2026年12月20日",u:"https://www.reuters.com/world/middle-east/two-killed-vehicle-explosion-near-irans-capital-2026-12-20/"}},
+{id:"q45",f:"科学",q:"北海道大学などの研究チームが、海藻の色素フコキサンチンの分子の形（Z型）の割合を変えた3種類の餌をマウスに1週間与えた実験で分かったことはどれでしょう。",c:["Z型の割合が高いほど、血中や臓器のカロテノイド濃度は低くなった","分子の形による違いは、血中でも臓器でもまったく見られなかった","人でも同じ実験を行い、Z型の割合が高いほど吸収がよいことが確認された","Z型の割合が高いほど、血中や臓器のカロテノイド濃度が高く、糞便中の濃度は低かった"],a:3,why:["結果は逆です。Z型の割合が高い餌ほど、血中や臓器のカロテノイド濃度は高くなりました。","違いは確認されました。Z型の割合に応じて、血中・臓器・糞便中の濃度が変わりました。","実験はマウスで行われたもので、人での吸収は調べていません。","正解。Z型比率2.0％・34.4％・69.9％の餌を比べると、Z型が多いほど体内に取り込まれやすく、糞便中に出る量は減りました。調理や加工で分子の形が変わることに着目した研究です。"],src:{m:"北海道大学大学院水産科学研究院",d:"2026年12月16日",u:"https://fish-hokudai-bfmc-en.labby.jp/news/detail/8834"}}
+];
+var SET_DATES = ["2026-12-13","2026-12-14","2026-12-15","2026-12-16","2026-12-17","2026-12-18","2026-12-19","2026-12-20","2026-12-21"];
+var LS_KEY = "shi-shi-kuizu-v1";
+var LS_BACKUP_KEY = "shi-shi-kuizu-v1-backup";
+var IDB_NAME = "shi-shi-kuizu-db";
+var IDB_STORE = "kv";
+var IDB_KEY = "state-v1";
+var reconciled = false;      // IndexedDBとの突き合わせが終わったか
+var idbAvailable = !!window.indexedDB;
+var userTouchedAt = 0;       // この画面でユーザーが記録を変更した時刻
+var explicitEmptyAt = 0;     // ユーザーが明示的に記録を空にした時刻（読み込み等）
+var state = loadInitialState();
+var viewMode = "day"; // day | weak
+var viewDay = todaySetIndex();
+var weakSet = [];
+var revealed = {};
+var calCursor = null;
+
+// ---- 記録の保存（localStorage + IndexedDB の二重保存） ----
+// 片方が消えたり壊れたりしても、もう片方から復元する。
+// 空の記録で既存の記録を上書きしない（明示的な読み込み・操作の場合を除く）。
+function emptyState(){ return {answers:{}, bookmarks:[], lastExport:null, updatedAt:0}; }
+function normalizeState(raw){
+  if(!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+  var src = raw;
+  if(src.data && typeof src.data === "object" && !src.answers) src = src.data;
+  var answers = src.answers || src.records || src.history || null;
+  if(!answers){
+    // 回答マップそのものを保存していた古い形式
+    var keys = Object.keys(src);
+    var looks = keys.length > 0 && keys.every(function(k){
+      var v = src[k];
+      return v && typeof v === "object" && ("choice" in v || "correct" in v);
+    });
+    if(looks) answers = src; else return null;
+  }
+  if(typeof answers !== "object" || Array.isArray(answers)) return null;
+  var clean = {};
+  Object.keys(answers).forEach(function(id){
+    var a = answers[id];
+    if(a && typeof a === "object" && typeof a.choice === "number"){
+      clean[id] = {choice:a.choice, correct:!!a.correct, at:a.at || null};
+    } else if(typeof a === "number"){
+      var q = qById(id);
+      clean[id] = {choice:a, correct:q ? a === q.a : false, at:null};
+    }
+  });
+  var bookmarks = [];
+  if(Array.isArray(src.bookmarks)){
+    bookmarks = src.bookmarks.filter(function(id){ return typeof id === "string"; });
+  } else if(src.bookmarks && typeof src.bookmarks === "object"){
+    bookmarks = Object.keys(src.bookmarks).filter(function(id){ return src.bookmarks[id]; });
+  }
+  var lastExport = src.lastExport || null;
+  var updatedAt = (typeof src.updatedAt === "number") ? src.updatedAt : 0;
+  if(!updatedAt){
+    // 更新日時を持たない古い形式は、回答・書き出しの時刻から推定する
+    if(lastExport) updatedAt = Math.max(updatedAt, Date.parse(lastExport) || 0);
+    Object.keys(clean).forEach(function(id){
+      if(clean[id].at) updatedAt = Math.max(updatedAt, Date.parse(clean[id].at) || 0);
+    });
+  }
+  return {answers:clean, bookmarks:bookmarks, lastExport:lastExport, updatedAt:updatedAt};
+}
+function isEmptyState(s){
+  return !s || (Object.keys(s.answers).length === 0 && s.bookmarks.length === 0);
+}
+function stateCount(s){ return s ? Object.keys(s.answers).length + s.bookmarks.length : 0; }
+function pickBest(candidates){
+  var list = candidates.filter(Boolean);
+  if(!list.length) return null;
+  var nonEmpty = list.filter(function(s){ return !isEmptyState(s); });
+  if(nonEmpty.length) list = nonEmpty; // 空の記録より中身のある記録を優先
+  list.sort(function(x, y){
+    if((y.updatedAt || 0) !== (x.updatedAt || 0)) return (y.updatedAt || 0) - (x.updatedAt || 0);
+    return stateCount(y) - stateCount(x);
+  });
+  return list[0];
+}
+function readLSState(key){
+  try{
+    var raw = localStorage.getItem(key);
+    if(!raw) return null;
+    return normalizeState(JSON.parse(raw));
+  }catch(e){ return null; }
+}
+function legacyCandidates(){
+  // 古い保存キー（バージョン違い等）が残っていたら読み直す
+  var out = [];
+  try{
+    for(var i = 0; i < localStorage.length; i++){
+      var key = localStorage.key(i);
+      if(!key || key === LS_KEY || key === LS_BACKUP_KEY) continue;
+      if(key.indexOf("shi-shi-kuizu") < 0 && key.indexOf("jiji") < 0) continue;
+      var s = readLSState(key);
+      if(s) out.push(s);
+    }
+  }catch(e){}
+  return out;
+}
+function loadInitialState(){
+  var best = pickBest([readLSState(LS_KEY), readLSState(LS_BACKUP_KEY)].concat(legacyCandidates()));
+  return best || emptyState();
+}
+function writeLSState(s){
+  try{
+    var text = JSON.stringify(s);
+    localStorage.setItem(LS_KEY, text);
+    localStorage.setItem(LS_BACKUP_KEY, text);
+  }catch(e){}
+}
+function idbOpen(){
+  return new Promise(function(resolve, reject){
+    if(!window.indexedDB){ reject(new Error("no idb")); return; }
+    var req = indexedDB.open(IDB_NAME, 1);
+    req.onupgradeneeded = function(){
+      if(!req.result.objectStoreNames.contains(IDB_STORE)) req.result.createObjectStore(IDB_STORE);
+    };
+    req.onsuccess = function(){ resolve(req.result); };
+    req.onerror = function(){ reject(req.error); };
+    req.onblocked = function(){ reject(new Error("blocked")); };
+  });
+}
+function idbGetState(){
+  return idbOpen().then(function(db){
+    return new Promise(function(resolve){
+      try{
+        var req = db.transaction(IDB_STORE, "readonly").objectStore(IDB_STORE).get(IDB_KEY);
+        req.onsuccess = function(){ db.close(); resolve(normalizeState(req.result)); };
+        req.onerror = function(){ db.close(); resolve(null); };
+      }catch(e){ try{ db.close(); }catch(_){} resolve(null); }
+    });
+  }).catch(function(){ idbAvailable = false; return null; });
+}
+function idbPutState(s){
+  var snapshot = JSON.parse(JSON.stringify(s));
+  return idbOpen().then(function(db){
+    return new Promise(function(resolve){
+      try{
+        var tx = db.transaction(IDB_STORE, "readwrite");
+        tx.objectStore(IDB_STORE).put(snapshot, IDB_KEY);
+        tx.oncomplete = function(){ db.close(); resolve(true); };
+        tx.onerror = function(){ db.close(); resolve(false); };
+      }catch(e){ try{ db.close(); }catch(_){} resolve(false); }
+    });
+  }).catch(function(){ idbAvailable = false; return false; });
+}
+function persistState(s, opts){
+  opts = opts || {};
+  if(isEmptyState(s) && !opts.allowEmpty){
+    // 空の記録で既存の記録を消さない
+    var stored = pickBest([readLSState(LS_KEY), readLSState(LS_BACKUP_KEY)]);
+    if(stored && !isEmptyState(stored)) return false;
+  }
+  writeLSState(s);
+  // 起動直後の突き合わせが終わるまではIndexedDBを上書きしない
+  // （復元前の空・古い状態で上書きしてしまうのを防ぐ）
+  if(reconciled || opts.forceIDB) idbPutState(s);
+  return true;
+}
+function saveState(allowEmpty, forceIDB){
+  state.updatedAt = Date.now();
+  userTouchedAt = state.updatedAt;
+  if(allowEmpty && isEmptyState(state)) explicitEmptyAt = state.updatedAt;
+  persistState(state, {allowEmpty:!!allowEmpty, forceIDB:!!forceIDB});
+}
+function mergeStates(base, overlay){
+  var merged = emptyState();
+  [base, overlay].forEach(function(s){
+    Object.keys(s.answers).forEach(function(id){
+      var cur = merged.answers[id], next = s.answers[id];
+      if(!cur || (Date.parse(next.at || 0) || 0) >= (Date.parse(cur.at || 0) || 0)) merged.answers[id] = next;
+    });
+    s.bookmarks.forEach(function(id){
+      if(merged.bookmarks.indexOf(id) < 0) merged.bookmarks.push(id);
+    });
+    if(s.lastExport && (!merged.lastExport || s.lastExport > merged.lastExport)) merged.lastExport = s.lastExport;
+    merged.updatedAt = Math.max(merged.updatedAt, s.updatedAt || 0);
+  });
+  return merged;
+}
+function reconcileStorage(){
+  if(navigator.storage && navigator.storage.persist){
+    try{ navigator.storage.persist().catch(function(){}); }catch(e){}
+  }
+  idbGetState().then(function(idbState){
+    var lsState = pickBest([readLSState(LS_KEY), readLSState(LS_BACKUP_KEY)].concat(legacyCandidates()));
+    var winner = pickBest([lsState, idbState]);
+    reconciled = true;
+    if(winner && !isEmptyState(winner)){
+      if(isEmptyState(state)){
+        if(explicitEmptyAt > (winner.updatedAt || 0)){
+          // ユーザーが明示的に空にした直後なら復元しない
+          persistState(state, {allowEmpty:true, forceIDB:true});
+        } else {
+          state = winner; // 片方が消えていた場合はもう片方から復元
+          persistState(state, {forceIDB:true});
+        }
+      } else if(userTouchedAt > (winner.updatedAt || 0)){
+        // 突き合わせ中にユーザーが回答した場合は両方を残す
+        state = mergeStates(winner, state);
+        state.updatedAt = Date.now();
+        persistState(state, {forceIDB:true});
+      } else if((winner.updatedAt || 0) > (state.updatedAt || 0) ||
+                ((winner.updatedAt || 0) === (state.updatedAt || 0) && stateCount(winner) > stateCount(state))){
+        state = winner; // 両方ある場合は新しい方を使う
+        persistState(state, {forceIDB:true});
+      } else {
+        persistState(state, {forceIDB:true}); // 現在の記録を両方へそろえる
+      }
+    } else if(!isEmptyState(state)){
+      persistState(state, {forceIDB:true});
+    }
+    renderPlay(); renderResults(); renderSettings();
+  });
+}
+window.addEventListener("pagehide", function(){
+  if(reconciled && !isEmptyState(state)) persistState(state, {forceIDB:true});
+});
+window.addEventListener("storage", function(ev){
+  // 別のタブで更新されたら、新しい方を取り込む
+  if(ev.key !== LS_KEY || !ev.newValue) return;
+  var incoming = null;
+  try{ incoming = normalizeState(JSON.parse(ev.newValue)); }catch(e){}
+  if(incoming && !isEmptyState(incoming) && (incoming.updatedAt || 0) > (state.updatedAt || 0)){
+    state = incoming;
+    if(reconciled) idbPutState(state);
+    renderPlay(); renderResults(); renderSettings();
+  }
+});
+function qById(id){ for(var i=0;i<QUESTIONS.length;i++) if(QUESTIONS[i].id===id) return QUESTIONS[i]; return null; }
+function dayQuestions(d){ return QUESTIONS.slice(d*5, d*5+5); }
+function todaySetIndex(){
+  var base = new Date(2026,11,13); var now = new Date();
+  var t = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  var diff = Math.round((t - base)/86400000);
+  var n = SET_DATES.length;
+  return ((diff % n) + n) % n;
+}
+function fmtDate(d){
+  var w = ["日","月","火","水","木","金","土"][d.getDay()];
+  return d.getFullYear()+"年"+(d.getMonth()+1)+"月"+d.getDate()+"日（"+w+"）";
+}
+function esc(s){ return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
+var MARKS = ["ア","イ","ウ","エ"];
+
+function currentList(){
+  if(viewMode==="weak") return weakSet.map(qById).filter(Boolean);
+  return dayQuestions(viewDay);
+}
+function renderDayBar(){
+  var bar = document.getElementById("dayBar"); bar.innerHTML = "";
+  var todayIdx = todaySetIndex();
+  SET_DATES.forEach(function(ds,i){
+    var b = document.createElement("button");
+    b.className = "day-btn";
+    var parts = ds.split("-");
+    b.textContent = (i===todayIdx ? "今日 " : "") + Number(parts[1])+"/"+Number(parts[2])+"分";
+    b.setAttribute("aria-pressed", (viewMode==="day" && viewDay===i) ? "true":"false");
+    b.onclick = function(){ viewMode="day"; viewDay=i; renderPlay(); };
+    bar.appendChild(b);
+  });
+  var wb = document.getElementById("weakBtn");
+  wb.setAttribute("aria-pressed", viewMode==="weak" ? "true":"false");
+  var wrongCount = Object.keys(state.answers).filter(function(id){ return !state.answers[id].correct; }).length;
+  document.getElementById("weakNote").textContent = wrongCount ? "間違い "+wrongCount+"問から抽出" : "間違い・苦手分野から抽出";
+}
+function renderPlay(){
+  renderDayBar();
+  var list = currentList();
+  var done = list.filter(function(q){ return state.answers[q.id]; }).length;
+  document.getElementById("progressBar").style.width = (list.length? Math.round(done/list.length*100):0)+"%";
+  document.getElementById("progressLabel").textContent = "実施済み "+done+" / "+list.length+"問";
+  var box = document.getElementById("qlist"); box.innerHTML = "";
+  if(!list.length){
+    box.innerHTML = '<p class="empty">まだ弱点がありません。今日の5問を解くと、間違いや苦手分野から抽出できるようになります。</p>';
+  }
+  list.forEach(function(q,idx){ box.appendChild(questionCard(q,idx)); });
+  var answered = list.filter(function(q){ return state.answers[q.id]; });
+  var score = document.getElementById("scoreBox");
+  if(list.length && answered.length===list.length){
+    var correct = answered.filter(function(q){ return state.answers[q.id].correct; }).length;
+    score.hidden = false;
+    score.textContent = "この5問は "+correct+" / "+list.length+"問 正解でした。";
+  } else score.hidden = true;
+}
+function questionCard(q,idx){
+  var card = document.createElement("div"); card.className = "card";
+  var ans = state.answers[q.id];
+  var isRevealed = !!revealed[q.id];
+  var bm = state.bookmarks.indexOf(q.id) >= 0;
+  var html = '<div class="meta"><span class="qno">第'+(idx+1)+'問</span>'
+    + '<span class="domain">'+esc(q.f)+'</span>'
+    + (ans ? '<span class="done-mark">実施済み・'+(ans.correct?"正解":"不正解")+'</span>' : '<span class="done-mark">未実施</span>')
+    + '<button class="bm-btn" aria-pressed="'+bm+'">'+(bm?"★ ブックマーク済み":"☆ ブックマーク")+'</button></div>'
+    + '<p class="question">'+esc(q.q)+'</p><div class="choices">';
+  q.c.forEach(function(choice,i){
+    var cls = "choice";
+    if(isRevealed){
+      if(i===q.a) cls += " correct";
+      else if(ans && ans.choice===i) cls += " wrong";
+    } else if(ans && ans.choice===i) cls += " selected";
+    html += '<button class="'+cls+'" data-i="'+i+'"'+(isRevealed?" disabled":"")+'>'
+      + '<span class="mark">'+MARKS[i]+'</span><span>'+esc(choice)+'</span></button>';
+  });
+  html += '</div>';
+  if(!isRevealed) html += '<button class="reveal-btn">答えと解説を見る</button>';
+  html += '<div class="answer"'+(isRevealed?"":" hidden")+'>';
+  if(isRevealed){
+    if(!ans) html += '<p class="verdict neutral">答えは '+MARKS[q.a]+'（未実施のままです）</p>';
+    else if(ans.correct) html += '<p class="verdict good">正解！ 答えは '+MARKS[q.a]+'</p>';
+    else html += '<p class="verdict bad">不正解。答えは '+MARKS[q.a]+'</p>';
+    html += '<ul class="why-list">';
+    q.c.forEach(function(choice,i){
+      html += '<li'+(i===q.a?' class="is-answer"':'')+'><b>'+MARKS[i]+'．'+esc(choice)+'</b><br>'+esc(q.why[i])+'</li>';
+    });
+    html += '</ul>';
+    html += '<p class="source">出典：'+esc(q.src.m)+'（'+esc(q.src.d)+'）<br><a href="'+esc(q.src.u)+'" target="_blank" rel="noopener">元の記事を読む</a></p>';
+  }
+  html += '</div>';
+  card.innerHTML = html;
+  card.querySelector(".bm-btn").onclick = function(){
+    var i = state.bookmarks.indexOf(q.id);
+    if(i>=0) state.bookmarks.splice(i,1); else state.bookmarks.push(q.id);
+    saveState(true); renderPlay(); renderResults();
+  };
+  card.querySelectorAll(".choice").forEach(function(btn){
+    btn.onclick = function(){
+      var i = Number(btn.getAttribute("data-i"));
+      state.answers[q.id] = {choice:i, correct:i===q.a, at:new Date().toISOString()};
+      revealed[q.id] = true;
+      saveState(); renderPlay(); renderResults();
+    };
+  });
+  var rb = card.querySelector(".reveal-btn");
+  if(rb) rb.onclick = function(){ revealed[q.id]=true; renderPlay(); };
+  return card;
+}
+function pickWeak(){
+  var wrong = [], unanswered = [], rest = [];
+  QUESTIONS.forEach(function(q){
+    var a = state.answers[q.id];
+    if(a && !a.correct) wrong.push(q.id);
+    else if(!a) unanswered.push(q.id);
+    else rest.push(q.id);
+  });
+  // 苦手分野（正解率の低い順）の未実施を優先
+  var stats = fieldStats();
+  unanswered.sort(function(x,y){
+    var fx = stats[qById(x).f], fy = stats[qById(y).f];
+    var rx = fx.done? fx.correct/fx.done : 1, ry = fy.done? fy.correct/fy.done : 1;
+    return rx-ry;
+  });
+  var pool = wrong.concat(unanswered).concat(rest);
+  return pool.slice(0,5);
+}
+function fieldStats(){
+  var stats = {};
+  FIELDS.forEach(function(f){ stats[f]={done:0,correct:0,total:0}; });
+  QUESTIONS.forEach(function(q){
+    stats[q.f].total++;
+    var a = state.answers[q.id];
+    if(a){ stats[q.f].done++; if(a.correct) stats[q.f].correct++; }
+  });
+  return stats;
+}
+function noteCard(q, showYour){
+  var a = state.answers[q.id];
+  var html = '<div class="meta"><span class="domain">'+esc(q.f)+'</span></div>'
+    + '<p class="question">'+esc(q.q)+'</p>';
+  if(showYour && a) html += '<p class="note-your">あなたの答え：'+MARKS[a.choice]+'．'+esc(q.c[a.choice])+'</p>';
+  html += '<p class="note-answer">正解：'+MARKS[q.a]+'．'+esc(q.c[q.a])+'</p>'
+    + '<p class="source">出典：'+esc(q.src.m)+'（'+esc(q.src.d)+'） <a href="'+esc(q.src.u)+'" target="_blank" rel="noopener">元の記事を読む</a></p>';
+  var div = document.createElement("div"); div.className="note-card"; div.innerHTML=html;
+  return div;
+}
+function renderResults(){
+  // 間違いノート
+  var kw = document.getElementById("noteSearch").value.trim();
+  var field = document.getElementById("noteField").value;
+  var wrong = QUESTIONS.filter(function(q){
+    var a = state.answers[q.id];
+    if(!a || a.correct) return false;
+    if(field && q.f!==field) return false;
+    if(kw && (q.q+q.c.join("")+q.f).indexOf(kw)<0) return false;
+    return true;
+  }).sort(function(x,y){ return state.answers[y.id].at < state.answers[x.id].at ? -1 : 1; });
+  var nl = document.getElementById("noteList"); nl.innerHTML="";
+  if(!wrong.length) nl.innerHTML = '<p class="empty">間違えた問題はまだありません。</p>';
+  wrong.forEach(function(q){ nl.appendChild(noteCard(q,true)); });
+  // ブックマーク
+  var bl = document.getElementById("bmList"); bl.innerHTML="";
+  var bms = state.bookmarks.map(qById).filter(Boolean);
+  if(!bms.length) bl.innerHTML = '<p class="empty">ブックマークした問題はまだありません。</p>';
+  bms.forEach(function(q){ bl.appendChild(noteCard(q,false)); });
+  // 苦手・正解率
+  var stats = fieldStats();
+  var wl = document.getElementById("weakList"); wl.innerHTML="";
+  FIELDS.slice().sort(function(x,y){
+    var rx = stats[x].done? stats[x].correct/stats[x].done : 2;
+    var ry = stats[y].done? stats[y].correct/stats[y].done : 2;
+    return rx-ry;
+  }).forEach(function(f){
+    var s = stats[f];
+    var rate = s.done? Math.round(s.correct/s.done*100) : null;
+    var row = document.createElement("div"); row.className="weak-row";
+    row.innerHTML = '<span class="weak-name">'+esc(f)+'</span>'
+      + '<span class="weak-bar"><span class="weak-fill'+(rate!==null&&rate<60?" low":"")+'" style="display:block;width:'+(rate===null?0:rate)+'%"></span></span>'
+      + '<span class="weak-num">'+(rate===null? "未実施" : rate+"％（"+s.correct+"/"+s.done+"問）")+'</span>';
+    wl.appendChild(row);
+  });
+  renderCalendar();
+  renderWeekly();
+}
+function renderCalendar(){
+  var now = new Date();
+  if(!calCursor) calCursor = new Date(now.getFullYear(), now.getMonth(), 1);
+  var y = calCursor.getFullYear(), m = calCursor.getMonth();
+  document.getElementById("calTitle").textContent = y+"年"+(m+1)+"月";
+  var counts = {};
+  Object.keys(state.answers).forEach(function(id){
+    var d = new Date(state.answers[id].at);
+    var key = d.getFullYear()+"-"+d.getMonth()+"-"+d.getDate();
+    counts[key] = (counts[key]||0)+1;
+  });
+  var grid = document.getElementById("calGrid"); grid.innerHTML="";
+  ["日","月","火","水","木","金","土"].forEach(function(d){
+    var el=document.createElement("div"); el.className="dow"; el.textContent=d; grid.appendChild(el);
+  });
+  var first = new Date(y,m,1).getDay();
+  var days = new Date(y,m+1,0).getDate();
+  for(var i=0;i<first;i++){ var b=document.createElement("div"); b.className="day blank"; grid.appendChild(b); }
+  for(var d=1; d<=days; d++){
+    var el=document.createElement("div"); el.className="day";
+    var key = y+"-"+m+"-"+d;
+    if(counts[key]){ el.classList.add("did"); el.innerHTML = d+"<small>"+counts[key]+"問</small>"; }
+    else el.textContent = d;
+    if(y===now.getFullYear() && m===now.getMonth() && d===now.getDate()) el.classList.add("today");
+    grid.appendChild(el);
+  }
+}
+function renderWeekly(){
+  var now = new Date(); var from = new Date(now.getFullYear(),now.getMonth(),now.getDate()-6);
+  var done=0, correct=0, days={};
+  Object.keys(state.answers).forEach(function(id){
+    var a = state.answers[id]; var d = new Date(a.at);
+    if(d>=from){ done++; if(a.correct) correct++; days[d.getFullYear()+"-"+d.getMonth()+"-"+d.getDate()]=1; }
+  });
+  var totalDone = Object.keys(state.answers).length;
+  var totalCorrect = Object.keys(state.answers).filter(function(id){return state.answers[id].correct;}).length;
+  var el = document.getElementById("weeklyReport");
+  if(!totalDone){ el.innerHTML = "<p>まだ記録がありません。今日の5問から始めましょう。</p>"; return; }
+  el.innerHTML = "<p>直近7日間："+done+"問実施・正解"+correct+"問（正解率"+(done?Math.round(correct/done*100):0)+"％）・実施した日 "+Object.keys(days).length+"日</p>"
+    + "<p>累計："+totalDone+" / "+QUESTIONS.length+"問実施・正解"+totalCorrect+"問（正解率"+Math.round(totalCorrect/totalDone*100)+"％）</p>";
+}
+function renderSettings(){
+  var el = document.getElementById("lastExportLine");
+  el.textContent = state.lastExport ? "最後の書き出し："+fmtDate(new Date(state.lastExport)) : "最後の書き出し：まだありません";
+  document.getElementById("storageLine").textContent = idbAvailable
+    ? "記録はこの端末に二重に保存されています。ホーム画面に追加して開くと、さらに消えにくくなります。"
+    : "記録はこの端末に保存されています。ホーム画面に追加して開くと、消えにくくなります。";
+}
+function switchPage(name){
+  ["play","results","settings"].forEach(function(p){
+    document.getElementById("page-"+p).hidden = p!==name;
+    document.getElementById("tab-"+p).setAttribute("aria-selected", p===name ? "true":"false");
+  });
+  if(name==="results") renderResults();
+  if(name==="settings") renderSettings();
+  window.scrollTo(0,0);
+}
+document.getElementById("tab-play").onclick = function(){ switchPage("play"); };
+document.getElementById("tab-results").onclick = function(){ switchPage("results"); };
+document.getElementById("tab-settings").onclick = function(){ switchPage("settings"); };
+document.getElementById("weakBtn").onclick = function(){
+  if(viewMode==="weak"){ viewMode="day"; }
+  else { weakSet = pickWeak(); viewMode="weak"; }
+  renderPlay();
+};
+document.getElementById("noteSearch").addEventListener("input", renderResults);
+document.getElementById("noteField").addEventListener("change", renderResults);
+document.getElementById("calPrev").onclick = function(){ calCursor = new Date(calCursor.getFullYear(), calCursor.getMonth()-1, 1); renderCalendar(); };
+document.getElementById("calNext").onclick = function(){ calCursor = new Date(calCursor.getFullYear(), calCursor.getMonth()+1, 1); renderCalendar(); };
+
+// 記録の書き出し・読み込み
+document.getElementById("exportBtn").onclick = function(){
+  var now = new Date();
+  var pad = function(n){ return (n<10?"0":"")+n; };
+  var fname = "jiji-quiz-records-"+now.getFullYear()+pad(now.getMonth()+1)+pad(now.getDate())+".json";
+  var payload = {app:"shi-shi-kuizu", version:1, exportedAt:now.toISOString(), answers:state.answers, bookmarks:state.bookmarks};
+  var text = JSON.stringify(payload,null,2);
+  function markExported(){
+    state.lastExport = new Date().toISOString(); saveState();
+    document.getElementById("ioStatus").textContent = "書き出しました（"+fname+"）。";
+    renderSettings();
+  }
+  function download(){
+    var blob = new Blob([text], {type:"application/json"});
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = fname;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1000);
+    markExported();
+  }
+  var file = null;
+  try{ file = new File([text], fname, {type:"application/json"}); }catch(e){}
+  if(file && navigator.share && navigator.canShare && navigator.canShare({files:[file]})){
+    navigator.share({files:[file]}).then(markExported).catch(function(err){
+      if(err && err.name === "AbortError"){
+        document.getElementById("ioStatus").textContent = "書き出しをやめました。";
+      }else{
+        download();
+      }
+    });
+    return;
+  }
+  download();
+};
+var pendingImport = null;
+document.getElementById("importBtn").onclick = function(){ document.getElementById("importFile").click(); };
+document.getElementById("importFile").addEventListener("change", function(ev){
+  var file = ev.target.files[0]; ev.target.value = "";
+  if(!file) return;
+  file.text().then(function(text){
+    try{
+      var data = JSON.parse(text);
+      if(!data || typeof data.answers!=="object" || data.answers===null) throw new Error("bad");
+      pendingImport = data;
+      var n = Object.keys(data.answers).length;
+      var bm = Array.isArray(data.bookmarks)? data.bookmarks.length : 0;
+      document.getElementById("importSummary").textContent =
+        "回答記録 "+n+"件、ブックマーク "+bm+"件を読み込みます。今の記録は置き換えられます。よろしいですか？";
+      document.getElementById("importConfirm").hidden = false;
+    }catch(e){
+      document.getElementById("ioStatus").textContent = "読み込めませんでした。書き出したJSONファイルを選んでください。";
+    }
+  });
+});
+document.getElementById("importYes").onclick = function(){
+  if(!pendingImport) return;
+  var norm = normalizeState(pendingImport);
+  state.answers = norm ? norm.answers : pendingImport.answers;
+  state.bookmarks = norm ? norm.bookmarks : (Array.isArray(pendingImport.bookmarks)? pendingImport.bookmarks : []);
+  saveState(true, true); pendingImport = null;
+  document.getElementById("importConfirm").hidden = true;
+  document.getElementById("ioStatus").textContent = "読み込みました。";
+  renderPlay(); renderResults();
+};
+document.getElementById("importNo").onclick = function(){
+  pendingImport = null;
+  document.getElementById("importConfirm").hidden = true;
+  document.getElementById("ioStatus").textContent = "読み込みをやめました。";
+};
+
+// 初期化
+(function init(){
+  document.getElementById("todayLine").innerHTML = "今日は <b>"+fmtDate(new Date())+"</b>";
+  var sel = document.getElementById("noteField");
+  FIELDS.forEach(function(f){
+    var o=document.createElement("option"); o.value=f; o.textContent=f; sel.appendChild(o);
+  });
+  renderPlay(); renderResults(); renderSettings();
+  reconcileStorage();
+})();
+</script>
+</body>
+</html>

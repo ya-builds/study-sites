@@ -1,0 +1,1974 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>英作文練習</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Shippori+Mincho+B1:wght@600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet" />
+<style>
+:root{
+  --bg:#edf1f3; --surface:#fbfcfc; --surface2:#e3ebee; --ink:#1c2b33; --muted:#5a6c75;
+  --line:#c9d5da; --accent:#1f6f7a; --accent-ink:#ffffff; --accent-soft:#d9eaec;
+  --amber:#a86e14; --amber-soft:#f3e6c8; --good:#2e7d4f; --good-soft:#dcefe2;
+  --danger:#b03a2e; --shadow:0 1px 2px rgba(28,43,51,.06),0 8px 24px rgba(28,43,51,.06);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#10181c; --surface:#182228; --surface2:#1f2c33; --ink:#e6eef1; --muted:#9db0b8;
+    --line:#2d3d45; --accent:#57b7c6; --accent-ink:#0b1c20; --accent-soft:#1d363d;
+    --amber:#e0aa4e; --amber-soft:#3a2f18; --good:#6fce93; --good-soft:#1d3527;
+    --danger:#e88a7d; --shadow:none;
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font-family:"Zen Kaku Gothic New",-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;
+  font-size:15px; line-height:1.65;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.en{font-family:"Newsreader",Georgia,"Times New Roman",serif}
+.wrap{max-width:780px;margin:0 auto;padding:0 16px 48px}
+
+/* ---- top bar ---- */
+.topbar{
+  position:sticky;top:0;z-index:20;background:var(--bg);
+  padding:14px 0 10px;border-bottom:1px solid var(--line);
+}
+.dateline{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:10px}
+.dateline .date{font-family:"Shippori Mincho B1",serif;font-weight:700;font-size:18px;letter-spacing:.02em;white-space:nowrap}
+.dateline .streak{font-size:12.5px;color:var(--muted);white-space:nowrap}
+.dateline .streak b{color:var(--accent);font-size:15px}
+.tabs{display:flex;gap:6px;background:var(--surface2);border-radius:12px;padding:4px}
+.tabs button{
+  flex:1;min-height:42px;border:0;border-radius:9px;background:transparent;
+  font-weight:700;font-size:15px;color:var(--muted);letter-spacing:.08em;
+}
+.tabs button[aria-selected="true"]{background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}
+.page{display:none;padding-top:16px}
+.page.active{display:block}
+
+/* ---- one-line description, tap to expand ---- */
+.desc{
+  display:flex;gap:6px;align-items:baseline;width:100%;text-align:left;border:0;background:none;padding:2px 0 10px;
+  color:var(--muted);font-size:13.5px;line-height:1.6;min-height:36px;
+}
+.desc .txt{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.desc.open .txt{white-space:normal}
+.desc .more{color:var(--accent);font-weight:700;font-size:12px;white-space:nowrap}
+.desc.open .more{display:none}
+
+/* ---- category chips ---- */
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin:2px 0 14px}
+.chips button{
+  min-height:38px;padding:6px 14px;border-radius:999px;border:1px solid var(--line);
+  background:var(--surface);font-size:13.5px;font-weight:500;color:var(--muted);
+}
+.chips button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:700}
+
+/* ---- prompt search ---- */
+.search{margin:0 0 14px}
+.search-row{display:flex;gap:7px}
+.search-row input[type="search"]{
+  flex:1;min-width:0;min-height:42px;border:1px solid var(--line);border-radius:11px;
+  background:var(--surface);padding:8px 12px;font-size:15px;
+}
+.search-row select{
+  width:auto;flex:none;max-width:138px;min-height:42px;border-radius:11px;background:var(--surface);
+  padding:8px 8px;font-size:13.5px;
+}
+.search-row input[type="search"]:focus,.search-row select:focus{outline:2px solid var(--accent);outline-offset:1px}
+.search-clear{
+  flex:none;min-height:42px;padding:6px 12px;border:1px solid var(--line);border-radius:11px;
+  background:var(--surface);color:var(--accent);font-weight:700;font-size:13.5px;
+}
+.search-status{font-size:12.5px;color:var(--muted);margin:7px 2px 0;line-height:1.55}
+.search-results{
+  margin-top:8px;background:var(--surface);border:1px solid var(--line);
+  border-radius:14px;overflow:hidden;box-shadow:var(--shadow);
+}
+.search-results .item{
+  display:block;width:100%;text-align:left;border:0;background:none;
+  padding:11px 14px;min-height:52px;color:var(--ink);
+}
+.search-results .item + .item{border-top:1px solid var(--line)}
+.search-results .item.current{background:var(--accent-soft)}
+.search-results .meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12px;color:var(--muted);margin-bottom:3px}
+.search-results .meta .badge{font-size:11.5px;padding:1px 8px}
+.search-results .mark{color:var(--accent);font-weight:700}
+.search-results .mark.amber{color:var(--amber)}
+.search-results .q{
+  font-size:15.5px;line-height:1.5;font-weight:500;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+}
+.search-results .ja{
+  font-size:13px;color:var(--muted);line-height:1.55;margin-top:2px;
+  display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;
+}
+
+/* ---- prompt ---- */
+.prompt-card{
+  background:var(--surface);border:1px solid var(--line);border-radius:16px;
+  padding:20px 20px 16px;box-shadow:var(--shadow);
+}
+.prompt-meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.badge{
+  font-size:12px;font-weight:700;padding:2px 10px;border-radius:999px;
+  background:var(--accent-soft);color:var(--accent);
+}
+.badge.amber{background:var(--amber-soft);color:var(--amber)}
+.prompt-q{font-size:23px;line-height:1.45;font-weight:500;margin:0 0 8px}
+.prompt-ja{color:var(--muted);font-size:14px;margin:0 0 4px;white-space:pre-line}
+.points{margin:12px 0 2px;padding-top:12px;border-top:1px dashed var(--line)}
+.points .label{font-size:12px;font-weight:700;letter-spacing:.12em;color:var(--muted);margin-bottom:6px}
+.points ul{margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:6px}
+.points li{
+  font-size:13.5px;padding:3px 11px;border:1px solid var(--line);border-radius:999px;background:var(--bg);
+}
+.prompt-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:14px}
+.prompt-foot .no{font-size:12.5px;color:var(--muted);flex:1;min-width:0}
+.linkbtn{
+  border:0;background:none;color:var(--accent);font-weight:700;font-size:13.5px;
+  min-height:36px;padding:6px 4px;text-decoration:underline;text-underline-offset:3px;white-space:nowrap;
+}
+
+/* ---- writing area ---- */
+.write-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:20px 2px 8px}
+.write-head h2{font-family:"Shippori Mincho B1",serif;font-size:17px;margin:0}
+.count{font-size:13px;color:var(--muted);white-space:nowrap}
+.count b{font-size:19px;color:var(--ink);font-variant-numeric:tabular-nums}
+.count .ok{color:var(--good);font-weight:700}
+.count .over{color:var(--amber);font-weight:700}
+.meter{height:6px;border-radius:3px;background:var(--surface2);overflow:hidden;margin:0 2px 10px;position:relative}
+.meter .fill{height:100%;width:0;background:var(--accent);border-radius:3px;transition:width .25s ease}
+.meter .fill.ok{background:var(--good)}
+.meter .fill.over{background:var(--amber)}
+textarea.essay{
+  width:100%;min-height:210px;resize:vertical;border:1px solid var(--line);border-radius:16px;
+  background:var(--surface);
+  background-image:repeating-linear-gradient(transparent,transparent 31px,var(--line) 31px,var(--line) 32px);
+  background-position:0 12px;
+  padding:12px 18px;font-size:17px;line-height:32px;
+  font-family:"Newsreader",Georgia,serif;
+}
+textarea.essay:focus{outline:2px solid var(--accent);outline-offset:1px}
+textarea.essay::placeholder{color:var(--muted);font-size:15px;font-family:"Zen Kaku Gothic New",sans-serif}
+
+/* ---- action row: one row ---- */
+.actions{display:flex;gap:8px;margin-top:14px}
+.actions button{
+  flex:1;min-height:50px;border-radius:13px;font-weight:700;font-size:15px;
+  display:flex;align-items:center;justify-content:center;gap:7px;padding:8px 4px;
+}
+.btn-ghost{background:var(--surface);border:1px solid var(--line);color:var(--ink)}
+.btn-share{background:var(--accent);border:1px solid var(--accent);color:var(--accent-ink)}
+.btn-record{background:var(--surface);border:1.5px solid var(--accent);color:var(--accent)}
+.actions button:active{transform:translateY(1px)}
+.actions svg{flex:none}
+.share-note{font-size:12.5px;color:var(--muted);margin:8px 2px 0;text-align:center}
+.draft-note{font-size:12.5px;color:var(--muted);margin:0 2px 6px;min-height:20px;line-height:1.6}
+.draft-note.restored{color:var(--accent);font-weight:700}
+
+/* ---- model answer ---- */
+.model{
+  display:none;margin-top:18px;background:var(--surface);border:1px solid var(--line);
+  border-radius:16px;padding:18px 20px;box-shadow:var(--shadow);
+}
+.model.open{display:block}
+.model h3{font-family:"Shippori Mincho B1",serif;font-size:16px;margin:0 0 4px}
+.model .words{font-size:12.5px;color:var(--muted);margin-bottom:10px}
+.model .body{font-size:17.5px;line-height:1.75;white-space:pre-line}
+.model .note{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line);font-size:14px;color:var(--muted);white-space:pre-line}
+.phrases{margin-top:12px}
+.phrases .label{font-size:12px;font-weight:700;letter-spacing:.12em;color:var(--muted);margin-bottom:6px}
+.phrases ul{margin:0;padding-left:1.2em;font-size:15px}
+.phrases li{margin:3px 0}
+.phrases .ja{color:var(--muted);font-size:13.5px;font-family:"Zen Kaku Gothic New",sans-serif}
+
+/* ---- self check ---- */
+.check{margin-top:22px}
+.check h3{font-family:"Shippori Mincho B1",serif;font-size:16px;margin:0 2px 4px}
+.check .sub{font-size:13px;color:var(--muted);margin:0 2px 10px}
+.check .sub b{color:var(--accent)}
+.checklist{list-style:none;margin:0;padding:0;background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.checklist li+li{border-top:1px solid var(--line)}
+.checklist label{
+  display:flex;align-items:center;gap:12px;padding:13px 16px;min-height:50px;cursor:pointer;font-size:14.5px;
+}
+.checklist input[type="checkbox"]{width:22px;height:22px;flex:none;accent-color:var(--accent);margin:0}
+.checklist label:has(input:checked){color:var(--muted)}
+.checklist label:has(input:checked) span{text-decoration:line-through;text-decoration-thickness:1px}
+
+/* ---- stats / calendar / report ---- */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:16px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 6px;text-align:center}
+.stat .num{font-size:24px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.2}
+.stat .num small{font-size:13px;font-weight:500;color:var(--muted)}
+.stat .lab{font-size:12px;color:var(--muted);margin-top:2px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin-bottom:16px;box-shadow:var(--shadow)}
+.card h3{font-family:"Shippori Mincho B1",serif;font-size:16px;margin:0 0 12px}
+.cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.cal-head .month{font-weight:700;font-size:16px}
+.cal-head button{
+  min-width:44px;min-height:40px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-size:16px;
+}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}
+.cal .dow{font-size:12px;color:var(--muted);padding:4px 0;font-weight:700}
+.cal .dow.sun{color:var(--danger)} .cal .dow.sat{color:var(--accent)}
+.cal button.day{
+  min-height:46px;border:0;border-radius:10px;background:transparent;position:relative;
+  font-size:14.5px;font-variant-numeric:tabular-nums;padding:4px 0 12px;color:var(--ink);
+}
+.cal button.day.empty{visibility:hidden}
+.cal button.day.today{outline:1.5px solid var(--accent);outline-offset:-1.5px;font-weight:700}
+.cal button.day.selected{background:var(--accent-soft)}
+.cal button.day .dot{
+  position:absolute;left:50%;bottom:5px;transform:translateX(-50%);
+  width:6px;height:6px;border-radius:50%;background:var(--accent);
+}
+.cal button.day .w{
+  position:absolute;left:0;right:0;bottom:1px;font-size:9.5px;color:var(--accent);font-weight:700;line-height:1;
+}
+.weekbars{display:flex;align-items:flex-end;gap:8px;height:118px;padding-top:18px}
+.weekbars .col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:5px}
+.weekbars .bar{width:100%;max-width:38px;background:var(--accent-soft);border-radius:6px 6px 2px 2px;min-height:3px;position:relative}
+.weekbars .bar.has{background:var(--accent)}
+.weekbars .bar .v{position:absolute;top:-19px;left:50%;transform:translateX(-50%);font-size:11.5px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
+.weekbars .lab{font-size:12px;color:var(--muted)}
+.weekbars .lab.today{color:var(--accent);font-weight:700}
+.report-lines{margin:14px 0 0;padding:12px 0 0;border-top:1px dashed var(--line);font-size:14px}
+.report-lines p{margin:4px 0}
+.catbreak{margin-top:10px}
+.catbreak .row{display:flex;align-items:center;gap:10px;font-size:13.5px;margin:6px 0}
+.catbreak .name{width:118px;flex:none;color:var(--muted)}
+.catbreak .track{flex:1;height:9px;background:var(--surface2);border-radius:5px;overflow:hidden}
+.catbreak .track i{display:block;height:100%;background:var(--accent);border-radius:5px}
+.catbreak .n{width:44px;text-align:right;font-variant-numeric:tabular-nums}
+
+/* ---- history ---- */
+.hist-item{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:15px 18px;margin-bottom:12px}
+.hist-meta{display:flex;flex-wrap:wrap;gap:7px;align-items:center;font-size:12.5px;color:var(--muted);margin-bottom:6px}
+.hist-q{font-size:16px;font-weight:500;line-height:1.5;margin:0 0 6px}
+.hist-text{
+  width:100%;text-align:left;border:0;background:none;padding:0;font-size:15.5px;line-height:1.7;
+  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;min-height:36px;
+}
+.hist-text.open{-webkit-line-clamp:unset}
+.hist-actions{display:flex;gap:8px;margin-top:12px}
+.hist-actions button{
+  flex:1;min-height:42px;border-radius:10px;font-size:13.5px;font-weight:700;
+  border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:6px 2px;
+}
+.hist-actions button.share{border-color:var(--accent);color:var(--accent)}
+.hist-actions button.del{color:var(--danger)}
+.hist-actions button.del.confirm{background:var(--danger);border-color:var(--danger);color:#fff}
+.empty{
+  text-align:center;color:var(--muted);padding:34px 18px;background:var(--surface);
+  border:1px dashed var(--line);border-radius:16px;font-size:14.5px;
+}
+.day-entries h4{font-size:14.5px;margin:4px 2px 10px}
+
+/* ---- settings ---- */
+.set-row{margin-bottom:20px}
+.set-row:last-child{margin-bottom:4px}
+.set-row label.lab{display:block;font-weight:700;font-size:14.5px;margin-bottom:6px}
+.set-row .hint{font-size:13px;color:var(--muted);margin:0 0 8px}
+select,input[type="text"]{
+  width:100%;min-height:46px;border:1px solid var(--line);border-radius:11px;
+  background:var(--bg);padding:8px 12px;font-size:15px;
+}
+textarea.plain{
+  width:100%;min-height:110px;resize:vertical;border:1px solid var(--line);border-radius:11px;
+  background:var(--bg);padding:10px 12px;font-size:14px;line-height:1.65;
+}
+textarea.plain:focus,select:focus{outline:2px solid var(--accent);outline-offset:1px}
+.btnrow{display:flex;gap:8px;margin-top:10px}
+.btnrow button,.btnrow label.filebtn{
+  flex:1;min-height:48px;border-radius:12px;font-weight:700;font-size:14.5px;
+  display:flex;align-items:center;justify-content:center;padding:8px 4px;text-align:center;cursor:pointer;
+}
+.btnrow .primary{background:var(--accent);border:1px solid var(--accent);color:var(--accent-ink)}
+.btnrow .ghost{background:var(--bg);border:1px solid var(--line);color:var(--ink)}
+.btnrow .danger-ghost{background:var(--bg);border:1px solid var(--danger);color:var(--danger)}
+.btnrow .danger{background:var(--danger);border:1px solid var(--danger);color:#fff}
+input[type="file"]{display:none}
+.export-note{font-size:13px;color:var(--muted);margin:0 0 8px;line-height:1.6}
+.export-note.stale{color:var(--amber);font-weight:700}
+.io-result{font-size:13.5px;color:var(--good);font-weight:700;margin:10px 0 0;line-height:1.6}
+.io-result.cancel{color:var(--muted)}
+.import-confirm{margin-top:12px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.import-confirm p{margin:0;font-size:14px;line-height:1.65}
+.import-confirm .btnrow{margin-top:10px}
+
+/* ---- toast ---- */
+.toast{
+  position:fixed;left:50%;transform:translate(-50%,16px);z-index:50;
+  bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  background:var(--ink);color:var(--bg);font-size:14px;font-weight:500;
+  padding:12px 18px;border-radius:12px;max-width:min(92vw,480px);text-align:center;
+  opacity:0;pointer-events:none;transition:opacity .25s ease,transform .25s ease;
+  box-shadow:0 10px 30px rgba(0,0,0,.25);line-height:1.55;
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media (max-width:420px){
+  .prompt-q{font-size:21px}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .actions button{font-size:14.5px}
+  .catbreak .name{width:96px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{transition:none !important}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="dateline">
+      <span class="date" id="todayLabel"></span>
+      <span class="streak" id="streakLabel"></span>
+    </div>
+    <nav class="tabs" role="tablist" aria-label="ページ切り替え">
+      <button role="tab" id="tab-practice" aria-selected="true" data-page="practice">実施</button>
+      <button role="tab" id="tab-record" aria-selected="false" data-page="record">実績</button>
+      <button role="tab" id="tab-settings" aria-selected="false" data-page="settings">設定</button>
+    </nav>
+  </div>
+
+  <!-- ============ 実施 ============ -->
+  <section class="page active" id="page-practice">
+    <button class="desc" id="descPractice" aria-expanded="false">
+      <span class="txt">お題に沿って英文を書き、「送る」からGeminiなど他のアプリへ添削依頼を送れます。模範解答と自己チェックで振り返り、「記録する」で実績に残ります。お題は毎日切り替わり、検索で収録済みのお題も選べます。書きかけはお題ごとにこの端末へ自動保存され、閉じて開き直しても続きから書けます。</span>
+      <span class="more">…続きを読む</span>
+    </button>
+
+    <div class="chips" id="catChips" role="group" aria-label="カテゴリ"></div>
+
+    <div class="search" aria-label="お題検索">
+      <div class="search-row">
+        <input type="search" id="promptSearch" placeholder="お題を検索（英語・日本語）"
+          autocomplete="off" enterkeyhint="search" aria-label="お題のキーワード検索" />
+        <select id="promptSearchCat" aria-label="検索するカテゴリ"></select>
+        <button class="search-clear" id="promptSearchClear" style="display:none">消す</button>
+      </div>
+      <p class="search-status" id="promptSearchStatus" role="status" aria-live="polite" style="display:none"></p>
+      <div class="search-results" id="promptSearchResults" style="display:none"></div>
+    </div>
+
+    <div class="prompt-card" id="promptCard">
+      <div class="prompt-meta">
+        <span class="badge" id="promptCatBadge"></span>
+        <span class="badge amber" id="promptTargetBadge"></span>
+        <span class="badge" id="promptKindBadge" style="display:none"></span>
+      </div>
+      <p class="prompt-q en" id="promptQ"></p>
+      <p class="prompt-ja" id="promptJa"></p>
+      <div class="points" id="pointsBox">
+        <div class="label" id="pointsLabel">POINTS ― 使ってよい観点</div>
+        <ul id="pointsList"></ul>
+      </div>
+      <div class="prompt-foot">
+        <span class="no" id="promptNo"></span>
+        <span>
+          <button class="linkbtn" id="backTodayBtn" style="display:none">今日のお題に戻る</button>
+          <button class="linkbtn" id="nextPromptBtn">別のお題にする</button>
+        </span>
+      </div>
+    </div>
+
+    <div class="write-head">
+      <h2>あなたの英文</h2>
+      <span class="count" id="wordCount"></span>
+    </div>
+    <div class="meter"><div class="fill" id="meterFill"></div></div>
+    <p class="draft-note" id="draftNote" role="status">書きかけはこの端末に自動保存されます</p>
+    <textarea class="essay" id="essay" lang="en" autocapitalize="sentences" autocomplete="off"
+      placeholder="ここに英文を書いてください。まずは辞書なしで、最後まで書き切るのがおすすめです。"></textarea>
+
+    <div class="actions">
+      <button class="btn-ghost" id="modelBtn" aria-expanded="false">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h6a4 4 0 0 1 4 4v12a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v12a3 3 0 0 1 3-3h7z"/></svg>
+        模範解答
+      </button>
+      <button class="btn-share" id="shareBtn">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v13"/><path d="m7 8 5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>
+        送る
+      </button>
+      <button class="btn-record" id="recordBtn">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8"/><path d="M7 3v5h8"/></svg>
+        記録する
+      </button>
+    </div>
+    <p class="share-note">「送る」を押すと共有シートが開き、Geminiなど送り先のアプリを選べます。添削依頼文も一緒に送られます。</p>
+
+    <div class="model" id="modelBox">
+      <h3>模範解答</h3>
+      <div class="words" id="modelWords"></div>
+      <div class="body en" id="modelBody"></div>
+      <div class="note" id="modelNote"></div>
+      <div class="phrases">
+        <div class="label">使える表現</div>
+        <ul id="phraseList"></ul>
+      </div>
+    </div>
+
+    <div class="check">
+      <h3>自己チェック</h3>
+      <p class="sub" id="checkSub"></p>
+      <ul class="checklist" id="checkList"></ul>
+    </div>
+  </section>
+
+  <!-- ============ 実績 ============ -->
+  <section class="page" id="page-record">
+    <button class="desc" id="descRecord" aria-expanded="false">
+      <span class="txt">記録した英作文のカレンダー、直近7日間の週次レポート、書いた英文の履歴です。履歴からは「送る」でそのまま添削依頼を送ったり、もう一度書いたりできます。記録はこの端末のブラウザに保存されています。</span>
+      <span class="more">…続きを読む</span>
+    </button>
+
+    <div class="stats">
+      <div class="stat"><div class="num" id="statDays">0<small>日</small></div><div class="lab">記録した日</div></div>
+      <div class="stat"><div class="num" id="statCount">0<small>回</small></div><div class="lab">書いた回数</div></div>
+      <div class="stat"><div class="num" id="statWords">0<small>語</small></div><div class="lab">総語数</div></div>
+      <div class="stat"><div class="num" id="statStreak">0<small>日</small></div><div class="lab">連続記録</div></div>
+    </div>
+
+    <div class="card">
+      <div class="cal-head">
+        <button id="calPrev" aria-label="前の月">‹</button>
+        <span class="month" id="calMonth"></span>
+        <button id="calNext" aria-label="次の月">›</button>
+      </div>
+      <div class="cal" id="calendar"></div>
+      <div class="day-entries" id="dayEntries" style="margin-top:14px"></div>
+    </div>
+
+    <div class="card">
+      <h3>週次レポート（直近7日間）</h3>
+      <div class="weekbars" id="weekBars"></div>
+      <div class="report-lines" id="weekReport"></div>
+      <div class="catbreak" id="catBreak"></div>
+    </div>
+
+    <h3 style="font-family:'Shippori Mincho B1',serif;font-size:17px;margin:22px 2px 12px">書いた英文の履歴</h3>
+    <div id="history"></div>
+  </section>
+
+  <!-- ============ 設定 ============ -->
+  <section class="page" id="page-settings">
+    <button class="desc" id="descSettings" aria-expanded="false">
+      <span class="txt">既定カテゴリ、「送る」で一緒に送る添削依頼文の編集、記録の書き出し・読み込み・消去ができます。記録はこの端末内に保存されるので、機種変更やブラウザのデータ削除の前に書き出しておくと安心です。</span>
+      <span class="more">…続きを読む</span>
+    </button>
+
+    <div class="card">
+      <div class="set-row">
+        <label class="lab" for="defaultCat">最初に開くカテゴリ</label>
+        <select id="defaultCat"></select>
+      </div>
+      <div class="set-row">
+        <label class="lab" for="sharePrefix">添削依頼文（「送る」で一緒に送る文）</label>
+        <p class="hint">「お題は〇〇で、作成した英文は以下の内容です。正しさを添削してください。」というプロンプト形式で送られます。文中の {お題} と {英文} の部分に実際のお題と英文が入ります（{カテゴリ}・{語数} も使えます）。Geminiなどに送るときの指示を好みに合わせて書き換えられます。</p>
+        <textarea class="plain" id="sharePrefix" rows="6"></textarea>
+        <div class="btnrow">
+          <button class="ghost" id="sharePrefixReset">初期の文に戻す</button>
+          <button class="ghost" id="sharePreviewBtn">送る内容を確認</button>
+        </div>
+        <textarea class="plain" id="sharePreview" rows="10" readonly style="display:none;margin-top:10px" aria-label="送る内容のプレビュー"></textarea>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>記録の書き出し・読み込み</h3>
+      <div class="set-row">
+        <p class="hint" id="dataSummary"></p>
+        <p class="hint">記録はこの端末内に2か所へ保存され、片方が消えてももう片方から復元します。</p>
+        <p class="export-note" id="lastExportNote"></p>
+        <div class="btnrow">
+          <button class="primary" id="exportBtn">記録を書き出す</button>
+          <label class="filebtn ghost" for="importFile">記録を読み込む</label>
+          <input type="file" id="importFile" accept=".json,application/json,text/plain" />
+        </div>
+        <p class="io-result" id="exportResult" role="status" style="display:none"></p>
+        <div class="import-confirm" id="importConfirm" style="display:none">
+          <p id="importConfirmText"></p>
+          <div class="btnrow">
+            <button class="primary" id="importConfirmBtn">読み込む</button>
+            <button class="ghost" id="importCancelBtn">やめる</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>記録の消去</h3>
+      <div class="set-row">
+        <p class="hint">書いた英文の履歴と書きかけをすべて消します。添削依頼文とカテゴリ設定は残ります。消す前に書き出しをおすすめします。</p>
+        <div class="btnrow">
+          <button class="danger-ghost" id="deleteAllBtn">すべての記録を消去</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+/* ================= お題データ =================
+   q: お題（英語） / ja: 補足（日本語） / kind: 種別バッジ（任意）
+   target: 語数の目安 [最小, 最大]（カテゴリ既定と違う場合のみ）
+   points: 観点・ヒント / model: 模範解答 / note: 構成の解説
+   phrases: [[英語表現, 日本語], ...] */
+const CATEGORIES = [
+  { id:"eiken2",    label:"英検2級",        target:[80,100],  pointsLabel:"POINTS ― 使ってよい観点" },
+  { id:"eikenpre1", label:"英検準1級",      target:[120,150], pointsLabel:"POINTS ― 使ってよい観点" },
+  { id:"eiken3",    label:"英検3級・準2級", target:[50,60],   pointsLabel:"ヒント ― 使ってよい言葉" },
+  { id:"univ",      label:"大学二次",       target:[80,100],  pointsLabel:"ヒント ― 書く材料" },
+  { id:"daily",     label:"日常・短文",     target:[40,60],   pointsLabel:"ヒント ― 使ってよい言葉" }
+];
+const PROMPTS = {};
+PROMPTS.eiken2 = [
+{ q:"Do you think students should learn how to cook at school?",
+  ja:"学校で料理を学ぶべきか、あなたの意見と理由を2つ書いてください。",
+  points:["health 健康","time 時間","money お金","family 家族"],
+  model:"I think students should learn how to cook at school. First, cooking is an important life skill. When students become adults, they will need to prepare healthy meals for themselves. If they only eat fast food, their health may suffer. Second, cooking classes can teach students about nutrition and food safety. They can also learn to work together with classmates. Some people say schools are too busy, but even a few classes a year would be useful. For these reasons, schools should teach students how to cook.",
+  note:"構成：意見 → 理由1（生活に必要）→ 理由2（栄養や安全を学べる）→ 反対意見への一言 → 結論。反対意見に軽く触れると説得力が上がります。",
+  phrases:[["an important life skill","大切な生活の技能"],["prepare healthy meals","健康的な食事を作る"],["For these reasons, ...","こうした理由から〜"]] },
+{ q:"Some people say that it is better to live in the countryside than in a big city. What do you think?",
+  ja:"田舎と大都市、どちらに住むのがよいか、意見と理由を2つ書いてください。",
+  points:["nature 自然","cost 生活費","jobs 仕事","transportation 交通"],
+  model:"I think it is better to live in the countryside than in a big city. First, people can enjoy nature and clean air in the countryside. They can relax in quiet places and lead a healthy life. Second, the cost of living is usually lower. Houses are cheaper, so families can have larger homes and gardens. Of course, there are fewer jobs and trains do not come as often. However, many people can now work online. For these reasons, I would prefer to live in the countryside.",
+  note:"構成：意見 → 理由1（自然）→ 理由2（生活費）→ 弱点への反論（オンライン勤務）→ 結論。",
+  phrases:[["the cost of living","生活費"],["lead a healthy life","健康的な生活を送る"],["I would prefer to ...","〜するほうを好む"]] },
+{ q:"Do you think it is a good idea for students to have part-time jobs?",
+  ja:"学生がアルバイトをすることについて、意見と理由を2つ書いてください。",
+  points:["money お金","experience 経験","study time 勉強時間","health 健康"],
+  model:"I think it is a good idea for students to have part-time jobs. First, students can learn the value of money. When they earn money by themselves, they understand how hard their parents work. Second, a part-time job gives students useful experience. They learn how to communicate with customers and work as part of a team. These skills will help them in the future. Of course, students must not work too much and lose study time. If they manage their time well, part-time jobs are a good idea.",
+  note:"構成：意見 → 理由1（お金の価値）→ 理由2（社会経験）→ 注意点 → 結論。最後に条件を付けるとバランスのよい結論になります。",
+  phrases:[["the value of money","お金の価値"],["as part of a team","チームの一員として"],["manage their time well","時間を上手に管理する"]] },
+{ q:"Should schools allow students to use smartphones during class?",
+  ja:"授業中のスマートフォン使用を認めるべきか、意見と理由を2つ書いてください。",
+  points:["learning 学習","communication 連絡","distraction 集中の妨げ","rules ルール"],
+  model:"I do not think schools should allow students to use smartphones during class. First, smartphones can distract students from their lessons. Many students want to check messages or play games, so they cannot concentrate. Second, students do not really need smartphones to learn. Teachers can use computers or tablets when technology is necessary for a lesson. Some people say smartphones are useful for looking up words, but dictionaries can do the same job. For these reasons, students should keep their smartphones in their bags during class.",
+  note:"構成：意見 → 理由1（集中できない）→ 理由2（必要ない）→ 反対意見への反論 → 結論。",
+  phrases:[["distract students from ...","生徒の〜への集中を妨げる"],["concentrate","集中する"],["look up words","単語を調べる"]] },
+{ q:"Some people say reading books is better than watching videos to learn new things. Do you agree?",
+  ja:"新しいことを学ぶには本と動画のどちらがよいか、意見と理由を2つ書いてください。",
+  points:["concentration 集中","speed 速さ","imagination 想像力","cost 費用"],
+  model:"I agree that reading books is better than watching videos to learn new things. First, reading requires concentration. When we read, we think about the meaning of each sentence, so we remember the information better. Second, books allow us to learn at our own pace. We can stop, go back, and read difficult parts again until we understand them. Videos are convenient, but information often passes too quickly. For these reasons, I believe books are a better way to learn new things.",
+  note:"構成：意見 → 理由1（集中して覚えやすい）→ 理由2（自分のペース）→ 動画の利点への一言 → 結論。",
+  phrases:[["at our own pace","自分のペースで"],["go back and read ... again","戻って読み直す"],["I believe ...","私は〜だと考える"]] },
+{ q:"Do you think young people should travel abroad?",
+  ja:"若者は海外旅行をすべきか、意見と理由を2つ書いてください。",
+  points:["culture 文化","language 言葉","cost 費用","safety 安全"],
+  model:"I think young people should travel abroad if they have the chance. First, they can experience different cultures directly. By meeting local people and trying local food, they can understand the world better than through books or the Internet. Second, traveling abroad is a good chance to use a foreign language. Even simple conversations can give young people confidence. Traveling costs money, but the experience is worth it. For these reasons, young people should travel abroad and broaden their horizons.",
+  note:"構成：意見 → 理由1（文化体験）→ 理由2（言語を使う機会）→ 費用への一言 → 結論。",
+  phrases:[["experience different cultures","異文化を体験する"],["give ... confidence","〜に自信を与える"],["broaden their horizons","視野を広げる"]] },
+{ q:"Should companies allow employees to work from home?",
+  ja:"会社は在宅勤務を認めるべきか、意見と理由を2つ書いてください。",
+  points:["time 時間","communication 連絡","health 健康","productivity 生産性"],
+  model:"I think companies should allow employees to work from home. First, employees can save time because they do not need to commute. They can use that time to rest, exercise, or spend time with their families. This is good for their health. Second, many people can concentrate better at home, so their productivity may increase. Of course, face-to-face communication is sometimes important, so companies could ask employees to come to the office a few days a week. In this way, working from home can benefit both companies and employees.",
+  note:"構成：意見 → 理由1（通勤時間の節約）→ 理由2（集中できる）→ 折衷案 → 結論。",
+  phrases:[["commute","通勤する"],["face-to-face communication","対面でのやり取り"],["benefit both A and B","AとBの両方に利益がある"]] },
+{ q:"Do you think it is important for children to play sports?",
+  ja:"子どもがスポーツをすることの大切さについて、意見と理由を2つ書いてください。",
+  points:["health 健康","teamwork 協力","study time 勉強時間","injuries けが"],
+  model:"I think it is important for children to play sports. First, sports are good for children's health. By moving their bodies regularly, children can build strong muscles and avoid becoming overweight. Second, team sports teach children how to work with others. They learn to support their teammates and accept both winning and losing. Some parents worry that sports take time away from studying, but children who exercise often concentrate better in class. For these reasons, children should play sports regularly from an early age.",
+  note:"構成：意見 → 理由1（健康）→ 理由2（協力）→ 心配への反論 → 結論。",
+  phrases:[["build strong muscles","強い筋肉をつける"],["support their teammates","チームメイトを支える"],["take time away from ...","〜の時間を奪う"]] },
+{ q:"Some people say zoos should be closed. What do you think?",
+  ja:"動物園は閉鎖すべきだという意見について、あなたの考えと理由を2つ書いてください。",
+  points:["animal welfare 動物の福祉","education 教育","protection 保護","entertainment 娯楽"],
+  model:"I do not think zoos should be closed. First, zoos help protect endangered animals. Some species might disappear from the wild, but zoos can keep them safe and increase their numbers. Second, zoos are important places for education. Children can see real animals and learn why nature must be protected. It is true that some zoos keep animals in small cages, and this must be improved. However, closing all zoos is not the answer. For these reasons, zoos should remain open.",
+  note:"構成：意見 → 理由1（種の保存）→ 理由2（教育）→ 問題点の指摘 → 結論。",
+  phrases:[["endangered animals","絶滅の危機にある動物"],["disappear from the wild","野生から姿を消す"],["remain open","開いたままである"]] },
+{ q:"Do you think students should wear school uniforms?",
+  ja:"制服について、意見と理由を2つ書いてください。",
+  points:["equality 平等","cost 費用","freedom 自由","school identity 学校への帰属感"],
+  model:"I think students should wear school uniforms. First, uniforms make students equal. If students wear their own clothes, some may feel bad because their clothes are cheaper than others'. Uniforms prevent this problem. Second, uniforms save time in the morning. Students do not need to decide what to wear every day, so they can get ready quickly. Some students want more freedom to express themselves, but they can do that on weekends. For these reasons, school uniforms are a good idea.",
+  note:"構成：意見 → 理由1（平等）→ 理由2（時間の節約）→ 反対意見への反論 → 結論。",
+  phrases:[["make students equal","生徒を平等にする"],["express themselves","自分を表現する"],["get ready","支度をする"]] }
+];
+PROMPTS.eikenpre1 = [
+{ q:"Should Japan accept more immigrants?",
+  ja:"日本は移民をさらに受け入れるべきか、理由を2つ挙げて書いてください。",
+  points:["labor shortage 労働力不足","economy 経済","culture 文化","public services 公共サービス"],
+  model:"Japan should accept more immigrants. The most important reason is the serious labor shortage. Japan's population is decreasing and aging rapidly, and many industries, such as construction, nursing care, and agriculture, cannot find enough workers. Without immigrants, these essential services may not be maintained. Another reason is that immigrants can bring new ideas and energy to Japanese society. People from different backgrounds can start businesses and introduce new ways of thinking, which will make the economy more active. Of course, the government must support immigrants in learning Japanese and understanding local rules. With proper support, accepting more immigrants will benefit Japan in the long run. In addition, interaction with people from other countries will help Japanese people develop a more international outlook, which is essential in today's global society.",
+  note:"構成：意見 → 理由1（労働力不足）→ 理由2（新しい活力）→ 留意点 → 結論。準1級では理由を具体例で支えるのが大切です。",
+  phrases:[["labor shortage","労働力不足"],["in the long run","長い目で見れば"],["essential services","不可欠なサービス"]] },
+{ q:"Is it better for children to grow up in cities or in rural areas?",
+  ja:"子どもが育つ環境として都市と地方のどちらがよいか、理由を2つ挙げて書いてください。",
+  points:["education 教育","nature 自然","safety 安全","opportunities 機会"],
+  model:"I believe it is better for children to grow up in rural areas. First, children in the countryside can spend more time in nature. They can play in rivers and fields, observe insects and plants, and learn how the seasons change. Such experiences develop curiosity and a sense of wonder that cannot be gained from screens. Second, rural communities tend to be safer and closer. Neighbors know each other well, so children are watched over by many adults, and parents can feel more relaxed. Cities certainly offer better schools and more activities, but a rich natural environment and warm human relationships are more important in childhood. For these reasons, I believe the countryside provides a better environment for children to grow up in, both physically and emotionally.",
+  note:"構成：意見 → 理由1（自然体験）→ 理由2（地域のつながり）→ 都市の利点への言及 → 結論。",
+  phrases:[["a sense of wonder","驚きや感動の気持ち"],["be watched over by ...","〜に見守られる"],["tend to ...","〜する傾向がある"]] },
+{ q:"Should university education be free?",
+  ja:"大学教育は無償にすべきか、理由を2つ挙げて書いてください。",
+  points:["equality 平等","taxes 税金","motivation 意欲","economy 経済"],
+  model:"University education should be free. First, education is a basic right, and a family's income should not decide a child's future. At present, many talented students give up going to university or work long hours at part-time jobs because tuition is too expensive. Free education would give everyone an equal chance. Second, society as a whole benefits when more people receive higher education. Graduates can get better jobs, pay more taxes, and contribute to innovation in science and business. Some people worry about the cost to taxpayers, but this is an investment in the country's future, not a waste of money. In the long term, the taxes paid by well-educated graduates will more than cover the initial cost, making free university education a wise choice.",
+  note:"構成：意見 → 理由1（機会の平等）→ 理由2（社会全体の利益）→ 費用への反論 → 結論。",
+  phrases:[["a basic right","基本的な権利"],["give up ...ing","〜するのをあきらめる"],["an investment in the future","将来への投資"]] },
+{ q:"Do the benefits of social media outweigh its disadvantages?",
+  ja:"SNSの利点は欠点を上回るか、理由を2つ挙げて書いてください。",
+  points:["communication 連絡","information 情報","privacy プライバシー","mental health 心の健康"],
+  model:"I believe the benefits of social media outweigh its disadvantages. First, social media makes communication faster and easier than ever. People can keep in touch with friends and family abroad, and small businesses can reach customers without spending much money on advertising. Second, social media gives ordinary people a voice. Important social issues that were once ignored by major media can now spread quickly and lead to real change. Of course, problems such as false information and addiction are serious. However, these problems can be reduced through education and better rules, while the benefits are too valuable to give up. If users learn to check information carefully and control the time they spend online, social media will remain a powerful and positive tool for society.",
+  note:"構成：意見 → 理由1（連絡と宣伝）→ 理由2（発信の力）→ 欠点への対応策 → 結論。",
+  phrases:[["outweigh","〜を上回る"],["keep in touch with ...","〜と連絡を取り合う"],["give ordinary people a voice","一般の人々に発言の機会を与える"]] },
+{ q:"Should companies be required to reduce plastic use?",
+  ja:"企業にプラスチック使用の削減を義務付けるべきか、理由を2つ挙げて書いてください。",
+  points:["environment 環境","cost 費用","convenience 利便性","technology 技術"],
+  model:"Companies should be required to reduce their use of plastic. First, plastic waste is seriously damaging the environment. Huge amounts of plastic flow into rivers and oceans, where they harm fish and other sea creatures. Since plastic does not break down easily, this pollution will affect future generations. Second, voluntary efforts by companies are not enough. Many companies continue to use cheap plastic packaging because their competitors do the same. Clear rules would create a level playing field and encourage investment in alternative materials. Reducing plastic may raise costs at first, but protecting the environment is far more important. Moreover, Japan has advanced technology, so Japanese companies can lead the world in developing environmentally friendly materials if the government sets clear goals.",
+  note:"構成：意見 → 理由1（環境被害）→ 理由2（自主努力の限界）→ 費用への反論 → 結論。",
+  phrases:[["break down","分解される"],["voluntary efforts","自主的な取り組み"],["a level playing field","公平な競争条件"]] },
+{ q:"Is remote work beneficial for society?",
+  ja:"リモートワークは社会にとって有益か、理由を2つ挙げて書いてください。",
+  points:["commuting 通勤","productivity 生産性","local economy 地域経済","communication 連絡"],
+  model:"Remote work is beneficial for society in several ways. First, it reduces the burden of commuting. Workers who once spent two hours a day on crowded trains can now use that time for sleep, exercise, and family life. This leads to better health and less stress. Second, remote work can revive local communities. If people do not need to live near big cities, they can move to rural areas, where their spending supports local shops and services. Admittedly, face-to-face communication has its own value, and some jobs cannot be done remotely. Still, giving workers more choice about where to work is clearly a step forward for society. Companies, too, can save money on office space and hire talented people who live far away, which benefits the whole economy in the long run.",
+  note:"構成：意見 → 理由1（通勤負担の軽減）→ 理由2（地方の活性化）→ 留意点 → 結論。",
+  phrases:[["the burden of commuting","通勤の負担"],["revive local communities","地域社会を活性化する"],["Admittedly, ...","確かに〜ではあるが"]] },
+{ q:"Should voting be compulsory?",
+  ja:"投票を義務化すべきか、理由を2つ挙げて書いてください。",
+  points:["democracy 民主主義","freedom 自由","political interest 政治への関心","penalties 罰則"],
+  model:"I do not think voting should be compulsory. First, voting is a right, not a duty. In a democracy, citizens should be free to decide whether to participate in elections. Forcing people to vote goes against the very idea of freedom that democracy is meant to protect. Second, compulsory voting does not necessarily lead to better politics. People who have no interest in politics may vote randomly or choose candidates without thinking carefully. What society really needs is better political education so that citizens want to vote. Encouraging participation is important, but it should not be achieved through penalties. In countries where voting is compulsory, turnout is high, but this does not always mean that citizens are truly interested in politics or well informed.",
+  note:"構成：意見 → 理由1（権利としての投票）→ 理由2（質の低下）→ 代替案 → 結論。",
+  phrases:[["compulsory","義務的な"],["go against ...","〜に反する"],["vote randomly","適当に投票する"]] },
+{ q:"Will artificial intelligence create more jobs than it destroys?",
+  ja:"AIは奪う仕事より生む仕事のほうが多いか、理由を2つ挙げて書いてください。",
+  points:["automation 自動化","new industries 新産業","skills 技能","inequality 格差"],
+  model:"I believe artificial intelligence will create more jobs than it destroys. First, AI is giving birth to entirely new industries. Fields such as data analysis, AI development, and robot maintenance already need many workers, and demand will continue to grow. Second, when machines take over simple, repetitive tasks, human workers can focus on jobs that require creativity, empathy, and judgment, such as nursing, teaching, and design. It is true that some jobs will disappear and workers will need to learn new skills. However, similar changes happened with computers, and society adapted. With proper training, AI can expand employment rather than reduce it. Governments and companies should therefore invest in retraining programs so that workers whose jobs disappear can move smoothly into new fields without losing income.",
+  note:"構成：意見 → 理由1（新産業）→ 理由2（人間らしい仕事への集中）→ 留意点 → 結論。",
+  phrases:[["give birth to ...","〜を生み出す"],["take over ...","〜を引き継ぐ・取って代わる"],["repetitive tasks","繰り返しの作業"]] },
+{ q:"Should Japan increase its use of renewable energy?",
+  ja:"日本は再生可能エネルギーの利用を増やすべきか、理由を2つ挙げて書いてください。",
+  points:["environment 環境","cost 費用","stability 安定供給","technology 技術"],
+  model:"Japan should increase its use of renewable energy. First, renewable energy sources such as solar and wind power do not produce carbon dioxide. As climate change causes more serious floods and heat waves, reducing emissions has become an urgent task for every country. Second, Japan depends heavily on imported fossil fuels, which makes it vulnerable to price changes and international conflicts. Developing domestic renewable energy would improve energy security and create jobs in local communities. Renewable energy can be unstable because it depends on the weather, but battery technology is improving rapidly. For these reasons, Japan should invest more in renewable energy. Furthermore, the cost of solar panels and wind turbines has fallen dramatically in recent years, making renewable energy cheaper than many people expect.",
+  note:"構成：意見 → 理由1（気候変動）→ 理由2（エネルギー安全保障）→ 不安定さへの反論 → 結論。",
+  phrases:[["renewable energy","再生可能エネルギー"],["depend heavily on ...","〜に大きく依存する"],["energy security","エネルギー安全保障"]] },
+{ q:"Is it important to preserve traditional culture in a globalized world?",
+  ja:"グローバル化した世界で伝統文化を守ることは大切か、理由を2つ挙げて書いてください。",
+  points:["identity アイデンティティ","tourism 観光","change 変化","education 教育"],
+  model:"It is important to preserve traditional culture in a globalized world. First, traditional culture gives people a sense of identity. Festivals, crafts, and local customs connect people with their ancestors and with each other. Without them, communities would lose something that makes them unique. Second, traditional culture has economic value. Tourists from around the world visit Japan to experience tea ceremonies, shrines, and traditional crafts, and this supports local economies. Culture naturally changes over time, and not everything old must be kept exactly as it was. However, if we make no effort to preserve it, valuable traditions may disappear forever. Schools and local governments should therefore work together to pass traditions on to the next generation through festivals, classes, and community events.",
+  note:"構成：意見 → 理由1（アイデンティティ）→ 理由2（経済的価値）→ 変化への言及 → 結論。",
+  phrases:[["a sense of identity","アイデンティティの感覚"],["connect people with ...","人々を〜と結びつける"],["disappear forever","永遠に消えてしまう"]] }
+];
+PROMPTS.eiken3 = [
+{ q:"Do you think students should join a school club?", kind:"準2級・意見", target:[50,60],
+  ja:"部活動に入るべきか、理由を2つ書いてください。",
+  points:["friends 友達","skills 技能","time 時間","health 健康"],
+  model:"I think students should join a school club. First, they can make many friends through club activities. Second, they can learn important skills, such as working with others and never giving up. Club activities take time, but they make school life more enjoyable. For these reasons, students should join a school club.",
+  note:"構成：意見 → 理由2つ → 結論。準2級は50〜60語が目安です。",
+  phrases:[["join a school club","部活動に入る"],["never give up","あきらめない"],["For these reasons, ...","こうした理由から〜"]] },
+{ q:"Reply to your friend's e-mail.", kind:"3級・Eメール", target:[25,35],
+  ja:"友達からのメールです。\n\"Hi! I'm going to visit your town next Sunday. What place should I visit? What should I bring with me?\" \n2つの質問に答え、あなたからも1つ質問してください。",
+  points:["visit 訪れる","bring 持ってくる","weather 天気","meet 会う"],
+  model:"Hi! You should visit the big park near the station. The flowers there are beautiful now. Please bring a camera and some water. By the way, what time will you arrive? See you soon!",
+  note:"3級のEメールは25〜35語。質問2つへの回答＋自分の質問1つを忘れずに。",
+  phrases:[["You should visit ...","〜を訪れるといいよ"],["By the way, ...","ところで〜"],["See you soon!","またね！"]] },
+{ q:"Which do you like better, summer or winter?", kind:"準2級・意見", target:[50,60],
+  ja:"夏と冬のどちらが好きか、理由を2つ書いてください。",
+  points:["weather 天気","sports スポーツ","food 食べ物","holidays 休み"],
+  model:"I like summer better than winter. First, I can enjoy many outdoor activities, such as swimming in the sea and playing soccer with my friends. Second, summer has a long vacation, so I can travel with my family and relax. Winter is too cold for me. For these reasons, I like summer better.",
+  note:"構成：結論 → 理由2つ → 結論の繰り返し。比較は better than を使います。",
+  phrases:[["outdoor activities","屋外の活動"],["a long vacation","長い休暇"],["too cold for me","私には寒すぎる"]] },
+{ q:"What do you want to do in the future?", kind:"3級・意見", target:[25,35],
+  ja:"将来したいことについて、理由も含めて書いてください。",
+  points:["dream 夢","help 助ける","study 勉強する","travel 旅行する"],
+  model:"I want to be a teacher in the future. I like children, and I want to help them learn many things. To become a teacher, I will study hard at university.",
+  note:"3級は25〜35語。「したいこと＋理由＋そのための行動」でまとめます。",
+  phrases:[["in the future","将来"],["I want to be ...","〜になりたい"],["study hard","一生懸命勉強する"]] },
+{ q:"Do you think it is good for students to study abroad?", kind:"準2級・意見", target:[50,60],
+  ja:"留学について、意見と理由を2つ書いてください。",
+  points:["language 言葉","culture 文化","friends 友達","money お金"],
+  model:"I think it is good for students to study abroad. First, they can improve their English by using it every day. Second, they can learn about different cultures and make friends from other countries. Studying abroad costs money, but the experience is very valuable. For these reasons, students should study abroad.",
+  note:"構成：意見 → 理由2つ → 注意点 → 結論。",
+  phrases:[["study abroad","留学する"],["improve their English","英語を上達させる"],["valuable","価値がある"]] },
+{ q:"Reply to your host family's e-mail.", kind:"3級・Eメール", target:[25,35],
+  ja:"ホームステイ先の家族からのメールです。\n\"Hello! We are happy to welcome you next month. What food do you like? Is there anything you cannot eat?\"\n2つの質問に答え、あなたからも1つ質問してください。",
+  points:["like 好き","cannot eat 食べられない","thank ありがとう","weather 天気"],
+  model:"Hello! Thank you for your e-mail. I like pasta and salad very much. I cannot eat spicy food. By the way, is it cold in your town in August? I'm looking forward to meeting you.",
+  note:"質問への回答2つ＋自分の質問1つ。最後に楽しみにしている気持ちを添えると自然です。",
+  phrases:[["Thank you for your e-mail.","メールありがとうございます"],["spicy food","辛い食べ物"],["I'm looking forward to ...ing","〜を楽しみにしている"]] },
+{ q:"Do you think students should clean their classrooms?", kind:"準2級・意見", target:[50,60],
+  ja:"生徒が教室を掃除することについて、意見と理由を2つ書いてください。",
+  points:["responsibility 責任感","clean きれい","teamwork 協力","time 時間"],
+  model:"I think students should clean their classrooms. First, cleaning teaches students responsibility. They learn to take care of the places they use every day. Second, students can learn to work together with their classmates. Cleaning takes a little time, but it is an important part of school life for all students.",
+  note:"構成：意見 → 理由2つ → 結論。take care of は頻出表現です。",
+  phrases:[["responsibility","責任感"],["take care of ...","〜の世話をする・大切にする"],["work together","協力する"]] },
+{ q:"Which is more useful, a bicycle or a train?", kind:"3級・意見", target:[25,35],
+  ja:"自転車と電車のどちらが便利か、理由も含めて書いてください。",
+  points:["fast 速い","cheap 安い","far 遠い","exercise 運動"],
+  model:"I think a bicycle is more useful than a train. I can ride it anytime, and I don't need to buy tickets. Also, riding a bicycle is good exercise for my health.",
+  note:"比較級 more useful than を使って、理由を2つ添えます。",
+  phrases:[["more useful than ...","〜より便利"],["anytime","いつでも"],["good exercise","よい運動"]] },
+{ q:"Do you like shopping online or shopping at stores?", kind:"準2級・意見", target:[50,60],
+  ja:"ネットショッピングと店での買い物のどちらが好きか、理由を2つ書いてください。",
+  points:["convenient 便利","price 値段","try on 試着する","delivery 配達"],
+  model:"I like shopping online better than shopping at stores. First, it is very convenient because I can buy things at home anytime. Second, I can easily compare prices and find cheaper products. Sometimes the size is different from what I expected, but online shopping saves a lot of time and effort.",
+  note:"構成：結論 → 理由2つ → 弱点への一言。",
+  phrases:[["compare prices","値段を比べる"],["different from what I expected","思っていたのと違う"],["save time","時間を節約する"]] },
+{ q:"Reply to your friend's e-mail about a club.", kind:"3級・Eメール", target:[25,35],
+  ja:"友達からのメールです。\n\"Hi! I'm going to join the music club. Do you want to join it with me? What instrument do you want to play?\"\n2つの質問に答え、あなたからも1つ質問してください。",
+  points:["join 入る","instrument 楽器","practice 練習","after school 放課後"],
+  model:"Hi! Yes, I want to join the music club with you. I want to play the guitar. By the way, when does the club practice after school? Please tell me. See you!",
+  note:"回答2つ＋質問1つ。楽器には the を付けます（play the guitar）。",
+  phrases:[["join ... with me","私と一緒に〜に入る"],["play the guitar","ギターを弾く"],["when does ... practice?","いつ練習するの？"]] }
+];
+PROMPTS.univ = [
+{ q:"Some people believe that failure is the best teacher. Do you agree? Give reasons and examples to support your opinion.",
+  ja:"「失敗は最高の教師である」に賛成か反対か、具体例を挙げて書いてください。",
+  points:["experience 経験","lesson 教訓","success 成功","example 具体例"],
+  model:"I agree that failure is the best teacher. When we succeed, we often do not think deeply about why things went well. Failure, however, forces us to examine our mistakes and understand what went wrong. For example, I once failed an important exam because I had only memorized facts without understanding them. After that, I changed my way of studying and began to ask myself questions while reading. As a result, my grades improved and, more importantly, I learned how to learn. Failure is painful, but it teaches lessons that success cannot.",
+  note:"抽象論で終わらせず、自分の経験を具体例として入れると二次試験らしくなります。",
+  phrases:[["force us to ...","私たちに〜させる"],["examine our mistakes","自分の失敗を検討する"],["As a result, ...","その結果〜"]] },
+{ q:"Describe a place that is special to you, and explain why it is special.",
+  ja:"あなたにとって特別な場所を描写し、その理由を説明してください。",
+  points:["memory 思い出","people 人々","scenery 景色","feeling 気持ち"],
+  model:"A place that is special to me is a small park near my grandparents' house. When I was a child, I spent every summer there, catching insects and playing on the swings with my cousins. The park is not famous, and its equipment is old, but the tall trees and the sound of cicadas always remind me of those happy days. Even now, when I visit my grandparents, I walk through the park and feel calm. It is a place where my childhood memories live, and that is why it is special to me.",
+  note:"場所の描写（現在形）と思い出（過去形）を使い分けるのがポイントです。",
+  phrases:[["remind me of ...","〜を思い出させる"],["spend time ...ing","〜して過ごす"],["feel calm","落ち着いた気持ちになる"]] },
+{ q:"If you could change one thing about your town, what would you change? Explain why.",
+  ja:"あなたの町で1つ変えられるとしたら何を変えるか、理由とともに書いてください。",
+  points:["transportation 交通","parks 公園","shops 店","safety 安全"],
+  model:"If I could change one thing about my town, I would build a larger library near the station. Our current library is small and far from the center of town, so many students cannot use it easily. A new library with study rooms would give students a quiet place to learn and give elderly people a place to read and meet others. It could also hold events for children on weekends. A library is more than a building full of books; it is a center of the community. That is why I would change my town in this way.",
+  note:"仮定法 If I could ... , I would ... で書き始めるのが定石です。",
+  phrases:[["If I could ..., I would ...","もし〜できたら、〜するだろう"],["a center of the community","地域の中心"],["more than ...","単なる〜以上のもの"]] },
+{ q:"\"Technology makes people less patient.\" Discuss this statement.", target:[100,120],
+  ja:"「テクノロジーは人をせっかちにする」という主張について論じてください。",
+  points:["speed 速さ","waiting 待つこと","communication 連絡","habits 習慣"],
+  model:"It is often said that technology makes people less patient, and there is some truth in this statement. Today, we can watch videos instantly, receive replies within seconds, and have products delivered the next day. Because we are used to such speed, waiting even a few minutes can feel unbearable. For instance, many people become irritated when a website takes more than a few seconds to load. However, technology itself is not entirely to blame. It is our habits that have changed. If we consciously set aside time to read books or enjoy nature without our phones, we can regain patience. Technology is a tool, and how we use it is up to us.",
+  note:"賛否どちらか一方でなく、両面を見て自分の結論に着地させる書き方です。",
+  phrases:[["there is some truth in ...","〜には一理ある"],["be used to ...","〜に慣れている"],["set aside time","時間を確保する"]] },
+{ q:"Write about a person who has influenced you, and explain how that person influenced you.",
+  ja:"あなたに影響を与えた人物について、その影響の内容とともに書いてください。",
+  points:["teacher 先生","family 家族","words 言葉","change 変化"],
+  model:"The person who has influenced me most is my junior high school English teacher. She always told us, \"Mistakes are proof that you are trying.\" At that time, I was afraid of speaking English because I did not want to make mistakes. However, her words changed my attitude. I began to speak up in class, and gradually I became able to enjoy communicating in English. Even now, when I hesitate to try something new, I remember her words. She taught me not only English but also the courage to take the first step.",
+  note:"人物紹介 → 具体的な言葉や出来事 → 自分の変化、の流れが書きやすい構成です。",
+  phrases:[["proof that ...","〜という証拠"],["speak up","発言する"],["hesitate to ...","〜するのをためらう"]] },
+{ q:"Should high school students study a second foreign language besides English?", target:[100,120],
+  ja:"高校生は英語以外の外国語も学ぶべきか、理由を挙げて書いてください。",
+  points:["culture 文化","career 仕事","time 時間","globalization グローバル化"],
+  model:"I think high school students should study a second foreign language besides English. English is certainly useful, but the world is not made up of English speakers alone. Learning another language, such as Chinese, Korean, or Spanish, helps students understand different cultures more deeply and communicate with more people. It can also be an advantage in their future careers, as companies value employees who can work across cultures. Some may argue that students are already too busy, but even one or two classes a week can open a new door. A second language is not a burden; it is an investment in a wider world.",
+  note:"意見 → 理由2つ → 反論への対応 → 結論。made up of など使える表現を入れています。",
+  phrases:[["besides English","英語以外に"],["be made up of ...","〜で構成されている"],["open a new door","新しい扉を開く"]] },
+{ q:"Explain a Japanese custom to a visitor from abroad.",
+  ja:"外国の訪問者に、日本の習慣を1つ説明してください。",
+  points:["season 季節","food 食べ物","manners 作法","meaning 意味"],
+  model:"One Japanese custom I would like to introduce is \"oseibo,\" the custom of giving gifts at the end of the year. People send gifts such as food or drinks to those who have helped them during the year, including teachers, bosses, and relatives. The purpose is to express gratitude and to wish the person a happy new year. The gift itself is less important than the feeling behind it. In recent years, fewer people follow this custom, but it still shows how much Japanese people value relationships and thankfulness in daily life.",
+  note:"習慣の名前 → 内容 → 意味・背景、の順で説明すると伝わりやすくなります。",
+  phrases:[["express gratitude","感謝を表す"],["the feeling behind it","その背後にある気持ち"],["value relationships","人間関係を大切にする"]] },
+{ q:"What qualities make a good leader? Give reasons for your answer.",
+  ja:"よいリーダーの資質とは何か、理由とともに書いてください。",
+  points:["listening 聞く力","decision 判断","responsibility 責任","example 具体例"],
+  model:"I believe a good leader needs two qualities: the ability to listen and the courage to decide. First, a leader who listens carefully to team members can understand problems correctly and make everyone feel respected. People work harder when they know their opinions matter. Second, however, listening alone is not enough. When opinions are divided, a leader must make a decision and take responsibility for the result. A leader who always avoids decisions loses the trust of the team. In short, a good leader listens with an open mind but decides with a firm heart.",
+  note:"資質を2つに絞り、それぞれ理由を述べるとまとまりが出ます。",
+  phrases:[["take responsibility for ...","〜の責任を負う"],["opinions are divided","意見が分かれている"],["In short, ...","要するに〜"]] },
+{ q:"If you had one year free from school or work, how would you spend it?",
+  ja:"学校や仕事から離れて1年自由な時間があったら、どう過ごすか書いてください。",
+  points:["travel 旅行","study 学ぶ","volunteer ボランティア","family 家族"],
+  model:"If I had one year free from school or work, I would spend it traveling around Japan by train. Although I have lived in Japan all my life, there are many places I have never visited. I would stay in small towns, talk with local people, and learn about regional food and history. Such a journey would teach me how diverse my own country is. In the last month, I would write about my experiences and share them with others. A year of freedom would be a chance not only to see new places but also to rediscover myself.",
+  note:"仮定法で始めて、計画→得られるもの→まとめ、と展開します。",
+  phrases:[["free from ...","〜から解放された"],["diverse","多様な"],["not only A but also B","AだけでなくBも"]] },
+{ q:"Describe a memorable day in your life and explain why you remember it.",
+  ja:"人生で印象に残っている1日を描写し、なぜ覚えているのか説明してください。",
+  points:["event 出来事","feeling 気持ち","people 人々","lesson 教訓"],
+  model:"One memorable day in my life was the day of my school's sports festival in my final year. Our class had lost every practice match in the relay race, and few of us expected to win. However, on the day itself, each runner did their best, and we finished in first place. When the result was announced, we hugged each other and cried with joy. I remember that day because it taught me the power of never giving up. Even when success seems unlikely, effort and teamwork can change the result.",
+  note:"出来事は過去形で描写し、最後に現在形で意味づけをします。",
+  phrases:[["cry with joy","うれし泣きする"],["seem unlikely","ありそうにない"],["the power of ...ing","〜することの力"]] }
+];
+PROMPTS.daily = [
+{ q:"What did you do last weekend?",
+  ja:"先週末にしたことを、過去形で書いてください。",
+  points:["went 行った","watched 見た","with friends 友達と","tired 疲れた"],
+  model:"Last weekend, I went shopping with my friend in the city. We visited several bookstores and had lunch at a small Italian restaurant. In the evening, I watched a movie at home with my family. It was a relaxing weekend, and I felt refreshed for the new week.",
+  note:"過去形（went, visited, had, watched）をそろえるのが練習のポイントです。",
+  phrases:[["go shopping","買い物に行く"],["have lunch at ...","〜で昼食をとる"],["feel refreshed","リフレッシュした気分になる"]] },
+{ q:"Describe your favorite food.",
+  ja:"好きな食べ物について、味や食べる場面も含めて書いてください。",
+  points:["delicious おいしい","spicy 辛い","make 作る","restaurant レストラン"],
+  model:"My favorite food is curry rice. I especially like the curry my mother makes, because it is spicy but also a little sweet. We usually eat it with a salad on Sunday evenings. When I eat curry rice, I feel warm and happy. Someday, I want to learn how to make it by myself.",
+  note:"好きなもの＋理由＋場面＋今後の希望、で40〜60語に届きます。",
+  phrases:[["especially","特に"],["by myself","自分で"],["someday","いつか"]] },
+{ q:"What is your morning routine?",
+  ja:"朝の習慣を、順序を表す言葉を使って書いてください。",
+  points:["get up 起きる","breakfast 朝食","first まず","then それから"],
+  model:"I usually get up at six thirty in the morning. First, I wash my face and drink a glass of water. Then I have breakfast with my family while watching the news. After that, I brush my teeth, check my bag, and leave home at seven thirty. This routine helps me start the day calmly.",
+  note:"First / Then / After that で順序を示すと読みやすくなります。",
+  phrases:[["get up at ...","〜時に起きる"],["a glass of water","コップ1杯の水"],["leave home","家を出る"]] },
+{ q:"Introduce your hometown.",
+  ja:"あなたの地元を紹介してください。場所・有名なもの・好きなところなど。",
+  points:["located 位置する","famous 有名な","nature 自然","people 人々"],
+  model:"I live in a small town near a river. It is famous for its cherry trees along the river, and many people visit in spring. There are not many big shops, but the people are kind and the air is clean. I like walking along the river in the evening. I am proud of my hometown.",
+  note:"場所→有名なもの→雰囲気→自分の気持ち、の順が紹介文の型です。",
+  phrases:[["be famous for ...","〜で有名である"],["along the river","川沿いに"],["be proud of ...","〜を誇りに思う"]] },
+{ q:"What hobby would you like to start?",
+  ja:"始めてみたい趣味について、理由も含めて書いてください。",
+  points:["someday いつか","interesting 面白い","practice 練習する","friend 友達"],
+  model:"I would like to start playing the piano. I have loved music since I was a child, but I have never learned an instrument. If I could play the piano, I would enjoy my favorite songs at home. I know practice is not easy, but I want to try little by little.",
+  note:"I would like to ...（〜したい）と仮定法 If I could ... を使ってみましょう。",
+  phrases:[["would like to ...","〜したい"],["little by little","少しずつ"],["an instrument","楽器"]] },
+{ q:"Describe your best friend.",
+  ja:"親友について、性格や一緒にすることなど書いてください。",
+  points:["kind 親切な","funny 面白い","together 一緒に","since ... 〜以来"],
+  model:"My best friend is Yuki. We have been friends since elementary school. She is kind and funny, and she always listens to me when I have a problem. We often study together at the library and go to cafes on weekends. I am lucky to have such a good friend.",
+  note:"現在完了 have been friends since ... で「ずっと友達」を表せます。",
+  phrases:[["since elementary school","小学校以来"],["listen to me","私の話を聞いてくれる"],["such a good friend","こんなによい友達"]] },
+{ q:"What was the best movie or book you enjoyed recently?",
+  ja:"最近楽しんだ映画や本について、内容と感想を書いてください。",
+  points:["story 物語","character 登場人物","moved 感動した","recommend おすすめする"],
+  model:"Recently, I watched an animated movie about a girl who travels through time. The story was exciting, and the main character was brave and kind. I was moved by the scene where she says goodbye to her friend. I recommend this movie to anyone who likes touching stories.",
+  note:"あらすじは現在形、感想は過去形、と使い分けると自然です。",
+  phrases:[["be moved by ...","〜に感動する"],["recommend ... to ...","〜に…をおすすめする"],["touching","感動的な"]] },
+{ q:"How do you relax after a busy day?",
+  ja:"忙しい1日のあと、どうやってリラックスするか書いてください。",
+  points:["bath お風呂","music 音楽","walk 散歩","before bed 寝る前"],
+  model:"After a busy day, I like to take a long bath and listen to quiet music. Warm water helps my body relax, and music calms my mind. Then I drink a cup of tea and read a book for about thirty minutes before bed. This time is very important for me.",
+  note:"習慣は現在形で。helps my body relax の形も覚えましょう。",
+  phrases:[["take a bath","お風呂に入る"],["calm my mind","心を落ち着かせる"],["before bed","寝る前に"]] },
+{ q:"What do you want to do on your next holiday?",
+  ja:"次の休みにしたいことを書いてください。",
+  points:["visit 訪れる","trip 旅行","rest 休む","with family 家族と"],
+  model:"On my next holiday, I want to take a short trip to the sea with my family. We plan to walk on the beach, eat fresh seafood, and watch the sunset. I have been busy recently, so I want to rest and enjoy nature. I am really looking forward to it.",
+  note:"want to / plan to / be looking forward to の使い分けがポイントです。",
+  phrases:[["take a short trip","短い旅行をする"],["fresh seafood","新鮮な海の幸"],["look forward to ...","〜を楽しみにする"]] },
+{ q:"How is the weather today, and what are your plans for today?",
+  ja:"今日の天気と、今日の予定を書いてください。",
+  points:["sunny 晴れ","cloudy 曇り","plan 予定","in the afternoon 午後に"],
+  model:"It is sunny and warm today. The sky is clear, and a gentle wind is blowing. In the morning, I will clean my room and do my homework. In the afternoon, I plan to meet my friend at the park and play badminton. I hope it stays fine all day.",
+  note:"天気は It is ... で始めます。予定は will / plan to で表します。",
+  phrases:[["a gentle wind","そよ風"],["in the afternoon","午後に"],["stay fine","晴れたままでいる"]] }
+];
+
+/* ================= 状態と保存 =================
+   記録は localStorage（本キー＋予備キー）と IndexedDB の2か所に二重保存する。
+   起動時に両方を照合し、片方が空・壊れている場合はもう片方から復元する。
+   両方ある場合は更新日時（_updatedAt）の新しい方を使う。
+   空の記録では既存の記録を上書きしない（明示的な消去のときだけ
+   _clearedAt を付けて空を保存し、古い写しから復活しないようにする）。 */
+const LS_KEY = "eisakubun-v1";
+const LS_BACKUP_KEY = "eisakubun-v1-backup";
+const IDB_NAME = "eisakubun-db";
+const IDB_STORE = "kv";
+const IDB_KEY = "eisakubun-v1";
+const DEFAULT_SHARE_TEMPLATE =
+  "お題は「{お題}」で、作成した英文は以下の内容です。正しさを添削してください。\n\n{英文}\n\n文法・語彙・表現の誤りを指摘し、修正版とその理由を示してください。より自然な表現があれば提案し、全体の評価と改善点も教えてください。";
+const CHECK_ITEMS = [
+  "お題にきちんと答えている",
+  "理由や具体例が書けている",
+  "接続表現（First, However, For example など）を使った",
+  "主語と動詞の形が合っている（三単現の -s など）",
+  "時制・冠詞（a / the）・前置詞を見直した",
+  "語数が目安の範囲に近い"
+];
+function defaultState(){
+  return { entries:[], drafts:{}, settings:{ defaultCategory:"eiken2", shareTemplate:DEFAULT_SHARE_TEMPLATE },
+           selection:null, lastExportedAt:null };
+}
+/* 古い保存形式（配列そのまま、records/history、設定が最上位など）も読めるよう正規化する */
+function normalizeState(s){
+  if(Array.isArray(s)) s = { entries: s };
+  if(!s || typeof s !== "object") return null;
+  const rawEntries = s.entries || s.records || s.history || s.items;
+  const hasShape = Array.isArray(rawEntries) ||
+    (s.drafts && typeof s.drafts === "object") ||
+    (s.settings && typeof s.settings === "object") ||
+    s.defaultCategory || s.shareTemplate || s.sharePrefix;
+  if(!hasShape) return null;
+  const d = defaultState();
+  const settingsIn = (s.settings && typeof s.settings === "object") ? s.settings : {};
+  const settings = Object.assign({}, d.settings, settingsIn);
+  if(!settingsIn.defaultCategory && (s.defaultCategory || settingsIn.category))
+    settings.defaultCategory = s.defaultCategory || settingsIn.category;
+  if(!settingsIn.shareTemplate && (s.shareTemplate || s.sharePrefix || settingsIn.sharePrefix))
+    settings.shareTemplate = s.shareTemplate || s.sharePrefix || settingsIn.sharePrefix;
+  return {
+    entries: Array.isArray(rawEntries)
+      ? rawEntries.filter((e) => e && typeof e === "object") : [],
+    drafts: (s.drafts && typeof s.drafts === "object" && !Array.isArray(s.drafts))
+      ? s.drafts : {},
+    settings: settings,
+    selection: s.selection || null,
+    lastExportedAt: s.lastExportedAt || s.lastExported || null
+  };
+}
+function parseStored(raw){
+  if(!raw) return null;
+  try{
+    const s = (typeof raw === "string") ? JSON.parse(raw) : raw;
+    const st = normalizeState(s);
+    if(!st) return null;
+    return {
+      state: st,
+      updatedAt: (s && typeof s === "object" && +s._updatedAt) || 0,
+      clearedAt: (s && typeof s === "object" && +s._clearedAt) || 0
+    };
+  }catch(e){ return null; }
+}
+function isEmptyState(st){
+  const hasDraft = Object.keys(st.drafts || {}).some((k) => {
+    const d = st.drafts[k];
+    return d && (((d.text || "").trim()) || (d.checks || []).some(Boolean));
+  });
+  return !(st.entries && st.entries.length) && !hasDraft;
+}
+function richness(st){
+  return (st.entries ? st.entries.length : 0) * 1000 +
+         Object.keys(st.drafts || {}).length;
+}
+/* localStorage 側を読む。本キーが空・壊れている場合は予備キー、
+   それもなければ古い保存キー（名前が似たもの）を探して移行する。
+   古いキーは消さずに残す。 */
+function readLocalStored(){
+  let main = null, backup = null;
+  try{ main = parseStored(localStorage.getItem(LS_KEY)); }catch(e){}
+  if(main && (!isEmptyState(main.state) || main.clearedAt))
+    return Object.assign(main, { source: "main" });
+  try{ backup = parseStored(localStorage.getItem(LS_BACKUP_KEY)); }catch(e){}
+  if(backup && !isEmptyState(backup.state) &&
+     (!main || richness(backup.state) > richness(main.state) ||
+      backup.updatedAt > main.updatedAt))
+    return Object.assign(backup, { source: "backup" });
+  let best = null;
+  try{
+    for(let i = 0; i < localStorage.length; i++){
+      const k = localStorage.key(i);
+      if(!k || k === LS_KEY || k === LS_BACKUP_KEY) continue;
+      if(!/eisaku|essay|ying-zuo/i.test(k)) continue;
+      const cand = parseStored(localStorage.getItem(k));
+      if(cand && !isEmptyState(cand.state) &&
+         (!best || cand.updatedAt > best.updatedAt ||
+          richness(cand.state) > richness(best.state)))
+        best = Object.assign(cand, { source: "legacy" });
+    }
+  }catch(e){}
+  if(best) return best;
+  if(main) return Object.assign(main, { source: "main" });
+  if(backup) return Object.assign(backup, { source: "backup" });
+  return null;
+}
+const initialStored = readLocalStored();
+let state = initialStored ? initialStored.state : defaultState();
+let stateUpdatedAt = initialStored ? initialStored.updatedAt : 0;
+let stateClearedAt = initialStored ? initialStored.clearedAt : 0;
+const settingsAtLoad = JSON.stringify(state.settings);
+let storageReady = false;      /* IndexedDB との照合が終わったか */
+let dirtyBeforeReady = false;  /* 照合前にユーザーが変更したか */
+let knownIdbStored;            /* undefined=未確認 / null=なし / それ以外=写し */
+function payloadString(){
+  return JSON.stringify(Object.assign({}, state,
+    { _updatedAt: stateUpdatedAt, _clearedAt: stateClearedAt }));
+}
+function writeLocal(){
+  const raw = payloadString();
+  try{ localStorage.setItem(LS_KEY, raw); }catch(e){}
+  try{ localStorage.setItem(LS_BACKUP_KEY, raw); }catch(e){}
+}
+/* ---- IndexedDB ---- */
+function idbOpen(){
+  return new Promise((resolve, reject) => {
+    if(!window.indexedDB){ reject(new Error("no indexedDB")); return; }
+    let req;
+    try{ req = indexedDB.open(IDB_NAME, 1); }catch(e){ reject(e); return; }
+    req.onupgradeneeded = () => {
+      try{ req.result.createObjectStore(IDB_STORE); }catch(e){}
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+    req.onblocked = () => reject(new Error("blocked"));
+  });
+}
+let idbDbPromise = null;
+function idbTx(mode, fn){
+  if(!idbDbPromise) idbDbPromise = idbOpen();
+  return idbDbPromise.then((db) => new Promise((resolve, reject) => {
+    let tx;
+    try{ tx = db.transaction(IDB_STORE, mode); }catch(e){ reject(e); return; }
+    const req = fn(tx.objectStore(IDB_STORE));
+    let result;
+    req.onsuccess = () => {
+      result = req.result;
+      if(mode === "readonly") resolve(result);
+    };
+    req.onerror = () => reject(req.error);
+    tx.oncomplete = () => resolve(result);
+    tx.onerror = () => reject(tx.error);
+    tx.onabort = () => reject(tx.error);
+  })).catch((err) => { idbDbPromise = null; throw err; });
+}
+function idbGet(){ return idbTx("readonly", (store) => store.get(IDB_KEY)); }
+function idbPut(raw){
+  return idbTx("readwrite", (store) => store.put(raw, IDB_KEY)).catch(() => {});
+}
+/* ---- 保存 ---- */
+function saveState(opts){
+  opts = opts || {};
+  if(opts.allowEmpty) stateClearedAt = Date.now();
+  if(!opts.allowEmpty){
+    /* 空の記録で既存の記録を上書きしない */
+    const existing = readLocalStored();
+    if(existing && existing.state.entries.length && !state.entries.length)
+      return;
+    if(isEmptyState(state)){
+      /* 書きかけだけの既存分は、消した操作を反映してよい。
+         記録（entries）がある場合だけ空で上書きしない。 */
+      if(knownIdbStored && knownIdbStored.state.entries.length) return;
+      const hasOther = state.selection || state.lastExportedAt ||
+        JSON.stringify(state.settings) !==
+          JSON.stringify(defaultState().settings);
+      /* 何もない初期状態は保存しない（空の写しを作らない） */
+      if(!hasOther && !stateClearedAt) return;
+    }
+  }
+  stateUpdatedAt = Math.max(Date.now(), stateUpdatedAt + 1);
+  if(!storageReady) dirtyBeforeReady = true;
+  writeLocal();
+  /* 照合前は IndexedDB へ書かない（古い写しを空で潰さないため）。
+     照合の最後にまとめて書く。 */
+  if(storageReady){
+    knownIdbStored = parseStored(payloadString());
+    idbPut(payloadString());
+  }
+}
+/* extra の記録を base へ統合する（同じ記録は重複させない） */
+function mergeStates(base, extra){
+  const seenId = new Set(base.entries.map((e) => e.id).filter(Boolean));
+  const seenContent = new Set(
+    base.entries.map((e) => e.date + "|" + e.cat + "|" + e.q + "|" + e.text));
+  extra.entries.forEach((e) => {
+    const ck = e.date + "|" + e.cat + "|" + e.q + "|" + e.text;
+    if((e.id && seenId.has(e.id)) || seenContent.has(ck)) return;
+    base.entries.push(e);
+    seenContent.add(ck);
+    if(e.id) seenId.add(e.id);
+  });
+  Object.keys(extra.drafts || {}).forEach((k) => {
+    const cur = base.drafts[k], inc = extra.drafts[k];
+    if(!cur || ((inc && inc.updated) || 0) > ((cur && cur.updated) || 0))
+      base.drafts[k] = inc;
+  });
+  return base;
+}
+/* どちらを使うか決める。"cur"=localStorage側 / "idb"=IndexedDB側 / "merge"=統合 */
+function pickWinner(cur, idb){
+  const curEmpty = isEmptyState(cur.state);
+  const idbEmpty = isEmptyState(idb.state);
+  if(curEmpty && !idbEmpty)
+    return (cur.clearedAt && cur.clearedAt >= idb.updatedAt &&
+            cur.clearedAt >= idb.clearedAt) ? "cur" : "idb";
+  if(idbEmpty && !curEmpty)
+    return (idb.clearedAt && idb.clearedAt >= cur.updatedAt &&
+            idb.clearedAt >= cur.clearedAt) ? "idb" : "cur";
+  if(curEmpty && idbEmpty)
+    return idb.updatedAt > cur.updatedAt ? "idb" : "cur";
+  if(cur.updatedAt && idb.updatedAt){
+    if(idb.updatedAt > cur.updatedAt) return "idb";
+    if(cur.updatedAt > idb.updatedAt) return "cur";
+    return "merge";
+  }
+  /* 片方に更新日時がない（旧形式）場合は、消えないよう統合する */
+  return "merge";
+}
+/* 起動時の照合。画面表示後に呼ぶ。 */
+function reconcileStorage(){
+  const timeout = new Promise((res) => setTimeout(() => res(undefined), 3000));
+  Promise.race([idbGet().catch(() => undefined), timeout]).then((raw) => {
+    if(raw === undefined){
+      /* IndexedDB が使えない環境では localStorage のみで続ける */
+      storageReady = true;
+      knownIdbStored = null;
+      if(dirtyBeforeReady && !isEmptyState(state)) idbPut(payloadString());
+      return;
+    }
+    const idb = parseStored(raw);
+    knownIdbStored = idb;
+    const cur = { state: state, updatedAt: stateUpdatedAt, clearedAt: stateClearedAt };
+    if(!idb){
+      storageReady = true;
+      if(!isEmptyState(state) || stateClearedAt){
+        if(!stateUpdatedAt) stateUpdatedAt = Date.now();
+        writeLocal();
+        idbPut(payloadString());
+      }
+      return;
+    }
+    const decision = pickWinner(cur, idb);
+    if(decision === "cur"){
+      storageReady = true;
+      if(!stateUpdatedAt) stateUpdatedAt = Date.now();
+      writeLocal();
+      idbPut(payloadString());
+      return;
+    }
+    /* IndexedDB 側を使う（必要なら統合） */
+    let adopted = JSON.parse(JSON.stringify(idb.state));
+    let merged = false;
+    if(decision === "merge" || (dirtyBeforeReady && !isEmptyState(cur.state))){
+      adopted = mergeStates(adopted, cur.state);
+      merged = true;
+    }
+    if(dirtyBeforeReady &&
+       JSON.stringify(cur.state.settings) !== settingsAtLoad){
+      adopted.settings = cur.state.settings;
+      merged = true;
+    }
+    const restored = (!initialStored || isEmptyState(initialStored.state)) &&
+                     !isEmptyState(adopted);
+    state = adopted;
+    stateClearedAt = Math.max(idb.clearedAt || 0, cur.clearedAt || 0);
+    stateUpdatedAt = Math.max(idb.updatedAt || 0, merged ? Date.now() : 0);
+    storageReady = true;
+    writeLocal();
+    idbPut(payloadString());
+    refreshAfterRestore();
+    if(restored) toast("保存されていた記録を復元しました。");
+  }).catch(() => { storageReady = true; });
+}
+
+/* ================= ユーティリティ ================= */
+const $ = (id) => document.getElementById(id);
+const DOW = ["日","月","火","水","木","金","土"];
+function dateKey(d){
+  return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+}
+function todayKey(){ return dateKey(new Date()); }
+function parseKey(key){
+  const p = key.split("-").map(Number);
+  return new Date(p[0], p[1]-1, p[2]);
+}
+function fmtDate(key){
+  const d = parseKey(key);
+  return (d.getMonth()+1) + "月" + d.getDate() + "日（" + DOW[d.getDay()] + "）";
+}
+function countWords(text){
+  const m = (text || "").match(/[A-Za-z0-9]+(?:['’\-][A-Za-z0-9]+)*/g);
+  return m ? m.length : 0;
+}
+function esc(s){
+  return String(s == null ? "" : s).replace(/[&<>"']/g, (c) =>
+    ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+}
+let toastTimer = null;
+function toast(msg){
+  const t = $("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove("show"), 3400);
+}
+function catOf(id){ return CATEGORIES.find((c) => c.id === id) || CATEGORIES[0]; }
+function targetOf(catId, prompt){ return prompt.target || catOf(catId).target; }
+function dailyIndex(catId){
+  const now = new Date();
+  const days = Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000);
+  const offset = CATEGORIES.findIndex((c) => c.id === catId) * 3;
+  const len = PROMPTS[catId].length;
+  return ((days + offset) % len + len) % len;
+}
+
+/* ================= 実施ページ ================= */
+let curCat = state.settings.defaultCategory;
+if(!PROMPTS[curCat]) curCat = "eiken2";
+let curIdx = dailyIndex(curCat);
+if(state.selection && state.selection.date === todayKey() && PROMPTS[state.selection.cat]){
+  curCat = state.selection.cat;
+  curIdx = Math.min(state.selection.idx, PROMPTS[curCat].length - 1);
+}
+function curPrompt(){ return PROMPTS[curCat][curIdx]; }
+function draftKey(){ return curCat + ":" + curIdx; }
+/* 送信・記録が済んだ分は書きかけから消し、画面に残した同じ英文を
+   そのまま再保存しない（書き直したら新しい書きかけとして保存する） */
+let draftSuppressed = null;
+let saveTimer = null;
+function setDraftNote(msg, restored){
+  const el = $("draftNote");
+  el.textContent = msg;
+  el.classList.toggle("restored", !!restored);
+}
+function fmtTime(ts){
+  const d = new Date(ts);
+  return String(d.getHours()).padStart(2,"0") + ":" + String(d.getMinutes()).padStart(2,"0");
+}
+
+function renderChips(){
+  $("catChips").innerHTML = CATEGORIES.map((c) =>
+    '<button data-cat="' + c.id + '" aria-pressed="' + (c.id === curCat) + '">' + esc(c.label) + "</button>"
+  ).join("");
+  $("catChips").querySelectorAll("button").forEach((b) => {
+    b.addEventListener("click", () => {
+      flushDraftSave();
+      curCat = b.dataset.cat;
+      curIdx = dailyIndex(curCat);
+      persistSelection();
+      renderPractice();
+    });
+  });
+}
+function persistSelection(){
+  state.selection = { date: todayKey(), cat: curCat, idx: curIdx };
+  saveState();
+}
+function renderPractice(opts){
+  opts = opts || {};
+  renderChips();
+  const cat = catOf(curCat), p = curPrompt(), target = targetOf(curCat, p);
+  $("promptCatBadge").textContent = cat.label;
+  $("promptTargetBadge").textContent = "目安 " + target[0] + "〜" + target[1] + "語";
+  const kind = $("promptKindBadge");
+  if(p.kind){ kind.textContent = p.kind; kind.style.display = ""; } else { kind.style.display = "none"; }
+  $("promptQ").textContent = p.q;
+  $("promptJa").textContent = p.ja || "";
+  $("pointsLabel").textContent = cat.pointsLabel;
+  $("pointsList").innerHTML = (p.points || []).map((x) => "<li>" + esc(x) + "</li>").join("");
+  $("pointsBox").style.display = (p.points && p.points.length) ? "" : "none";
+  const isToday = curIdx === dailyIndex(curCat);
+  $("promptNo").textContent = (isToday ? "今日のお題" : "別のお題") + " ・ 全" + PROMPTS[curCat].length + "問中" + (curIdx+1) + "問目";
+  $("backTodayBtn").style.display = isToday ? "none" : "";
+  /* 書きかけ復元（お題ごと） */
+  if(draftSuppressed && draftSuppressed.key === draftKey()) draftSuppressed = null;
+  const draft = state.drafts[draftKey()] || { text:"", checks:[] };
+  $("essay").value = draft.text || "";
+  renderChecks(draft.checks || []);
+  const hasDraft = !!((draft.text || "").trim() || (draft.checks || []).some(Boolean));
+  if(hasDraft && !opts.suppressRestoreNote){
+    let savedLabel = "";
+    if(draft.updated){
+      const d = new Date(draft.updated);
+      savedLabel = "（" + (dateKey(d) === todayKey() ? "" :
+        (d.getMonth()+1) + "月" + d.getDate() + "日 ") + fmtTime(draft.updated) + "に自動保存）";
+    }
+    setDraftNote("書きかけを復元しました" + savedLabel, true);
+  }else{
+    setDraftNote(opts.draftNote || "書きかけはこの端末に自動保存されます", false);
+  }
+  updateCount();
+  /* 模範解答は閉じておく */
+  $("modelBox").classList.remove("open");
+  $("modelBtn").setAttribute("aria-expanded", "false");
+  $("modelBody").textContent = p.model;
+  $("modelWords").textContent = "模範解答は" + countWords(p.model) + "語です。自分の英文と比べてみてください。";
+  $("modelNote").textContent = p.note || "";
+  $("phraseList").innerHTML = (p.phrases || []).map((ph) =>
+    '<li class="en">' + esc(ph[0]) + ' <span class="ja">― ' + esc(ph[1]) + "</span></li>"
+  ).join("");
+  if($("promptSearch")) renderSearchResults();
+}
+function renderChecks(checks){
+  $("checkList").innerHTML = CHECK_ITEMS.map((item, i) =>
+    '<li><label><input type="checkbox" data-i="' + i + '"' + (checks[i] ? " checked" : "") + "><span>" + esc(item) + "</span></label></li>"
+  ).join("");
+  $("checkList").querySelectorAll("input").forEach((cb) => {
+    cb.addEventListener("change", () => { saveDraft(true); updateCheckSub(); });
+  });
+  updateCheckSub();
+}
+function currentChecks(){
+  return Array.from($("checkList").querySelectorAll("input")).map((cb) => cb.checked);
+}
+function updateCheckSub(){
+  const n = currentChecks().filter(Boolean).length;
+  $("checkSub").innerHTML = "書き終わったら1つずつ確認しましょう。現在 <b>" + n + " / " + CHECK_ITEMS.length + "</b> 項目チェック済みです。";
+}
+function saveDraft(showNote){
+  const key = draftKey();
+  const text = $("essay").value;
+  const checks = currentChecks();
+  if(draftSuppressed && draftSuppressed.key === key &&
+     draftSuppressed.text === text &&
+     draftSuppressed.checks === JSON.stringify(checks)){
+    delete state.drafts[key];
+    saveState();
+    return;
+  }
+  draftSuppressed = null;
+  if(!text.trim() && !checks.some(Boolean)){
+    delete state.drafts[key];
+    if(showNote) setDraftNote("書きかけはこの端末に自動保存されます", false);
+  }else{
+    state.drafts[key] = { text: text, checks: checks, updated: Date.now() };
+    if(showNote) setDraftNote("書きかけを自動保存しました（" + fmtTime(Date.now()) + "）", false);
+  }
+  saveState();
+}
+function flushDraftSave(){
+  clearTimeout(saveTimer);
+  saveTimer = null;
+  saveDraft(false);
+}
+function markDraftCompleted(note){
+  clearTimeout(saveTimer);
+  saveTimer = null;
+  delete state.drafts[draftKey()];
+  draftSuppressed = { key: draftKey(), text: $("essay").value,
+                      checks: JSON.stringify(currentChecks()) };
+  saveState();
+  setDraftNote(note, false);
+}
+function updateCount(){
+  const text = $("essay").value;
+  const words = countWords(text);
+  const target = targetOf(curCat, curPrompt());
+  let cls = "", msg = "目安 " + target[0] + "〜" + target[1] + "語";
+  if(words >= target[0] && words <= target[1]){ cls = "ok"; msg = "目安の範囲内です"; }
+  else if(words > target[1]){ cls = "over"; msg = "目安より " + (words - target[1]) + "語多いです"; }
+  else if(words > 0){ msg = "目安まであと " + (target[0] - words) + "語"; }
+  $("wordCount").innerHTML = "<b>" + words + "</b> 語 ・ <span class=\"" + cls + "\">" + msg + "</span>";
+  const fill = $("meterFill");
+  fill.style.width = Math.min(100, target[1] ? (words / target[1]) * 100 : 0) + "%";
+  fill.className = "fill" + (cls ? " " + cls : "");
+}
+
+/* ================= 送る（共有シート／コピー） ================= */
+function buildShareText(catId, prompt, text){
+  const target = targetOf(catId, prompt);
+  let tpl = state.settings.shareTemplate || DEFAULT_SHARE_TEMPLATE;
+  if(tpl.indexOf("{英文}") === -1) tpl = tpl + "\n\n{英文}";
+  return tpl
+    .split("{お題}").join(prompt.q + "（目安" + target[0] + "〜" + target[1] + "語）")
+    .split("{英文}").join(text.trim())
+    .split("{カテゴリ}").join(catOf(catId).label)
+    .split("{語数}").join(String(countWords(text)));
+}
+async function copyText(text){
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    await navigator.clipboard.writeText(text);
+    return;
+  }
+  const ta = document.createElement("textarea");
+  ta.value = text;
+  ta.style.position = "fixed"; ta.style.opacity = "0";
+  document.body.appendChild(ta);
+  ta.select();
+  try{ document.execCommand("copy"); } finally { ta.remove(); }
+}
+async function shareEssay(catId, prompt, text, fromPractice){
+  if(!text || !text.trim()){
+    toast("先に英文を書いてください。書いた英文とお題を、添削依頼文と一緒に送れます。");
+    return;
+  }
+  const shareText = buildShareText(catId, prompt, text);
+  if(navigator.share){
+    try{
+      await navigator.share({ title:"英作文の添削依頼", text: shareText });
+      if(fromPractice) markDraftCompleted("送信した分は書きかけから消しました");
+      return;
+    }catch(e){
+      if(e && e.name === "AbortError") return; /* ユーザーが閉じた */
+      /* 共有が使えない場合はコピーにフォールバック */
+    }
+  }
+  try{
+    await copyText(shareText);
+    if(fromPractice) markDraftCompleted("送信した分は書きかけから消しました");
+    toast("この環境では共有シートが使えないため、添削依頼文をコピーしました。Geminiなどのアプリに貼り付けて送れます。");
+  }catch(e){
+    toast("コピーできませんでした。設定ページの「送る内容を確認」から手動でコピーしてください。");
+  }
+}
+
+/* ================= 記録 ================= */
+function recordCurrent(){
+  const text = $("essay").value;
+  if(!text.trim()){
+    toast("先に英文を書いてください。");
+    $("essay").focus();
+    return;
+  }
+  const p = curPrompt();
+  const key = todayKey();
+  const existing = state.entries.find((e) =>
+    e.date === key && e.cat === curCat && e.promptIdx === curIdx);
+  const entry = {
+    id: existing ? existing.id : ("e" + Date.now() + Math.random().toString(36).slice(2, 7)),
+    date: key, ts: Date.now(), cat: curCat, promptIdx: curIdx,
+    q: p.q, text: text.trim(), words: countWords(text), checks: currentChecks()
+  };
+  if(existing){
+    Object.assign(existing, entry);
+    toast("今日の記録を更新しました（" + entry.words + "語）。実績ページで確認できます。");
+  }else{
+    state.entries.push(entry);
+    toast("記録しました（" + entry.words + "語）。実績ページで振り返れます。");
+  }
+  saveState();
+  markDraftCompleted("記録した分は書きかけから消しました");
+  renderHeader();
+  renderRecord();
+  renderSettingsSummary();
+  renderSearchResults();
+}
+
+/* ================= ヘッダー・タブ・説明文 ================= */
+function streakDays(){
+  const days = new Set(state.entries.map((e) => e.date));
+  let streak = 0;
+  const d = new Date();
+  if(!days.has(dateKey(d))) d.setDate(d.getDate() - 1);
+  while(days.has(dateKey(d))){ streak++; d.setDate(d.getDate() - 1); }
+  return streak;
+}
+function renderHeader(){
+  const now = new Date();
+  $("todayLabel").textContent =
+    (now.getMonth()+1) + "月" + now.getDate() + "日（" + DOW[now.getDay()] + "）の英作文";
+  const s = streakDays();
+  $("streakLabel").innerHTML = s > 0 ? "連続記録 <b>" + s + "日</b>" : "今日から始めましょう";
+}
+function switchPage(name){
+  flushDraftSave();
+  document.querySelectorAll(".tabs button").forEach((b) =>
+    b.setAttribute("aria-selected", String(b.dataset.page === name)));
+  document.querySelectorAll(".page").forEach((p) =>
+    p.classList.toggle("active", p.id === "page-" + name));
+  window.scrollTo({ top: 0 });
+  if(name === "record") renderRecord();
+}
+document.querySelectorAll(".tabs button").forEach((b) =>
+  b.addEventListener("click", () => switchPage(b.dataset.page)));
+["descPractice","descRecord","descSettings"].forEach((id) => {
+  $(id).addEventListener("click", () => {
+    const open = $(id).classList.toggle("open");
+    $(id).setAttribute("aria-expanded", String(open));
+  });
+});
+
+/* ================= 実施ページの操作 ================= */
+$("essay").addEventListener("input", () => {
+  updateCount();
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => saveDraft(true), 400);
+});
+$("essay").addEventListener("blur", flushDraftSave);
+document.addEventListener("visibilitychange", () => {
+  if(document.visibilityState === "hidden") flushDraftSave();
+});
+window.addEventListener("pagehide", flushDraftSave);
+$("modelBtn").addEventListener("click", () => {
+  const box = $("modelBox");
+  const open = box.classList.toggle("open");
+  $("modelBtn").setAttribute("aria-expanded", String(open));
+  if(open) box.scrollIntoView({ behavior:"smooth", block:"nearest" });
+});
+$("shareBtn").addEventListener("click", () => shareEssay(curCat, curPrompt(), $("essay").value, true));
+$("recordBtn").addEventListener("click", recordCurrent);
+$("nextPromptBtn").addEventListener("click", () => {
+  flushDraftSave();
+  curIdx = (curIdx + 1) % PROMPTS[curCat].length;
+  persistSelection();
+  renderPractice();
+});
+$("backTodayBtn").addEventListener("click", () => {
+  flushDraftSave();
+  curIdx = dailyIndex(curCat);
+  persistSelection();
+  renderPractice();
+});
+
+/* ================= お題検索 =================
+   収録済みの全お題（今日以外も含む）を、キーワード（英語・日本語・観点）と
+   カテゴリで絞り込む。選ぶとそのお題で書ける。記録・書きかけの形式は変えない。 */
+$("promptSearchCat").innerHTML =
+  '<option value="all">全カテゴリ</option>' +
+  CATEGORIES.map((c) => '<option value="' + c.id + '">' + esc(c.label) + "</option>").join("");
+function renderSearchResults(){
+  const q = $("promptSearch").value.trim().toLowerCase();
+  const catFilter = $("promptSearchCat").value || "all";
+  const active = !!q || catFilter !== "all";
+  $("promptSearchClear").style.display = active ? "" : "none";
+  const status = $("promptSearchStatus"), box = $("promptSearchResults");
+  if(!active){
+    status.style.display = "none";
+    box.style.display = "none";
+    box.innerHTML = "";
+    return;
+  }
+  const terms = q.split(/\s+/).filter(Boolean);
+  const recorded = new Set(state.entries.map((e) => e.cat + ":" + e.promptIdx));
+  const matches = [];
+  CATEGORIES.forEach((cat) => {
+    if(catFilter !== "all" && cat.id !== catFilter) return;
+    (PROMPTS[cat.id] || []).forEach((p, idx) => {
+      const hay = [cat.label, p.q, p.ja || "", p.kind || "", (p.points || []).join(" ")]
+        .join(" ").toLowerCase();
+      if(terms.every((t) => hay.indexOf(t) !== -1)) matches.push({ cat: cat, p: p, idx: idx });
+    });
+  });
+  status.style.display = "";
+  if(!matches.length){
+    status.textContent = "該当するお題がありません。キーワードやカテゴリを変えてみてください。";
+    box.style.display = "none";
+    box.innerHTML = "";
+    return;
+  }
+  status.textContent = matches.length + "件のお題が見つかりました" +
+    (matches.length > 30 ? "（先頭30件を表示）" : "") + "。タップするとそのお題で書けます。";
+  box.style.display = "";
+  box.innerHTML = matches.slice(0, 30).map((m) => {
+    const key = m.cat.id + ":" + m.idx;
+    const marks = [];
+    if(m.cat.id === curCat && m.idx === curIdx) marks.push('<span class="mark">表示中</span>');
+    if(m.idx === dailyIndex(m.cat.id)) marks.push('<span class="mark">今日のお題</span>');
+    if(state.drafts[key]) marks.push('<span class="mark amber">書きかけあり</span>');
+    if(recorded.has(key)) marks.push('<span class="mark">記録済み</span>');
+    return '<button class="item' + (m.cat.id === curCat && m.idx === curIdx ? " current" : "") +
+      '" data-cat="' + m.cat.id + '" data-idx="' + m.idx + '">' +
+      '<span class="meta"><span class="badge">' + esc(m.cat.label) + "</span>" +
+      "<span>全" + PROMPTS[m.cat.id].length + "問中" + (m.idx + 1) + "問目</span>" +
+      marks.join("") + "</span>" +
+      '<span class="q en">' + esc(m.p.q) + "</span>" +
+      (m.p.ja ? '<span class="ja">' + esc(m.p.ja) + "</span>" : "") +
+      "</button>";
+  }).join("");
+  box.querySelectorAll(".item").forEach((b) => {
+    b.addEventListener("click", () => {
+      flushDraftSave();
+      curCat = b.dataset.cat;
+      curIdx = Number(b.dataset.idx);
+      persistSelection();
+      renderPractice();
+      $("promptCard").scrollIntoView({ behavior:"smooth", block:"start" });
+    });
+  });
+}
+$("promptSearch").addEventListener("input", renderSearchResults);
+$("promptSearchCat").addEventListener("change", renderSearchResults);
+$("promptSearchClear").addEventListener("click", () => {
+  $("promptSearch").value = "";
+  $("promptSearchCat").value = "all";
+  renderSearchResults();
+  $("promptSearch").focus();
+});
+
+/* ================= 実績ページ ================= */
+let calCursor = new Date(); calCursor.setDate(1);
+let selectedDay = todayKey();
+
+function entriesOn(key){ return state.entries.filter((e) => e.date === key); }
+function renderRecord(){
+  const entries = state.entries;
+  const days = new Set(entries.map((e) => e.date));
+  const totalWords = entries.reduce((s, e) => s + (e.words || countWords(e.text)), 0);
+  $("statDays").innerHTML = days.size + "<small>日</small>";
+  $("statCount").innerHTML = entries.length + "<small>回</small>";
+  $("statWords").innerHTML = totalWords.toLocaleString() + "<small>語</small>";
+  $("statStreak").innerHTML = streakDays() + "<small>日</small>";
+  renderCalendar();
+  renderWeek();
+  renderHistory();
+}
+function renderCalendar(){
+  const y = calCursor.getFullYear(), m = calCursor.getMonth();
+  $("calMonth").textContent = y + "年" + (m+1) + "月";
+  const firstDow = new Date(y, m, 1).getDay();
+  const lastDate = new Date(y, m+1, 0).getDate();
+  const wordsByDay = {};
+  state.entries.forEach((e) => { wordsByDay[e.date] = (wordsByDay[e.date] || 0) + (e.words || 0); });
+  let html = DOW.map((d, i) =>
+    '<div class="dow' + (i === 0 ? " sun" : i === 6 ? " sat" : "") + '">' + d + "</div>").join("");
+  for(let i = 0; i < firstDow; i++) html += '<button class="day empty" tabindex="-1" aria-hidden="true"></button>';
+  for(let d = 1; d <= lastDate; d++){
+    const key = dateKey(new Date(y, m, d));
+    const w = wordsByDay[key];
+    html += '<button class="day' + (key === todayKey() ? " today" : "") +
+      (key === selectedDay ? " selected" : "") + '" data-day="' + key + '">' + d +
+      (w ? '<span class="w">' + w + '語</span>' : "") + "</button>";
+  }
+  $("calendar").innerHTML = html;
+  $("calendar").querySelectorAll("button.day[data-day]").forEach((b) => {
+    b.addEventListener("click", () => { selectedDay = b.dataset.day; renderCalendar(); });
+  });
+  const list = entriesOn(selectedDay).slice().sort((a, b) => b.ts - a.ts);
+  $("dayEntries").innerHTML =
+    "<h4>" + fmtDate(selectedDay) + "の記録" + (list.length ? "（" + list.length + "回）" : "") + "</h4>" +
+    (list.length
+      ? list.map((e) => historyItemHtml(e)).join("")
+      : '<p style="color:var(--muted);font-size:14px;margin:0">この日の記録はありません。</p>');
+  bindHistoryActions($("dayEntries"));
+}
+$("calPrev").addEventListener("click", () => { calCursor.setMonth(calCursor.getMonth() - 1); renderCalendar(); });
+$("calNext").addEventListener("click", () => { calCursor.setMonth(calCursor.getMonth() + 1); renderCalendar(); });
+
+function renderWeek(){
+  const days = [];
+  for(let i = 6; i >= 0; i--){
+    const d = new Date(); d.setDate(d.getDate() - i);
+    const key = dateKey(d);
+    const list = entriesOn(key);
+    days.push({ key, dow: DOW[d.getDay()], isToday: i === 0,
+                count: list.length, words: list.reduce((s, e) => s + (e.words || 0), 0) });
+  }
+  const max = Math.max(60, ...days.map((d) => d.words));
+  $("weekBars").innerHTML = days.map((d) =>
+    '<div class="col"><div class="bar' + (d.words ? " has" : "") + '" style="height:' +
+    Math.max(3, Math.round(d.words / max * 78)) + 'px">' +
+    (d.words ? '<span class="v">' + d.words + "</span>" : "") +
+    '</div><div class="lab' + (d.isToday ? " today" : "") + '">' + d.dow + "</div></div>"
+  ).join("");
+  const totalCount = days.reduce((s, d) => s + d.count, 0);
+  const totalWords = days.reduce((s, d) => s + d.words, 0);
+  const activeDays = days.filter((d) => d.count > 0).length;
+  const prevWords = (() => {
+    let s = 0;
+    for(let i = 13; i >= 7; i--){
+      const d = new Date(); d.setDate(d.getDate() - i);
+      s += entriesOn(dateKey(d)).reduce((a, e) => a + (e.words || 0), 0);
+    }
+    return s;
+  })();
+  const diff = totalWords - prevWords;
+  $("weekReport").innerHTML =
+    "<p>直近7日間で <b>" + activeDays + "日</b>・<b>" + totalCount + "回</b> 書き、合計 <b>" +
+    totalWords.toLocaleString() + "語</b> でした" +
+    (totalCount ? "（1回あたり平均 " + Math.round(totalWords / totalCount) + "語）" : "") + "。</p>" +
+    "<p>その前の7日間（" + prevWords.toLocaleString() + "語）と比べて " +
+    (diff > 0 ? "<b>" + diff.toLocaleString() + "語 増えています</b>。" :
+     diff < 0 ? "<b>" + Math.abs(diff).toLocaleString() + "語 少なめ</b>です。短くても書く日を作りましょう。" :
+     "同じ語数です。") + "</p>";
+  const byCat = CATEGORIES.map((c) => ({
+    label: c.label, n: state.entries.filter((e) => e.cat === c.id).length
+  }));
+  const maxCat = Math.max(1, ...byCat.map((c) => c.n));
+  $("catBreak").innerHTML =
+    '<p style="font-size:13px;color:var(--muted);margin:6px 0 2px">カテゴリ別の記録回数（全期間）</p>' +
+    byCat.map((c) =>
+      '<div class="row"><span class="name">' + esc(c.label) + '</span>' +
+      '<span class="track"><i style="width:' + Math.round(c.n / maxCat * 100) + '%"></i></span>' +
+      '<span class="n">' + c.n + "回</span></div>"
+    ).join("");
+}
+function historyItemHtml(e){
+  const checked = (e.checks || []).filter(Boolean).length;
+  return '<div class="hist-item" data-id="' + esc(e.id) + '">' +
+    '<div class="hist-meta"><span class="badge">' + esc(catOf(e.cat).label) + "</span>" +
+    "<span>" + fmtDate(e.date) + "</span><span>" + (e.words || countWords(e.text)) + "語</span>" +
+    (checked ? "<span>自己チェック " + checked + "/" + CHECK_ITEMS.length + "</span>" : "") + "</div>" +
+    '<p class="hist-q en">' + esc(e.q) + "</p>" +
+    '<button class="hist-text en" aria-expanded="false" title="タップで全文表示">' + esc(e.text) + "</button>" +
+    '<div class="hist-actions">' +
+      '<button class="share" data-act="share">送る</button>' +
+      '<button data-act="rewrite">もう一度書く</button>' +
+      '<button class="del" data-act="delete">削除</button>' +
+    "</div></div>";
+}
+function bindHistoryActions(root){
+  root.querySelectorAll(".hist-item").forEach((item) => {
+    const id = item.dataset.id;
+    const entry = () => state.entries.find((e) => e.id === id);
+    const textBtn = item.querySelector(".hist-text");
+    textBtn.addEventListener("click", () => {
+      const open = textBtn.classList.toggle("open");
+      textBtn.setAttribute("aria-expanded", String(open));
+    });
+    item.querySelectorAll("[data-act]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const e = entry();
+        if(!e) return;
+        if(btn.dataset.act === "share"){
+          const prompt = (PROMPTS[e.cat] && PROMPTS[e.cat][e.promptIdx]) || { q: e.q };
+          shareEssay(e.cat, Object.assign({}, prompt, { q: e.q }), e.text);
+        }else if(btn.dataset.act === "rewrite"){
+          flushDraftSave();
+          curCat = e.cat;
+          curIdx = (PROMPTS[e.cat] && PROMPTS[e.cat][e.promptIdx]) ? e.promptIdx : dailyIndex(e.cat);
+          draftSuppressed = null;
+          state.drafts[draftKey()] = { text: e.text, checks: e.checks || [], updated: Date.now() };
+          persistSelection();
+          renderPractice({ suppressRestoreNote:true,
+                           draftNote:"履歴の英文を読み込みました。書きかけとして自動保存されます" });
+          switchPage("practice");
+          toast("履歴の英文を読み込みました。書き直して「記録する」で今日の記録になります。");
+        }else if(btn.dataset.act === "delete"){
+          if(btn.classList.contains("confirm")){
+            state.entries = state.entries.filter((x) => x.id !== id);
+            saveState({ allowEmpty: true });
+            renderHeader(); renderRecord(); renderSettingsSummary();
+            toast("記録を削除しました。");
+          }else{
+            btn.classList.add("confirm");
+            btn.textContent = "本当に削除";
+            setTimeout(() => { btn.classList.remove("confirm"); btn.textContent = "削除"; }, 3000);
+          }
+        }
+      });
+    });
+  });
+}
+function renderHistory(){
+  const list = state.entries.slice().sort((a, b) => b.ts - a.ts);
+  $("history").innerHTML = list.length
+    ? list.map((e) => historyItemHtml(e)).join("")
+    : '<div class="empty">まだ記録がありません。<br>実施ページで英文を書いて「記録する」を押すと、ここに残ります。</div>';
+  bindHistoryActions($("history"));
+}
+
+/* ================= 設定ページ ================= */
+let pendingImport = null;
+function renderSettingsSummary(){
+  const n = state.entries.length;
+  const days = new Set(state.entries.map((e) => e.date)).size;
+  $("dataSummary").textContent =
+    "現在 " + days + "日分・" + n + "回 の記録がこの端末に保存されています。";
+  const note = $("lastExportNote");
+  const exported = state.lastExportedAt ? new Date(state.lastExportedAt) : null;
+  if(!exported || isNaN(exported.getTime())){
+    note.textContent = "まだ書き出していません" +
+      (n > 0 ? "。そろそろ書き出しておくと安心です。" : "");
+    note.classList.toggle("stale", n > 0);
+    return;
+  }
+  const today = new Date(); today.setHours(0,0,0,0);
+  const exportDay = new Date(exported); exportDay.setHours(0,0,0,0);
+  const daysAgo = Math.round((today - exportDay) / 86400000);
+  const dateLabel = (exported.getFullYear() !== today.getFullYear()
+      ? exported.getFullYear() + "年" : "") +
+    (exported.getMonth()+1) + "月" + exported.getDate() + "日";
+  note.textContent = "最後の書き出し: " + dateLabel +
+    (daysAgo >= 7 ? "。そろそろ書き出しておくと安心です。" : "");
+  note.classList.toggle("stale", daysAgo >= 7);
+}
+function initSettings(){
+  $("defaultCat").innerHTML = CATEGORIES.map((c) =>
+    '<option value="' + c.id + '">' + esc(c.label) + "</option>").join("");
+  $("defaultCat").value = state.settings.defaultCategory;
+  $("defaultCat").addEventListener("change", () => {
+    state.settings.defaultCategory = $("defaultCat").value;
+    saveState();
+    toast("次に開いたときは「" + catOf($("defaultCat").value).label + "」から始まります。");
+  });
+  $("sharePrefix").value = state.settings.shareTemplate;
+  let t = null;
+  $("sharePrefix").addEventListener("input", () => {
+    clearTimeout(t);
+    t = setTimeout(() => {
+      state.settings.shareTemplate = $("sharePrefix").value;
+      saveState();
+    }, 400);
+  });
+  $("sharePrefixReset").addEventListener("click", () => {
+    state.settings.shareTemplate = DEFAULT_SHARE_TEMPLATE;
+    $("sharePrefix").value = DEFAULT_SHARE_TEMPLATE;
+    saveState();
+    toast("添削依頼文を初期の文に戻しました。");
+  });
+  $("sharePreviewBtn").addEventListener("click", () => {
+    state.settings.shareTemplate = $("sharePrefix").value;
+    saveState();
+    const text = $("essay").value.trim() ||
+      "（ここに、あなたが書いた英文が入ります）";
+    const prev = $("sharePreview");
+    prev.value = buildShareText(curCat, curPrompt(), text);
+    prev.style.display = prev.style.display === "none" ? "" : "none";
+    if(prev.style.display !== "none") prev.scrollIntoView({ behavior:"smooth", block:"nearest" });
+  });
+  $("exportBtn").addEventListener("click", async () => {
+    const btn = $("exportBtn");
+    if(btn.disabled) return;
+    flushDraftSave();
+    const filename = "eisakubun-" + todayKey().replace(/-/g, "") + ".json";
+    const blob = new Blob([exportJson()], { type:"application/json" });
+    const showResult = (text, cancelled) => {
+      const result = $("exportResult");
+      result.textContent = text;
+      result.classList.toggle("cancel", !!cancelled);
+      result.style.display = "";
+    };
+    const markExported = () => {
+      state.lastExportedAt = new Date().toISOString();
+      saveState();
+      renderSettingsSummary();
+      showResult("書き出しました（" + filename + "）。", false);
+    };
+    const download = () => {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+      markExported();
+    };
+    let file = null;
+    try{ file = new File([blob], filename, { type:"application/json" }); }catch(e){ file = null; }
+    if(file && navigator.share && navigator.canShare &&
+       navigator.canShare({ files:[file] })){
+      btn.disabled = true;
+      try{
+        await navigator.share({ files:[file] });
+        markExported();
+      }catch(err){
+        if(err && err.name === "AbortError"){
+          showResult("書き出しをやめました。", true);
+        }else{
+          download();
+        }
+      }finally{
+        btn.disabled = false;
+      }
+    }else{
+      download();
+    }
+  });
+  $("importFile").addEventListener("change", () => {
+    const file = $("importFile").files[0];
+    if(!file) return;
+    const reader = new FileReader();
+    reader.onload = () => prepareImport(String(reader.result || ""));
+    reader.onerror = () => toast("ファイルを読み込めませんでした。");
+    reader.readAsText(file);
+    $("importFile").value = "";
+  });
+  $("importConfirmBtn").addEventListener("click", () => {
+    if(pendingImport) applyImport(pendingImport);
+    pendingImport = null;
+    $("importConfirm").style.display = "none";
+  });
+  $("importCancelBtn").addEventListener("click", () => {
+    pendingImport = null;
+    $("importConfirm").style.display = "none";
+    toast("読み込みをやめました。");
+  });
+  $("deleteAllBtn").addEventListener("click", () => {
+    const btn = $("deleteAllBtn");
+    if(btn.dataset.confirm === "1"){
+      state.entries = [];
+      state.drafts = {};
+      draftSuppressed = null;
+      pendingImport = null;
+      $("importConfirm").style.display = "none";
+      saveState({ allowEmpty: true });
+      btn.dataset.confirm = "";
+      btn.textContent = "すべての記録を消去";
+      btn.className = "danger-ghost";
+      renderHeader(); renderPractice(); renderRecord(); renderSettingsSummary();
+      toast("すべての記録を消去しました。");
+    }else{
+      btn.dataset.confirm = "1";
+      btn.textContent = "本当に消去しますか？ もう一度押すと消えます";
+      btn.className = "danger";
+      setTimeout(() => {
+        btn.dataset.confirm = "";
+        btn.textContent = "すべての記録を消去";
+        btn.className = "danger-ghost";
+      }, 4000);
+    }
+  });
+  renderSettingsSummary();
+}
+function exportJson(){
+  return JSON.stringify({
+    app: "eisakubun", version: 1, exportedAt: new Date().toISOString(),
+    entries: state.entries, drafts: state.drafts, settings: state.settings
+  }, null, 2);
+}
+function validIncoming(data){
+  const incoming = Array.isArray(data) ? data : (data && data.entries);
+  if(!Array.isArray(incoming)) return null;
+  return incoming.filter((e) => e && e.date && e.text && PROMPTS[e.cat]);
+}
+function countNewEntries(incoming){
+  const seen = new Set(state.entries.map((e) => e.id));
+  const seenContent = new Set(state.entries.map((e) => e.date + "|" + e.cat + "|" + e.q + "|" + e.text));
+  let added = 0;
+  incoming.forEach((e) => {
+    const contentKey = e.date + "|" + e.cat + "|" + e.q + "|" + e.text;
+    if((e.id && seen.has(e.id)) || seenContent.has(contentKey)) return;
+    seenContent.add(contentKey);
+    if(e.id) seen.add(e.id);
+    added++;
+  });
+  return added;
+}
+function prepareImport(text){
+  let data;
+  try{ data = JSON.parse(text); }
+  catch(e){ toast("読み込めませんでした。書き出したJSONファイルを選んでください。"); return; }
+  const incoming = validIncoming(data);
+  if(!incoming){ toast("記録の形式が違うため読み込めませんでした。"); return; }
+  const draftCount = (data && data.drafts && typeof data.drafts === "object")
+    ? Object.keys(data.drafts).filter((k) => !state.drafts[k]).length : 0;
+  if(incoming.length === 0 && draftCount === 0){
+    toast("このファイルには読み込める記録がありませんでした。");
+    return;
+  }
+  pendingImport = data;
+  const newCount = countNewEntries(incoming);
+  $("importConfirmText").textContent =
+    "ファイルに" + incoming.length + "件の記録があります" +
+    (draftCount ? "（書きかけ" + draftCount + "件も含みます）" : "") +
+    "。今の記録と統合し、同じ記録は重複させません" +
+    "（新しく加わるのは" + newCount + "件です）。読み込みますか？";
+  const box = $("importConfirm");
+  box.style.display = "";
+  box.scrollIntoView({ behavior:"smooth", block:"nearest" });
+}
+function applyImport(data){
+  const incoming = validIncoming(data) || [];
+  const seen = new Set(state.entries.map((e) => e.id));
+  const seenContent = new Set(state.entries.map((e) => e.date + "|" + e.cat + "|" + e.q + "|" + e.text));
+  let added = 0;
+  incoming.forEach((e) => {
+    const contentKey = e.date + "|" + e.cat + "|" + e.q + "|" + e.text;
+    if((e.id && seen.has(e.id)) || seenContent.has(contentKey)) return;
+    state.entries.push({
+      id: e.id || ("e" + Date.now() + Math.random().toString(36).slice(2, 7)),
+      date: e.date, ts: e.ts || Date.now(), cat: e.cat,
+      promptIdx: typeof e.promptIdx === "number" ? e.promptIdx : 0,
+      q: e.q || "", text: e.text, words: e.words || countWords(e.text),
+      checks: Array.isArray(e.checks) ? e.checks : []
+    });
+    seenContent.add(contentKey);
+    if(e.id) seen.add(e.id);
+    added++;
+  });
+  if(data && data.drafts && typeof data.drafts === "object"){
+    Object.keys(data.drafts).forEach((k) => {
+      if(!state.drafts[k]) state.drafts[k] = data.drafts[k];
+    });
+  }
+  /* 読み込みでは最後の書き出し日時は更新しない */
+  saveState();
+  renderHeader(); renderRecord(); renderSettingsSummary();
+  toast(added > 0
+    ? added + "件の記録を読み込みました（合計" + state.entries.length + "回分）。"
+    : "新しく読み込む記録はありませんでした（すでに同じ記録があります）。");
+}
+
+/* ================= 初期化 ================= */
+/* IndexedDB から復元したときに画面へ反映する */
+function refreshAfterRestore(){
+  curCat = state.settings.defaultCategory;
+  if(!PROMPTS[curCat]) curCat = "eiken2";
+  curIdx = dailyIndex(curCat);
+  if(state.selection && state.selection.date === todayKey() &&
+     PROMPTS[state.selection.cat]){
+    curCat = state.selection.cat;
+    curIdx = Math.min(state.selection.idx, PROMPTS[curCat].length - 1);
+  }
+  const essayEl = $("essay");
+  const typing = document.activeElement === essayEl && essayEl.value.trim();
+  const typedText = essayEl.value;
+  renderHeader();
+  renderPractice();
+  if(typing){ essayEl.value = typedText; updateCount(); }
+  renderRecord();
+  renderSettingsSummary();
+  if(document.activeElement !== $("defaultCat"))
+    $("defaultCat").value = state.settings.defaultCategory;
+  if(document.activeElement !== $("sharePrefix"))
+    $("sharePrefix").value = state.settings.shareTemplate;
+}
+renderHeader();
+renderPractice();
+initSettings();
+renderRecord();
+reconcileStorage();
+</script>
+</body>
+</html>

@@ -1,0 +1,858 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>ことわざ・四字熟語</title>
+<meta name="description" content="ことわざと四字熟語を1日3問、四択で気軽に。意味当て・穴埋め・読み・使い方など形式を変えて出題し、全選択肢の解説付き。" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="ことわざ・四字熟語" />
+<meta property="og:description" content="ことわざと四字熟語を1日3問、四択。意味・穴埋め・読み・使い方、全選択肢の解説付き。" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#e9ebf2; --card:#ffffff; --ink:#22263a; --sub:#5d6378;
+    --accent:#3f4c9b; --accent-soft:#dde1f2; --line:#ccd1e4;
+    --good:#1e7d4f; --good-bg:#e2f2e8; --bad:#b23a3a; --bad-bg:#f9e7e7;
+    --chip:#eef0f7; --shadow:0 10px 30px rgba(34,42,80,.10);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#14161f; --card:#1e212e; --ink:#e8eaf3; --sub:#a3a8bd;
+      --accent:#9aa8e8; --accent-soft:#2a2f47; --line:#363b52;
+      --good:#5fce96; --good-bg:#173528; --bad:#f08a8a; --bad-bg:#3a2121;
+      --chip:#262a3b; --shadow:0 10px 30px rgba(0,0,0,.35);
+    }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Noto Sans JP",-apple-system,"Hiragino Kaku Gothic ProN",sans-serif;
+    line-height:1.75;-webkit-font-smoothing:antialiased;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+  .wrap{max-width:760px;margin:0 auto;padding:24px 18px 56px}
+  h1{font-family:"Zen Maru Gothic","Noto Sans JP",sans-serif;font-size:clamp(26px,6vw,36px);font-weight:900;line-height:1.3;margin:4px 0 4px}
+  .lead{color:var(--sub);font-size:14.5px;margin:0 0 14px}
+  .lead details{display:inline}
+  .lead summary{display:inline;color:var(--accent);font-weight:700;cursor:pointer}
+  .date{font-weight:700;font-size:15px;color:var(--sub)}
+  .date b{color:var(--ink);font-size:17px}
+  .tabbar{position:sticky;top:0;z-index:30;background:var(--bg);padding:10px 0 12px;border-bottom:1px solid var(--line)}
+  .tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .tab{background:var(--card);color:var(--ink);border:1.5px solid var(--line);border-radius:14px;
+    font:inherit;font-weight:900;font-size:16px;padding:10px 4px;min-height:52px;cursor:pointer}
+  .tab[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+  @media (prefers-color-scheme: dark){.tab[aria-selected="true"]{color:#14161f}}
+  section{margin-top:22px}
+  h2{font-family:"Zen Maru Gothic",sans-serif;font-size:19px;font-weight:900;margin:0 0 12px}
+  h3{font-size:15.5px;font-weight:900;margin:22px 0 10px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:22px 20px}
+  @media(max-width:560px){.card{padding:20px 16px}}
+  .progress-row{display:flex;align-items:center;gap:12px;margin:0 0 12px}
+  .progress{flex:1;height:10px;border-radius:999px;background:var(--accent-soft);overflow:hidden}
+  .progress-bar{height:100%;width:0;background:var(--accent);border-radius:999px;transition:width .25s}
+  .progress-label{font-size:13px;font-weight:700;color:var(--sub);white-space:nowrap}
+  .day-bar{display:flex;align-items:center;gap:8px;margin:0 0 10px}
+  .day-btn{background:var(--card);color:var(--ink);border:1.5px solid var(--line);border-radius:999px;
+    font:inherit;font-weight:700;font-size:13.5px;padding:7px 14px;min-height:42px;cursor:pointer;white-space:nowrap}
+  .day-btn[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+  @media (prefers-color-scheme: dark){.day-btn[aria-pressed="true"]{color:#14161f}}
+  .day-label{flex:1;text-align:center;font-weight:900;font-size:14.5px}
+  .quick-row{display:flex;gap:8px;margin:0 0 16px}
+  .quick-btn{flex:1;background:var(--card);color:var(--bad);border:1.5px solid var(--bad);border-radius:14px;
+    font:inherit;font-weight:900;font-size:14.5px;padding:10px 6px;min-height:50px;cursor:pointer}
+  .quick-btn[aria-pressed="true"]{background:var(--bad-bg)}
+  .quick-btn small{display:block;font-size:11.5px;font-weight:700;color:var(--sub)}
+  .qlist{display:grid;gap:16px}
+  .meta{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+  .qno{font-family:"Zen Maru Gothic",sans-serif;font-weight:900;font-size:15px;color:var(--accent)}
+  .domain{background:var(--accent-soft);color:var(--accent);font-weight:700;font-size:12.5px;padding:3px 12px;border-radius:999px}
+  .done-mark{font-size:12.5px;font-weight:700;color:var(--sub)}
+  .bm-btn{margin-left:auto;background:var(--card);color:var(--sub);border:1.5px solid var(--line);border-radius:999px;
+    font:inherit;font-weight:700;font-size:13px;padding:7px 14px;min-height:40px;cursor:pointer}
+  .bm-btn[aria-pressed="true"]{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
+  .question{font-size:clamp(16.5px,4.2vw,19px);font-weight:700;line-height:1.8;margin:0 0 16px}
+  .choices{display:grid;gap:10px;margin:0 0 18px}
+  .choice{display:flex;align-items:flex-start;gap:12px;text-align:left;width:100%;
+    background:var(--card);color:var(--ink);border:1.5px solid var(--line);border-radius:14px;
+    padding:13px 16px;font:inherit;font-size:16px;line-height:1.6;cursor:pointer;min-height:52px}
+  .choice .mark{flex:none;width:28px;height:28px;border-radius:50%;border:1.5px solid var(--line);
+    display:grid;place-items:center;font-weight:900;font-size:14px;color:var(--sub);margin-top:1px}
+  .choice.selected{border-color:var(--accent);background:var(--accent-soft)}
+  .choice.selected .mark{background:var(--accent);border-color:var(--accent);color:#fff}
+  .choice.correct{border-color:var(--good);background:var(--good-bg)}
+  .choice.correct .mark{background:var(--good);border-color:var(--good);color:#fff}
+  .choice.wrong{border-color:var(--bad);background:var(--bad-bg)}
+  .choice.wrong .mark{background:var(--bad);border-color:var(--bad);color:#fff}
+  .choice:disabled{cursor:default;opacity:1}
+  .reveal-btn{display:block;width:100%;border:none;border-radius:14px;cursor:pointer;
+    background:var(--accent);color:#fff;font:inherit;font-weight:900;font-size:15.5px;padding:13px;min-height:50px}
+  @media (prefers-color-scheme: dark){.reveal-btn{color:#14161f}}
+  .answer{margin-top:18px;border-top:1.5px dashed var(--line);padding-top:16px}
+  .verdict{font-family:"Zen Maru Gothic",sans-serif;font-weight:900;font-size:18px;margin:0 0 10px}
+  .verdict.good{color:var(--good)} .verdict.bad{color:var(--bad)} .verdict.neutral{color:var(--accent)}
+  .word-line{background:var(--accent-soft);border-radius:12px;padding:10px 14px;font-size:14.5px;margin:0 0 12px}
+  .why-list{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+  .why-list li{background:var(--chip);border-radius:12px;padding:10px 14px;font-size:14.5px;line-height:1.7}
+  .why-list b{color:var(--accent)}
+  .why-list li.is-answer b{color:var(--good)}
+  .score{margin:16px 0 0;background:var(--accent-soft);border-radius:14px;padding:14px 18px;font-weight:700;font-size:15px;text-align:center}
+  .empty{color:var(--sub);font-size:14.5px;background:var(--card);border:1px dashed var(--line);border-radius:12px;padding:16px;margin:0}
+  .note-filter{display:flex;gap:8px;margin:0 0 14px}
+  .note-search{flex:1;min-width:0;background:var(--card);color:var(--ink);border:1.5px solid var(--line);
+    border-radius:12px;font:inherit;font-size:16px;padding:10px 12px;min-height:46px}
+  .note-filter-select{flex:0 1 40%;min-width:0;background:var(--card);color:var(--ink);border:1.5px solid var(--line);
+    border-radius:12px;font:inherit;font-size:16px;padding:10px 8px;min-height:46px}
+  .note-list{display:grid;gap:12px}
+  .note-card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+  .note-card .question{font-size:16px;margin-bottom:8px}
+  .note-answer{font-weight:900;color:var(--good);margin:0 0 6px;font-size:15px}
+  .note-your{color:var(--bad);font-weight:700;margin:0 0 6px;font-size:14px}
+  .note-word{color:var(--sub);font-size:13.5px;margin:0}
+  .weak-row{display:grid;grid-template-columns:76px 1fr auto;align-items:center;gap:12px;
+    background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:8px}
+  .weak-name{font-weight:700;font-size:14.5px}
+  .weak-bar{height:10px;border-radius:999px;background:var(--bad-bg);overflow:hidden}
+  .weak-fill{height:100%;background:var(--accent);border-radius:999px}
+  .weak-fill.low{background:var(--bad)}
+  .weak-num{font-size:13px;font-weight:700;color:var(--sub);white-space:nowrap}
+  .cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+  .cal-head b{font-size:15.5px}
+  .cal-nav{display:flex;gap:8px}
+  .cal-nav button{background:var(--card);color:var(--accent);border:1.5px solid var(--line);border-radius:10px;
+    font:inherit;font-weight:900;font-size:15px;min-width:44px;min-height:44px;cursor:pointer}
+  .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+  .cal .dow{text-align:center;font-size:12px;font-weight:700;color:var(--sub);padding:2px 0}
+  .cal .day{aspect-ratio:1;display:grid;place-items:center;border-radius:10px;background:var(--chip);
+    font-size:13.5px;font-weight:700;color:var(--sub);position:relative}
+  .cal .day.blank{background:transparent}
+  .cal .day.did{background:var(--accent-soft);color:var(--accent)}
+  .cal .day.today{outline:2px solid var(--accent);outline-offset:-2px}
+  .cal .day small{position:absolute;bottom:2px;font-size:9.5px;line-height:1}
+  .report{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+  .report p{margin:0 0 6px;font-size:15px}
+  .report p:last-child{margin-bottom:0}
+  .btn-row{display:flex;gap:8px}
+  .btn-row button{flex:1;background:var(--card);color:var(--accent);border:1.5px solid var(--accent);
+    border-radius:14px;font:inherit;font-weight:900;font-size:15px;padding:12px 6px;min-height:52px;cursor:pointer}
+  .status-line{font-size:13.5px;color:var(--sub);margin:10px 0 0;min-height:1.5em}
+  .confirm-box{margin-top:14px;background:var(--chip);border-radius:14px;padding:16px}
+  .confirm-box p{margin:0 0 12px;font-size:14.5px}
+  footer{margin-top:40px;color:var(--sub);font-size:12.5px;line-height:1.7}
+  [hidden]{display:none !important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="date" id="todayLine"></div>
+  <h1>ことわざ・四字熟語</h1>
+  <p class="lead">ことわざと四字熟語を1日3問、四択。選択肢を選ぶと、その場で判定と解説が出ます。
+    <details><summary>くわしく</summary><span> 意味当て・穴埋め・読み・使い方・逆引きと形式を変えて出題し、全選択肢の解説を付けています。解答を見ただけでは実施済みになりません。収録は21日分（63問）で、3週間で一巡します。記録はこの端末に保存されます。</span></details>
+  </p>
+
+  <div class="tabbar">
+    <div class="tabs" role="tablist" aria-label="ページ切り替え">
+      <button class="tab" role="tab" id="tab-play" aria-selected="true">実施</button>
+      <button class="tab" role="tab" id="tab-results" aria-selected="false">実績</button>
+      <button class="tab" role="tab" id="tab-settings" aria-selected="false">設定</button>
+    </div>
+  </div>
+
+  <section id="page-play">
+    <div class="progress-row">
+      <div class="progress"><div class="progress-bar" id="progressBar"></div></div>
+      <div class="progress-label" id="progressLabel"></div>
+    </div>
+    <div class="day-bar" aria-label="日付の切り替え">
+      <button class="day-btn" id="dayPrev">‹ 前の日</button>
+      <span class="day-label" id="dayLabel"></span>
+      <button class="day-btn" id="dayToday" aria-pressed="true">今日</button>
+      <button class="day-btn" id="dayNext">次の日 ›</button>
+    </div>
+    <div class="quick-row">
+      <button class="quick-btn" id="weakBtn" aria-pressed="false">弱点だけ3問<small id="weakNote"></small></button>
+    </div>
+    <div class="qlist" id="qlist"></div>
+    <div class="score" id="scoreBox" hidden></div>
+  </section>
+
+  <section id="page-results" hidden>
+    <h2>間違いノート</h2>
+    <div class="note-filter">
+      <input class="note-search" id="noteSearch" type="search" placeholder="キーワードで検索" aria-label="間違いノートを検索">
+      <select class="note-filter-select" id="noteField" aria-label="分野で絞り込み">
+        <option value="">すべての分野</option>
+      </select>
+    </div>
+    <div class="note-list" id="noteList"></div>
+
+    <h3>ブックマーク</h3>
+    <div class="note-list" id="bmList"></div>
+
+    <h3>苦手・正解率</h3>
+    <div id="weakList"></div>
+
+    <h3>カレンダー</h3>
+    <div class="card">
+      <div class="cal-head">
+        <b id="calTitle"></b>
+        <div class="cal-nav">
+          <button id="calPrev" aria-label="前の月">‹</button>
+          <button id="calNext" aria-label="次の月">›</button>
+        </div>
+      </div>
+      <div class="cal" id="calGrid"></div>
+    </div>
+
+    <h3>週次レポート</h3>
+    <div class="report" id="weeklyReport"></div>
+  </section>
+
+  <section id="page-settings" hidden>
+    <h2>記録の書き出し・読み込み</h2>
+    <div class="card">
+      <div class="btn-row">
+        <button id="exportBtn">記録を書き出す</button>
+        <button id="importBtn">記録を読み込む</button>
+      </div>
+      <input type="file" id="importFile" accept=".json,application/json" hidden>
+      <div class="confirm-box" id="importConfirm" hidden>
+        <p id="importSummary"></p>
+        <div class="btn-row">
+          <button id="importYes">読み込む</button>
+          <button id="importNo">やめる</button>
+        </div>
+      </div>
+      <p class="status-line" id="ioStatus"></p>
+      <p class="status-line" id="lastExportLine"></p>
+      <p class="status-line">記録はこの端末の2か所に保存し、片方が消えても復元します。</p>
+    </div>
+    <h3>収録について</h3>
+    <div class="card">
+      <p style="margin:0;font-size:14.5px">初回分は、ことわざ32問・四字熟語31問の全63問（21日分）です。意味当て・穴埋め・読み・使い方・逆引きの形式で、3週間で一巡します。</p>
+    </div>
+  </section>
+
+  <footer>ことわざ・四字熟語｜1日3問・四択・全選択肢の解説付き。記録はこの端末に保存されます。</footer>
+</div>
+<script>
+"use strict";
+var FIELDS = ["ことわざ","四字熟語"];
+var QUESTIONS = [
+{id:"q01",f:"ことわざ",t:"意味",w:"猿も木から落ちる",r:"さるもきからおちる",m:"その道の名人でも、時には失敗することがあること。",q:"ことわざ「猿も木から落ちる」の意味として正しいのは、どれでしょう？",c:["得意なことほど、油断すると大きな失敗をする","その道の名人でも、時には失敗することがある","失敗を恐れて挑戦しないのはもったいない","高いところに登るほど、落ちたときの痛みが大きい"],a:1,why:["油断への戒めに使われることもありますが、意味の中心は「名人でも失敗する」ことです。","正解。木登りの上手な猿でも落ちることがあるように、名人・達人でも失敗はあるという意味です。","挑戦を勧める言葉ではありません。","高さと痛みの話ではなく、失敗そのものについてのことわざです。"]},
+{id:"q02",f:"四字熟語",t:"意味",w:"一石二鳥",r:"いっせきにちょう",m:"一つの行為で、二つの利益を得ること。",q:"四字熟語「一石二鳥」の意味として正しいのは、どれでしょう？",c:["一つの行為で、二つの利益を得ること","小さな力で大きな敵を倒すこと","一度にたくさんの仕事を片付けること","一つの失敗から二つの教訓を得ること"],a:0,why:["正解。一つの石を投げて二羽の鳥を落とすように、一挙に二つの得をすることです。","力の差を表す言葉ではありません。","仕事の量ではなく、利益が二つ得られる点がポイントです。","失敗から学ぶ意味ではありません。"]},
+{id:"q03",f:"ことわざ",t:"穴埋め",w:"石の上にも三年",r:"いしのうえにもさんねん",m:"つらくても辛抱して続ければ、いつか報われること。",q:"ことわざ「石の上にも○年」の○に入る数字は、どれでしょう？",c:["五","十","三","百"],a:2,why:["「五」ではありません。","「十」ではありません。","正解。「石の上にも三年」で、冷たい石の上でも三年座り続ければ温まるように、辛抱すれば報われるという意味です。","「百」ではありません。"]},
+{id:"q04",f:"四字熟語",t:"意味",w:"十人十色",r:"じゅうにんといろ",m:"好みや考え方は、人によってそれぞれ違うこと。",q:"四字熟語「十人十色」の意味として正しいのは、どれでしょう？",c:["大勢が集まれば、にぎやかになること","十人いれば、必ず一人は優秀な人がいること","好みや考え方は、人によってそれぞれ違うこと","色とりどりで美しいこと"],a:2,why:["にぎやかさを表す言葉ではありません。","優秀な人の割合の話ではありません。","正解。十人いれば十通りの好み・考え方があるという意味です。","見た目の美しさの話ではありません。"]},
+{id:"q05",f:"ことわざ",t:"穴埋め",w:"塵も積もれば山となる",r:"ちりもつもればやまとなる",m:"小さなものでも、積み重なれば大きなものになること。",q:"ことわざ「塵も積もれば○○となる」の○○に入る言葉は、どれでしょう？",c:["川","山","森","海"],a:1,why:["「川」ではありません。","正解。「塵も積もれば山となる」で、小さなことの積み重ねが大きな結果になるという意味です。","「森」ではありません。","「海」ではありません。"]},
+{id:"q06",f:"四字熟語",t:"使い方",w:"以心伝心",r:"いしんでんしん",m:"言葉に出さなくても、互いの気持ちが通じ合うこと。",q:"四字熟語「以心伝心」の使い方として正しい文は、どれでしょう？",c:["以心伝心で、手紙を毎日書き合った。","言葉にしなくても、以心伝心で気持ちが伝わった。","以心伝心の速さで、荷物が届いた。","以心伝心で、試験の答えを覚えた。"],a:1,why:["手紙で伝え合うのは「言葉・文字」による伝達で、以心伝心ではありません。","正解。言葉に出さずに心と心で通じ合うことを表します。","速さを表す言葉ではありません。","暗記を表す言葉ではありません。"]},
+{id:"q07",f:"ことわざ",t:"意味",w:"情けは人の為ならず",r:"なさけはひとのためならず",m:"人に親切にすれば、巡り巡って自分にもよい報いが返ってくること。",q:"ことわざ「情けは人の為ならず」の本来の意味として正しいのは、どれでしょう？",c:["人に情けをかけると、相手のためにならない","情けは、人のためだけではなく、巡って自分にも返ってくる","情けをかける相手は、よく選ぶべきだ","情けは、かけられた人が返すものだ"],a:1,why:["よくある誤解です。「為ならず」は「ためだけではない」という意味で、逆の解釈になります。","正解。人に親切にすれば、その人のためになるだけでなく、自分にもよい結果が返ってくるという意味です。","相手選びの話ではありません。","返礼を求める意味ではありません。"]},
+{id:"q08",f:"四字熟語",t:"意味",w:"自業自得",r:"じごうじとく",m:"自分の行いの結果を、自分で受けること。",q:"四字熟語「自業自得」の意味として正しいのは、どれでしょう？",c:["自分の行いの結果を、自分で受けること","努力すれば、必ず報われること","自分のことは自分で決めること","自分で稼いで、自分で使うこと"],a:0,why:["正解。自分のしたことの報いを自分で受けることで、悪い結果に使われることが多い言葉です。","努力が報われる保証の言葉ではありません。","自己決定の話ではありません。","お金の使い方の話ではありません。"]},
+{id:"q09",f:"ことわざ",t:"使い方",w:"急がば回れ",r:"いそがばまわれ",m:"急ぐときほど、遠回りでも安全で確実な方法を選ぶほうがよいこと。",q:"ことわざ「急がば回れ」の使い方として正しい文は、どれでしょう？",c:["急いでいたので、急がば回れと近道を走った。","急ぐときほど、急がば回れで確実な道を選んだ。","急がば回れと言うので、予定を先延ばしにした。","急がば回れで、ぐるぐる遠回りして楽しんだ。"],a:1,why:["近道を選ぶのは逆で、急がば回れは安全・確実な方法を勧める言葉です。","正解。急ぐときほど、遠回りでも安全で確実な方法のほうが結局早いという意味です。","先延ばしの言い訳に使う言葉ではありません。","楽しむための遠回りではありません。"]},
+{id:"q10",f:"四字熟語",t:"読み",w:"五里霧中",r:"ごりむちゅう",m:"手がかりがなく、どうしてよいか分からない状態。",q:"四字熟語「五里霧中」の読み方として正しいのは、どれでしょう？",c:["ごりきりなか","ごりむちゅう","いつさとむちゅう","ごりむなか"],a:1,why:["「ごりきりなか」とは読みません。","正解。「ごりむちゅう」と読み、霧の中にいて方角が分からないように、手がかりがなく迷う状態を表します。","「いつさとむちゅう」とは読みません。","「ごりむなか」とは読みません。"]},
+{id:"q11",f:"ことわざ",t:"意味",w:"七転び八起き",r:"ななころびやおき",m:"何度失敗しても、くじけずに立ち上がること。",q:"ことわざ「七転び八起き」の意味として正しいのは、どれでしょう？",c:["何度失敗しても、くじけずに立ち上がること","失敗の数より、成功の数のほうが多いこと","転ぶ前に、起き上がる準備をすること","人生には浮き沈みがあること"],a:0,why:["正解。七度転んでも八度起き上がるように、失敗に負けず立ち直ることを表します。","回数の比較が中心ではなく、不屈の姿勢を表します。","事前の準備の話ではありません。","浮き沈みそのものではなく、立ち上がる姿勢の言葉です。"]},
+{id:"q12",f:"四字熟語",t:"意味",w:"一期一会",r:"いちごいちえ",m:"一生に一度の出会いを、大切にすること。",q:"四字熟語「一期一会」の意味として正しいのは、どれでしょう？",c:["一度会えば、ずっと友達でいられること","一生に一度の出会いを、大切にすること","会うたびに、新しい発見があること","一度の出会いで、運命が決まること"],a:1,why:["友情が続く保証の言葉ではありません。","正解。茶道から生まれた言葉で、一生に一度きりの出会いと思って大切に接するという意味です。","発見の話ではありません。","運命が決まるという意味ではありません。"]},
+{id:"q13",f:"ことわざ",t:"穴埋め",w:"二兎を追う者は一兎をも得ず",r:"にとをおうものはいっとをもえず",m:"二つのことを同時に狙うと、どちらも失敗すること。",q:"ことわざ「二兎を追う者は○兎をも得ず」の○に入る数字は、どれでしょう？",c:["二","三","一","零"],a:2,why:["「二兎をも得ず」ではありません。","「三」ではありません。","正解。「二兎を追う者は一兎をも得ず」で、欲張って二つを狙うと両方失うという意味です。","「零」ではありません。"]},
+{id:"q14",f:"四字熟語",t:"意味",w:"臨機応変",r:"りんきおうへん",m:"その場の状況に応じて、適切に対応すること。",q:"四字熟語「臨機応変」の意味として正しいのは、どれでしょう？",c:["計画をきっちり守って進めること","その場の状況に応じて、適切に対応すること","変化を先読みして、準備を整えること","臨時の仕事にも、文句を言わず対応すること"],a:1,why:["計画通りに進めるのとは逆の姿勢です。","正解。状況の変化に合わせて、その場で適切に対処することです。","事前の準備ではなく、その場の対応を表します。","文句を言わない態度の言葉ではありません。"]},
+{id:"q15",f:"ことわざ",t:"意味",w:"覆水盆に返らず",r:"ふくすいぼんにかえらず",m:"一度してしまったことは、取り返しがつかないこと。",q:"ことわざ「覆水盆に返らず」の意味として正しいのは、どれでしょう？",c:["こぼれた水は、元の器に戻らないように、一度したことは取り返せない","水は低いところへ流れるように、物事は自然に収まる","失敗しても、やり直せば元に戻せる","盆の上の水のように、不安定な状態である"],a:0,why:["正解。こぼれた水が盆に戻らないように、一度起きたことは元に戻せないという意味です。","自然に収まるという意味ではありません。","やり直しが利くという逆の意味ではありません。","不安定さを表す言葉ではありません。"]},
+{id:"q16",f:"四字熟語",t:"意味",w:"弱肉強食",r:"じゃくにくきょうしょく",m:"弱い者が、強い者の犠牲になること。",q:"四字熟語「弱肉強食」の意味として正しいのは、どれでしょう？",c:["弱い者同士が助け合うこと","強い者が弱い者を守ること","弱い者が、強い者の犠牲になること","肉を食べると強くなること"],a:2,why:["助け合いを表す言葉ではありません。","守る側の話ではありません。","正解。弱い者が強い者に食われるように、弱者が強者の犠牲になる世界のあり方を表します。","食事と健康の話ではありません。"]},
+{id:"q17",f:"ことわざ",t:"意味",w:"弘法にも筆の誤り",r:"こうぼうにもふでのあやまり",m:"その道の名人でも、時には失敗することがあること。",q:"ことわざ「弘法にも筆の誤り」の意味として正しいのは、どれでしょう？",c:["字が上手な人は、道具にもこだわる","その道の名人でも、時には失敗することがある","誤りを認めることが、上達への近道だ","筆を使う仕事は、誤りが許されない"],a:1,why:["道具へのこだわりの話ではありません。","正解。書の名人・弘法大師でも書き誤ることがあるように、達人でも失敗はあるという意味です。","誤りを認める姿勢の話ではありません。","誤りが許されないという意味ではありません。"]},
+{id:"q18",f:"四字熟語",t:"意味",w:"付和雷同",r:"ふわらいどう",m:"自分の考えを持たず、人の意見にすぐ同調すること。",q:"四字熟語「付和雷同」の意味として正しいのは、どれでしょう？",c:["みんなで力を合わせて、大きな音を出すこと","自分の考えを持たず、人の意見にすぐ同調すること","雷のように、素早く決断すること","意見が一致して、気持ちが一つになること"],a:1,why:["協力して音を出す意味ではありません。","正解。雷に合わせて鳴るように、自分の考えなく他人の意見に同調することです。","素早い決断の言葉ではありません。","心が一つになるよい意味ではなく、主体性のなさを表します。"]},
+{id:"q19",f:"ことわざ",t:"意味",w:"棚からぼた餅",r:"たなからぼたもち",m:"思いがけない幸運が、転がり込んでくること。",q:"ことわざ「棚からぼた餅」の意味として正しいのは、どれでしょう？",c:["努力の末に、ようやく手に入れること","思いがけない幸運が、転がり込んでくること","甘いものは、高いところに置くべきだ","待っていれば、必ずよいことがある"],a:1,why:["努力の結果ではなく、偶然の幸運を表します。","正解。棚からぼた餅が落ちてくるように、思いがけない幸運に恵まれることです。","置き場所の話ではありません。","必ずよいことがあるという保証の言葉ではありません。"]},
+{id:"q20",f:"四字熟語",t:"使い方",w:"一朝一夕",r:"いっちょういっせき",m:"わずかな期間。短い時間。",q:"四字熟語「一朝一夕」の使い方として正しい文は、どれでしょう？",c:["一朝一夕の努力を、10年間続けた。","この技術は、一朝一夕には身につかない。","一朝一夕をかけて、ゆっくり仕上げた。","彼は一朝一夕に、朝から晩まで働いた。"],a:1,why:["「一朝一夕」はわずかな期間のことで、10年間の努力を表す言葉ではありません。","正解。「一朝一夕」はわずかな期間のことで、「一朝一夕には〜ない」の形でよく使われます。","長い時間をかける意味では使いません。","朝から晩までという意味ではありません。"]},
+{id:"q21",f:"ことわざ",t:"意味",w:"渡る世間に鬼はなし",r:"わたるせけんにおにはなし",m:"世の中には、親切な人がいて、困ったときには助けてくれるものだということ。",q:"ことわざ「渡る世間に鬼はなし」の意味として正しいのは、どれでしょう？",c:["世の中に、悪い人はいない","困ったときには、親切に助けてくれる人がいるものだ","鬼のような厳しい人は、実はいない","世間は広いので、誰かに会うことはない"],a:1,why:["悪い人がいないという断定ではありません。","正解。世の中を渡っていく中では、鬼のように冷たい人ばかりではなく、親切な人もいるという意味です。","厳しい人の有無の話ではありません。","出会いの少なさの話ではありません。"]},
+{id:"q22",f:"四字熟語",t:"読み",w:"臥薪嘗胆",r:"がしんしょうたん",m:"目的を果たすために、長い間つらさや苦労に耐えること。",q:"四字熟語「臥薪嘗胆」の読み方として正しいのは、どれでしょう？",c:["がしんしょうたん","ふしんしょうたん","がしんじょうたん","ふしんじょうたん"],a:0,why:["正解。「がしんしょうたん」と読み、目的のために長く苦労に耐えることです。薪の上に寝た呉の夫差と、苦い胆を嘗めた越の勾践の故事によります。","「ふしん」とは読みません。","「しょうたん」の「しょう」は正しいですが、「がしん」が正しい読みです。","「ふしんじょうたん」とは読みません。"]},
+{id:"q23",f:"ことわざ",t:"穴埋め",w:"備えあれば憂いなし",r:"そなえあればうれいなし",m:"前もって準備しておけば、心配事が起きても大丈夫なこと。",q:"ことわざ「備えあれば○○なし」の○○に入る言葉は、どれでしょう？",c:["迷い","恐れ","憂い","疑い"],a:2,why:["「迷いなし」ではありません。","「恐れなし」ではありません。","正解。「備えあれば憂いなし」で、準備しておけば心配せずに済むという意味です。","「疑いなし」ではありません。"]},
+{id:"q24",f:"四字熟語",t:"意味",w:"朝三暮四",r:"ちょうさんぼし",m:"目先の違いにとらわれて、結果が同じことに気づかないこと。",q:"四字熟語「朝三暮四」の意味として正しいのは、どれでしょう？",c:["朝と夜で、言うことが変わること","目先の違いにとらわれて、結果が同じことに気づかないこと","朝早く起きて、夜遅くまで働くこと","三度失敗して、四度目に成功すること"],a:1,why:["言うことが変わるのは「朝令暮改」のほうです。","正解。猿に木の実を「朝三つ・夕方四つ」と言うと怒り、「朝四つ・夕方三つ」と変えると喜んだ故事から、目先の違いに惑わされることを表します。","勤勉さの言葉ではありません。","成功までの回数の話ではありません。"]},
+{id:"q25",f:"ことわざ",t:"意味",w:"雨降って地固まる",r:"あめふってじかたまる",m:"もめ事や困難のあと、かえって基盤や関係がしっかりすること。",q:"ことわざ「雨降って地固まる」の意味として正しいのは、どれでしょう？",c:["雨の日は、地面が固くて歩きやすい","もめ事のあと、かえって関係や基盤がしっかりする","困難は、避けて通るのがよい","雨が降ると、物事がうまくいく"],a:1,why:["歩きやすさの話ではありません。","正解。雨で地面が固まるように、争いや困難を経て、かえって安定するという意味です。","困難を避ける教えではありません。","雨そのものが幸運という意味ではありません。"]},
+{id:"q26",f:"四字熟語",t:"意味",w:"四面楚歌",r:"しめんそか",m:"周りが敵ばかりで、味方が一人もいない状態。",q:"四字熟語「四面楚歌」の意味として正しいのは、どれでしょう？",c:["四方から歌声が聞こえる、にぎやかな様子","周りが敵ばかりで、味方が一人もいない状態","歌が上手で、周りを魅了すること","四つの面を持つ、複雑な問題"],a:1,why:["にぎやかさの言葉ではありません。","正解。包囲された楚の軍が、四方から故郷の歌を聞いて味方の敗北を知った故事から、孤立無援の状態を表します。","歌の上手さの話ではありません。","問題の複雑さの話ではありません。"]},
+{id:"q27",f:"ことわざ",t:"穴埋め",w:"井の中の蛙大海を知らず",r:"いのなかのかわずたいかいをしらず",m:"自分の狭い世界しか知らず、広い世間を知らないこと。",q:"ことわざ「井の中の蛙○○を知らず」の○○に入る言葉は、どれでしょう？",c:["大空","大山","大海","大河"],a:2,why:["「大空」ではありません。","「大山」ではありません。","正解。「井の中の蛙大海を知らず」で、狭い世界にいて広い世間を知らないという意味です。","「大河」ではありません。"]},
+{id:"q28",f:"四字熟語",t:"意味",w:"呉越同舟",r:"ごえつどうしゅう",m:"仲の悪い者同士が、同じ場所に居合わせること。共通の困難には協力することもある。",q:"四字熟語「呉越同舟」の意味として正しいのは、どれでしょう？",c:["仲のよい友達と、旅行に出かけること","仲の悪い者同士が、同じ場所に居合わせること","船に乗って、遠くへ旅立つこと","敵を味方に引き入れること"],a:1,why:["仲のよい者同士には使いません。","正解。敵同士の呉と越の人も同じ舟に乗れば助け合うという故事から、仲の悪い者同士が同じ場にいることを表します。","旅立ちの言葉ではありません。","味方に引き入れる意味ではありません。"]},
+{id:"q29",f:"ことわざ",t:"意味",w:"魚心あれば水心",r:"うおごころあればみずごころ",m:"相手が好意を示せば、こちらも好意で応じるということ。",q:"ことわざ「魚心あれば水心」の意味として正しいのは、どれでしょう？",c:["相手が好意を示せば、こちらも好意で応じる","魚は水の中でしか生きられない","心は水のように、形を変える","相手の気持ちは、水面のように読みにくい"],a:0,why:["正解。魚が水を思えば水も魚を思うように、相手の好意には好意で応じるという意味です。","魚の生態の話ではありません。","心の形の話ではありません。","読みにくさの話ではありません。"]},
+{id:"q30",f:"四字熟語",t:"意味",w:"大器晩成",r:"たいきばんせい",m:"大きな器量を持つ人は、大成するまでに時間がかかること。",q:"四字熟語「大器晩成」の意味として正しいのは、どれでしょう？",c:["大きな建物は、完成までに時間がかかる","大きな器量を持つ人は、大成するまでに時間がかかる","年を取ってから、大きな器を買うこと","遅く始めた人ほど、成功が大きい"],a:1,why:["建物の話ではなく、人の器量の話です。","正解。大きな器は作るのに時間がかかるように、偉大な人物は大成が遅いという意味です。","器を買う話ではありません。","遅く始めること自体が成功を保証するわけではありません。"]},
+{id:"q31",f:"ことわざ",t:"意味",w:"鬼に金棒",r:"おににかなぼう",m:"もともと強い者が、さらに強い力を得て、ますます強くなること。",q:"ことわざ「鬼に金棒」の意味として正しいのは、どれでしょう？",c:["強い者が、さらに強い力を得てますます強くなること","怖い相手に、武器を持って立ち向かうこと","強い者同士が、争うこと","鬼のような人に、厳しく鍛えられること"],a:0,why:["正解。もともと強い鬼が金棒を持てば手がつけられないように、強い者がさらに強くなることです。","立ち向かう側の話ではありません。","争いの話ではありません。","鍛えられる話ではありません。"]},
+{id:"q32",f:"四字熟語",t:"意味",w:"千載一遇",r:"せんざいいちぐう",m:"千年に一度しかないような、めったにないよい機会。",q:"四字熟語「千載一遇」の意味として正しいのは、どれでしょう？",c:["千年に一度起きる、大きな災害","めったにない、よい機会","千年かけて、一つのことを成し遂げること","一度会った人を、千年忘れないこと"],a:1,why:["災害の話ではなく、よい機会の話です。","正解。「千載」は千年のことで、千年に一度しかないような貴重な機会を表します。","千年かける努力の話ではありません。","記憶の話ではありません。"]},
+{id:"q33",f:"ことわざ",t:"意味",w:"花より団子",r:"はなよりだんご",m:"風流や見た目よりも、実質や実利を取ること。",q:"ことわざ「花より団子」の意味として正しいのは、どれでしょう？",c:["花見では、団子を食べるのが一番だ","風流や見た目よりも、実質や実利を取ること","花も団子も、両方楽しむのがよい","甘いものは、花のように美しい"],a:1,why:["花見の楽しみ方の話が中心ではありません。","正解。花見の風流よりも団子というように、見た目より実質を重んじることです。","両方楽しむ意味ではありません。","美しさの話ではありません。"]},
+{id:"q34",f:"四字熟語",t:"意味",w:"日進月歩",r:"にっしんげっぽ",m:"日ごと月ごとに、絶え間なく進歩すること。",q:"四字熟語「日進月歩」の意味として正しいのは、どれでしょう？",c:["毎日、少しずつ歩いて健康になること","日ごと月ごとに、絶え間なく進歩すること","日が進むにつれて、月が欠けていくこと","一歩ずつ、確実に進むこと"],a:1,why:["散歩や健康の話ではありません。","正解。日ごとに進み月ごとに歩むように、絶え間なく進歩・発展することです。","天体の動きの話ではありません。","確実さよりも、進歩の速さ・絶え間なさを表します。"]},
+{id:"q35",f:"ことわざ",t:"穴埋め",w:"仏の顔も三度まで",r:"ほとけのかおもさんどまで",m:"どんなに温厚な人でも、度重なる無礼には怒るということ。",q:"ことわざ「仏の顔も○度まで」の○に入る数字は、どれでしょう？",c:["二","五","十","三"],a:3,why:["「二度まで」ではありません。","「五度まで」ではありません。","「十度まで」ではありません。","正解。「仏の顔も三度まで」で、温厚な人でも三度までが限度だという意味です。"]},
+{id:"q36",f:"四字熟語",t:"意味",w:"温故知新",r:"おんこちしん",m:"古いことを学び直して、新しい知識や見方を得ること。",q:"四字熟語「温故知新」の意味として正しいのは、どれでしょう？",c:["古いものを大切にして、新しいものを買わないこと","古いことを学び直して、新しい知識や見方を得ること","昔の友人を訪ねて、新しい友人を作ること","古い家を温めて、新しく建て直すこと"],a:1,why:["買わないことの話ではありません。","正解。『論語』の言葉で、古いことをたずね学ぶことで、新しい知識を得るという意味です。","友人の話ではありません。","家の話ではありません。"]},
+{id:"q37",f:"ことわざ",t:"逆引き",w:"猫に小判",r:"ねこにこばん",m:"価値の分からない者に貴重なものを与えても、無駄であること。",q:"「価値の分からない者に貴重なものを与えても、無駄である」という意味のことわざは、どれでしょう？",c:["猫に小判","泣き面に蜂","鬼に金棒","花より団子"],a:0,why:["正解。猫に金貨を与えても価値が分からないように、相手に価値が伝わらなければ無駄だという意味です。","「泣き面に蜂」は、不運が重なることです。","「鬼に金棒」は、強い者がさらに強くなることです。","「花より団子」は、見た目より実質を取ることです。"]},
+{id:"q38",f:"四字熟語",t:"意味",w:"試行錯誤",r:"しこうさくご",m:"試みて失敗し、改めながら、少しずつ正解に近づくこと。",q:"四字熟語「試行錯誤」の意味として正しいのは、どれでしょう？",c:["試す前に、間違いをすべて見つけること","試みて失敗し、改めながら正解に近づくこと","間違いを恐れて、何も試さないこと","一度の試みで、完璧に仕上げること"],a:1,why:["事前にすべて見つける意味ではありません。","正解。試しては失敗し、やり方を変えながら目的に近づいていくことです。","試さない態度の言葉ではありません。","一度で完璧にする意味ではありません。"]},
+{id:"q39",f:"ことわざ",t:"意味",w:"馬の耳に念仏",r:"うまのみみにねんぶつ",m:"いくら言い聞かせても、まったく効き目がないこと。",q:"ことわざ「馬の耳に念仏」の意味として正しいのは、どれでしょう？",c:["馬は、念仏を聞くと落ち着く","いくら言い聞かせても、まったく効き目がない","ありがたい言葉は、誰にでも通じる","耳のよい人は、遠くの声も聞き取る"],a:1,why:["馬が落ち着くという話ではありません。","正解。馬に念仏を聞かせても分からないように、意見や忠告がまったく通じないことです。","誰にでも通じるという逆の意味ではありません。","耳のよさの話ではありません。"]},
+{id:"q40",f:"四字熟語",t:"意味",w:"一長一短",r:"いっちょういったん",m:"よい面と悪い面の両方があること。",q:"四字熟語「一長一短」の意味として正しいのは、どれでしょう？",c:["長いものと短いものが、並んでいること","よい面と悪い面の両方があること","長所が一つだけあること","短い時間で、長く使えること"],a:1,why:["物の長さの話ではありません。","正解。長所と短所の両方があることで、物事の両面を表します。","長所だけの話ではありません。","使用期間の話ではありません。"]},
+{id:"q41",f:"ことわざ",t:"意味",w:"泣き面に蜂",r:"なきつらにはち",m:"不運なときに、さらに不運が重なること。",q:"ことわざ「泣き面に蜂」の意味として正しいのは、どれでしょう？",c:["泣いている人を、さらにいじめること","不運なときに、さらに不運が重なること","蜂に刺されると、泣くほど痛いこと","悲しいときは、誰かに慰めてもらうこと"],a:1,why:["いじめる行為の話ではなく、不運の重なりを表します。","正解。泣いている顔を蜂が刺すように、悪いことが重なって起きることです。","痛さの話ではありません。","慰めの話ではありません。"]},
+{id:"q42",f:"四字熟語",t:"意味",w:"因果応報",r:"いんがおうほう",m:"よい行いにはよい報いが、悪い行いには悪い報いがあること。",q:"四字熟語「因果応報」の意味として正しいのは、どれでしょう？",c:["原因と結果の関係を、調べること","よい行いにはよい報いが、悪い行いには悪い報いがあること","一度の失敗が、次々に影響すること","報いを求めずに、行い続けること"],a:1,why:["調査の話ではありません。","正解。仏教の言葉で、行い（因）に応じて報い（果）が返ってくるという意味です。","連鎖の影響だけを表す言葉ではありません。","報いを求めない姿勢の言葉ではありません。"]},
+{id:"q43",f:"ことわざ",t:"使い方",w:"転ばぬ先の杖",r:"ころばぬさきのつえ",m:"失敗しないように、あらかじめ用心・準備しておくこと。",q:"ことわざ「転ばぬ先の杖」の使い方として正しい文は、どれでしょう？",c:["転んでしまったので、転ばぬ先の杖で病院へ行った。","転ばぬ先の杖で、予備の電池を持って出かけた。","転ばぬ先の杖と言って、杖をついて歩いた。","転ばぬ先の杖で、失敗を笑い飛ばした。"],a:1,why:["転んだ後の対応ではなく、転ぶ前の用心を表します。","正解。失敗しないよう、あらかじめ準備しておくことです。","実際に杖をつくこと自体を表す言葉ではありません。","笑い飛ばす態度の言葉ではありません。"]},
+{id:"q44",f:"四字熟語",t:"意味",w:"花鳥風月",r:"かちょうふうげつ",m:"自然の美しい景色や、風流な趣のこと。",q:"四字熟語「花鳥風月」の意味として正しいのは、どれでしょう？",c:["四季の行事を、順番に行うこと","自然の美しい景色や、風流な趣","花と鳥と風と月を、絵に描くこと","季節ごとに、好みが変わること"],a:1,why:["行事の順番の話ではありません。","正解。花・鳥・風・月といった自然の美しさや風流を表す言葉です。","絵の題材だけを表す言葉ではありません。","好みの変化の話ではありません。"]},
+{id:"q45",f:"ことわざ",t:"読み",w:"百聞は一見に如かず",r:"ひゃくぶんはいっけんにしかず",m:"何度も聞くより、一度自分の目で見るほうが確かであること。",q:"ことわざ「百聞は一見に如かず」の読み方として正しいのは、どれでしょう？",c:["ひゃくもんはいっけんにしかず","ひゃくぶんはいっけんにしかず","ひゃくぶんはいっけんにごとくず","ひゃくもんはいっけんにごとくず"],a:1,why:["「百聞」は「ひゃくぶん」と読みます。","正解。「ひゃくぶんはいっけんにしかず」で、何度も聞くより一度見るほうが確かだという意味です。","「如かず」は「しかず」と読みます。","「ひゃくもん」でも「ごとくず」でもありません。"]},
+{id:"q46",f:"四字熟語",t:"意味",w:"明鏡止水",r:"めいきょうしすい",m:"曇りのない鏡や静かな水のように、心が澄んで落ち着いていること。",q:"四字熟語「明鏡止水」の意味として正しいのは、どれでしょう？",c:["鏡と水を使って、身だしなみを整えること","心が澄んで、落ち着いていること","水面に映る姿を、よく観察すること","静かな場所で、一人で過ごすこと"],a:1,why:["身だしなみの話ではありません。","正解。曇りのない鏡、静止した水のように、邪念がなく澄み切った心境を表します。","観察の話ではありません。","一人で過ごすこと自体の言葉ではありません。"]},
+{id:"q47",f:"ことわざ",t:"意味",w:"思い立ったが吉日",r:"おもいたったがきちじつ",m:"何かしようと思ったら、その日こそよい日として、すぐ始めるのがよいこと。",q:"ことわざ「思い立ったが吉日」の意味として正しいのは、どれでしょう？",c:["よい日を選んでから、物事を始めるべきだ","何かしようと思ったら、すぐ始めるのがよい","思いつきは、吉日まで温めるべきだ","吉日には、必ずよい思いつきがある"],a:1,why:["日を選んで待つのとは逆の教えです。","正解。やろうと思い立った日こそ吉日として、すぐに始めるのがよいという意味です。","温めておく教えではありません。","吉日の思いつきの話ではありません。"]},
+{id:"q48",f:"四字熟語",t:"読み",w:"泰然自若",r:"たいぜんじじゃく",m:"落ち着いていて、物事に動じない様子。",q:"四字熟語「泰然自若」の読み方として正しいのは、どれでしょう？",c:["たいぜんじじゃく","たいねんじじゃく","たいぜんじにゃく","だいぜんじじゃく"],a:0,why:["正解。「たいぜんじじゃく」と読み、落ち着いて動じない様子を表します。","「たいねん」とは読みません。","「自若」は「じじゃく」と読みます。","「泰」はここでは「たい」と読みます。"]},
+{id:"q49",f:"ことわざ",t:"穴埋め",w:"失敗は成功のもと",r:"しっぱいはせいこうのもと",m:"失敗を反省して活かせば、成功につながるということ。",q:"ことわざ「失敗は○○のもと」の○○に入る言葉は、どれでしょう？",c:["努力","成功","経験","成長"],a:1,why:["「努力のもと」ではありません。","正解。「失敗は成功のもと」で、失敗を活かすことで成功に近づくという意味です。","意味は近いですが、ことわざの形は「成功」です。","意味は近いですが、ことわざの形は「成功」です。"]},
+{id:"q50",f:"四字熟語",t:"意味",w:"切磋琢磨",r:"せっさたくま",m:"仲間同士で励まし合い、競い合って、互いに高め合うこと。",q:"四字熟語「切磋琢磨」の意味として正しいのは、どれでしょう？",c:["石や玉を、丁寧に磨いて仕上げること","仲間同士で励まし合い、互いに高め合うこと","厳しく叱って、相手を鍛えること","一人で黙々と、修行を続けること"],a:1,why:["もとは玉を磨くことですが、言葉の意味は互いに高め合うことです。","正解。学問や技術を、仲間同士で励まし競い合いながら磨いていくことです。","叱って鍛えるだけの意味ではありません。","一人での修行ではなく、互いの働きかけがポイントです。"]},
+{id:"q51",f:"ことわざ",t:"意味",w:"時は金なり",r:"ときはかねなり",m:"時間はお金と同じくらい貴重で、無駄にしてはいけないこと。",q:"ことわざ「時は金なり」の意味として正しいのは、どれでしょう？",c:["時間をお金で買うことができる","時間は貴重で、無駄にしてはいけない","お金があれば、時間に余裕ができる","金儲けには、時間がかかる"],a:1,why:["時間を買えるという意味ではありません。","正解。時間はお金と同じくらい大切なものだから、無駄に過ごしてはいけないという意味です。","お金と余裕の話ではありません。","金儲けの過程の話ではありません。"]},
+{id:"q52",f:"四字熟語",t:"意味",w:"自給自足",r:"じきゅうじそく",m:"必要なものを、自分の力でまかない、他に頼らないこと。",q:"四字熟語「自給自足」の意味として正しいのは、どれでしょう？",c:["必要なものを、自分の力でまかなうこと","給料を、自分で決めること","自分の分だけを、確保すること","足りない分を、借りて補うこと"],a:0,why:["正解。食料や物資などを自分で生産してまかない、他に頼らないことです。","給料の決定の話ではありません。","自分の分を確保するだけの意味ではありません。","借りるのは逆で、頼らないことがポイントです。"]},
+{id:"q53",f:"ことわざ",t:"意味",w:"亀の甲より年の功",r:"かめのこうよりとしのこう",m:"年長者の長年の経験は、貴重で役に立つということ。",q:"ことわざ「亀の甲より年の功」の意味として正しいのは、どれでしょう？",c:["亀は長生きなので、甲羅が丈夫だ","年長者の長年の経験は、貴重で役に立つ","年を取るほど、体が固くなる","経験よりも、才能のほうが大事だ"],a:1,why:["亀の甲羅の丈夫さの話ではありません。","正解。長生きの亀の甲羅より、年長者の経験のほうが価値があるという意味です。","体の変化の話ではありません。","才能を重視する逆の意味ではありません。"]},
+{id:"q54",f:"四字熟語",t:"意味",w:"前代未聞",r:"ぜんだいみもん",m:"今まで聞いたことがないほど、珍しいこと。",q:"四字熟語「前代未聞」の意味として正しいのは、どれでしょう？",c:["昔の話を、まだ聞いていないこと","今まで聞いたことがないほど、珍しいこと","前の時代のほうが、優れていたこと","聞く前に、結論を出すこと"],a:1,why:["まだ聞いていないという意味ではありません。","正解。「未聞」はまだ聞いたことがないという意味で、空前・異例の出来事を表します。","昔を優れているとする言葉ではありません。","結論を急ぐ意味ではありません。"]},
+{id:"q55",f:"ことわざ",t:"穴埋め",w:"郷に入っては郷に従え",r:"ごうにいってはごうにしたがえ",m:"その土地の習慣ややり方に合わせるのがよいこと。",q:"ことわざ「○に入っては○に従え」の○に入る漢字は、どれでしょう？",c:["国","村","郷","家"],a:2,why:["「国」ではありません。","「村」ではありません。","正解。「郷に入っては郷に従え」で、その土地の風習に合わせるのがよいという意味です。","「家」ではありません。"]},
+{id:"q56",f:"四字熟語",t:"意味",w:"有言実行",r:"ゆうげんじっこう",m:"口に出して言ったことを、実際に実行すること。",q:"四字熟語「有言実行」の意味として正しいのは、どれでしょう？",c:["言わなくても、実行すること","口に出して言ったことを、実際に実行すること","実行する前に、よく説明すること","言葉巧みに、人を動かすこと"],a:1,why:["黙って実行するのは「不言実行」のほうです。","正解。宣言したことを、言葉通りに実行することです。","説明の話ではありません。","人を動かす話術の言葉ではありません。"]},
+{id:"q57",f:"ことわざ",t:"意味",w:"朱に交われば赤くなる",r:"しゅにまじわればあかくなる",m:"人は、付き合う相手や環境によって、良くも悪くも影響を受けること。",q:"ことわざ「朱に交われば赤くなる」の意味として正しいのは、どれでしょう？",c:["赤い色は、他の色と混ざりやすい","人は、付き合う相手や環境に影響を受ける","目立つ色を身につけると、注目される","悪い友達とは、付き合ってはいけない"],a:1,why:["色の混ざりやすさの話ではありません。","正解。朱色に交われば赤く染まるように、人は周囲の影響を受けて変わるという意味です。","注目される話ではありません。","悪い友達への警告に使われますが、意味自体は影響を受けることです。"]},
+{id:"q58",f:"四字熟語",t:"意味",w:"順風満帆",r:"じゅんぷうまんぱん",m:"物事が順調に進むこと。",q:"四字熟語「順風満帆」の意味として正しいのは、どれでしょう？",c:["風向きが変わりやすく、進みにくいこと","物事が順調に進むこと","帆をいっぱいに張って、速く進むこと","追い風を受けて、楽をすること"],a:1,why:["進みにくい状態の逆です。","正解。追い風を受けて帆が張る船のように、物事が順調に進むことです。","船の速さそのものではなく、物事の順調さを表します。","楽をすること自体の言葉ではありません。"]},
+{id:"q59",f:"ことわざ",t:"意味",w:"立つ鳥跡を濁さず",r:"たつとりあとをにごさず",m:"立ち去る者は、後始末をきちんとして、見苦しくないようにすること。",q:"ことわざ「立つ鳥跡を濁さず」の意味として正しいのは、どれでしょう？",c:["鳥は、水辺を汚さずに飛び立つ","立ち去るときは、後始末をきちんとすること","去る者は、跡形もなく消えるべきだ","水鳥は、静かに泳ぐべきだ"],a:1,why:["鳥の習性の話ではありません。","正解。水鳥が飛び立つときに水を濁さないように、引き際をきれいにすることです。","消えることではなく、後始末のきれいさがポイントです。","泳ぎ方の話ではありません。"]},
+{id:"q60",f:"四字熟語",t:"意味",w:"電光石火",r:"でんこうせっか",m:"稲妻や火花のように、非常に素早いこと。",q:"四字熟語「電光石火」の意味として正しいのは、どれでしょう？",c:["電気と火を使う、便利な道具","稲妻や火花のように、非常に素早いこと","一瞬だけ光って、すぐ消えるはかなさ","雷が落ちて、火事になること"],a:1,why:["道具の話ではありません。","正解。稲妻の光や石を打った火花のように、動作が非常に素早いことです。","はかなさではなく、速さを表します。","火事の話ではありません。"]},
+{id:"q61",f:"ことわざ",t:"意味",w:"暖簾に腕押し",r:"のれんにうでおし",m:"手応えがなく、やっても効き目のないこと。",q:"ことわざ「暖簾に腕押し」の意味として正しいのは、どれでしょう？",c:["暖簾を押すと、腕が鍛えられる","手応えがなく、やっても効き目がない","柔らかいものには、力で対抗できない","相手の力を、受け流すのが上手い"],a:1,why:["腕を鍛える話ではありません。","正解。暖簾を押しても手応えがないように、働きかけても反応や効果がないことです。","力で対抗できないというより、効き目がないことを表します。","受け流しの上手さの言葉ではありません。"]},
+{id:"q62",f:"四字熟語",t:"読み",w:"危機一髪",r:"ききいっぱつ",m:"一本の髪の毛ほどの差で、危険が迫っている状態。",q:"四字熟語「危機一髪」の読み方として正しいのは、どれでしょう？",c:["ききいちはつ","ききいっぱつ","ききいちがみ","ききいっぱち"],a:1,why:["「一髪」は「いっぱつ」と読みます。","正解。「ききいっぱつ」と読み、髪の毛一本ほどの差まで危険が迫った状態を表します。","「いちがみ」とは読みません。","「いっぱち」とは読みません。"]},
+{id:"q63",f:"ことわざ",t:"意味",w:"焼け石に水",r:"やけいしにみず",m:"わずかな助けや努力では、ほとんど効果がないこと。",q:"ことわざ「焼け石に水」の意味として正しいのは、どれでしょう？",c:["熱い石に水をかけると、蒸気が出る","わずかな助けでは、ほとんど効果がない","少しの水でも、火は消える","努力を続ければ、石も冷める"],a:1,why:["蒸気の話ではありません。","正解。焼けた石に少し水をかけてもすぐ蒸発するように、わずかな力では効果がないことです。","少しで消えるという逆の意味ではありません。","努力が報われる話ではありません。"]}
+];
+// 正解の位置が偏らないよう、問題番号に応じて選択肢を決定的に回転させる
+QUESTIONS.forEach(function(q){
+  var n = Number(q.id.slice(1));
+  var target = n % 4;
+  var shift = (q.a - target + 4) % 4;
+  if(shift){
+    q.c = q.c.slice(shift).concat(q.c.slice(0,shift));
+    q.why = q.why.slice(shift).concat(q.why.slice(0,shift));
+    q.a = target;
+  }
+});
+var DAYS = 21, PER_DAY = 3;
+var BASE = new Date(2026,11,19);
+var LS_KEY = "kotowaza-yoji-v1";
+var state = loadState();
+var viewMode = "day";
+var viewDay = todaySetIndex();
+var weakSet = [];
+var revealed = {};
+var calCursor = null;
+
+// ---- 記録の保存（localStorage と IndexedDB の二重保存） ----
+// 片方が消えたり壊れたりしても、もう片方から復元できるようにする。
+// 両方にある場合は更新日時（updatedAt）の新しい方を使う。
+// 空の記録で既存の記録を上書きしない（読み込み等の明示的な操作を除く）。
+var LS_BACKUP_KEY = LS_KEY + "-backup";
+var IDB_NAME = "kotowaza-yoji-db", IDB_STORE = "kv";
+var lastPersistedCount = 0; // 最後に保存を確認できた記録の件数
+
+function emptyState(){ return {answers:{}, bookmarks:[], lastExport:null, updatedAt:null}; }
+function recordCount(st){
+  if(!st) return 0;
+  return Object.keys(st.answers||{}).length + (Array.isArray(st.bookmarks)?st.bookmarks.length:0);
+}
+function deriveUpdatedAt(st){
+  // 明示された更新日時があればそれを使う。ない古い形式では回答日時等から推定する
+  var explicit = 0;
+  [st.updatedAt, st.savedAt].forEach(function(v){
+    var n = (typeof v==="number") ? v : (v ? Date.parse(v) : NaN);
+    if(!isNaN(n) && n>explicit) explicit = n;
+  });
+  if(explicit) return explicit;
+  var t = 0;
+  [st.exportedAt, st.lastExport].forEach(function(v){
+    var n = (typeof v==="number") ? v : (v ? Date.parse(v) : NaN);
+    if(!isNaN(n) && n>t) t = n;
+  });
+  Object.keys(st.answers||{}).forEach(function(id){
+    var a = st.answers[id];
+    var n = a && a.at ? Date.parse(a.at) : NaN;
+    if(!isNaN(n) && n>t) t = n;
+  });
+  return t || null;
+}
+// 古い保存形式（入れ子・配列形式・書き出し形式など）も読み直せるように正規化する
+function normalizeState(raw){
+  if(!raw || typeof raw!=="object") return null;
+  var s = raw;
+  if(s.state && typeof s.state==="object") s = s.state;
+  else if(s.data && typeof s.data==="object" && (s.data.answers || s.data.bookmarks)) s = s.data;
+  var answers = {};
+  if(Array.isArray(s.answers)){
+    s.answers.forEach(function(a){
+      if(a && a.id) answers[a.id] = {choice:a.choice, correct:!!a.correct, at:a.at||null};
+    });
+  }else if(s.answers && typeof s.answers==="object"){
+    Object.keys(s.answers).forEach(function(id){
+      var a = s.answers[id];
+      if(a && typeof a==="object") answers[id] = {choice:a.choice, correct:!!a.correct, at:a.at||null};
+    });
+  }else if(!s.bookmarks){
+    return null; // 記録らしい中身がない
+  }
+  var bookmarks = [];
+  if(Array.isArray(s.bookmarks)) bookmarks = s.bookmarks.filter(function(x){return typeof x==="string";});
+  else if(s.bookmarks && typeof s.bookmarks==="object")
+    bookmarks = Object.keys(s.bookmarks).filter(function(k){return s.bookmarks[k];});
+  var st = {
+    answers: answers,
+    bookmarks: bookmarks,
+    lastExport: s.lastExport || null,
+    updatedAt: null
+  };
+  st.updatedAt = deriveUpdatedAt({
+    updatedAt: (raw.updatedAt!=null?raw.updatedAt:s.updatedAt),
+    savedAt: (raw.savedAt!=null?raw.savedAt:s.savedAt),
+    exportedAt: (raw.exportedAt!=null?raw.exportedAt:s.exportedAt),
+    lastExport: st.lastExport, answers: answers
+  });
+  return st;
+}
+function parseStored(raw){
+  if(!raw) return null;
+  try{ return normalizeState(typeof raw==="string" ? JSON.parse(raw) : raw); }catch(e){ return null; }
+}
+// 新しい方を選ぶ。同点・日時不明なら記録の多い方を優先する
+function pickNewer(a, b){
+  if(!a) return b;
+  if(!b) return a;
+  var ta = a.updatedAt||0, tb = b.updatedAt||0;
+  if(ta!==tb) return ta>tb ? a : b;
+  return recordCount(a) >= recordCount(b) ? a : b;
+}
+function readLocalCandidates(){
+  var found = [];
+  try{
+    var main = parseStored(localStorage.getItem(LS_KEY));
+    if(main) found.push(main);
+    var backup = parseStored(localStorage.getItem(LS_BACKUP_KEY));
+    if(backup) found.push(backup);
+    // 古い保存キー（名前が変わった場合など）が残っていたら読み直す
+    for(var i=0;i<localStorage.length;i++){
+      var k = localStorage.key(i);
+      if(!k || k===LS_KEY || k===LS_BACKUP_KEY) continue;
+      if(k.indexOf("kotowaza")<0 && k.indexOf("yoji")<0) continue;
+      var st = parseStored(localStorage.getItem(k));
+      if(st && recordCount(st)>0) found.push(st);
+    }
+  }catch(e){}
+  return found;
+}
+function loadState(){
+  var best = null;
+  readLocalCandidates().forEach(function(st){ best = pickNewer(best, st); });
+  if(best){
+    lastPersistedCount = recordCount(best);
+    return best;
+  }
+  return emptyState();
+}
+function writeLocal(st){
+  try{
+    var json = JSON.stringify(st);
+    localStorage.setItem(LS_KEY, json);
+    try{ localStorage.setItem(LS_BACKUP_KEY, json); }catch(e){}
+  }catch(e){}
+}
+function idbOpen(cb){
+  if(!window.indexedDB){ cb(null); return; }
+  try{
+    var req = window.indexedDB.open(IDB_NAME, 1);
+    req.onupgradeneeded = function(){
+      try{ req.result.createObjectStore(IDB_STORE); }catch(e){}
+    };
+    req.onsuccess = function(){ cb(req.result); };
+    req.onerror = function(){ cb(null); };
+    req.onblocked = function(){ cb(null); };
+  }catch(e){ cb(null); }
+}
+function idbGet(cb){
+  idbOpen(function(db){
+    if(!db){ cb(null); return; }
+    try{
+      var req = db.transaction(IDB_STORE,"readonly").objectStore(IDB_STORE).get(LS_KEY);
+      req.onsuccess = function(){ db.close(); cb(parseStored(req.result)); };
+      req.onerror = function(){ db.close(); cb(null); };
+    }catch(e){ try{db.close();}catch(_){} cb(null); }
+  });
+}
+function idbPut(st){
+  var snapshot = JSON.stringify(st);
+  idbOpen(function(db){
+    if(!db) return;
+    try{
+      var tx = db.transaction(IDB_STORE,"readwrite");
+      tx.objectStore(IDB_STORE).put(snapshot, LS_KEY);
+      tx.oncomplete = function(){ db.close(); };
+      tx.onerror = function(){ db.close(); };
+      tx.onabort = function(){ db.close(); };
+    }catch(e){ try{db.close();}catch(_){} }
+  });
+}
+function requestPersistentStorage(){
+  try{
+    if(navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function(){});
+  }catch(e){}
+}
+// 両方の保存先へ書く。preserve=true のときは updatedAt を変えない（復元・移行用）
+function writeBoth(st, preserve){
+  if(!preserve) st.updatedAt = Date.now();
+  else if(!st.updatedAt && recordCount(st)>0) st.updatedAt = Date.now();
+  writeLocal(st);
+  idbPut(st);
+  lastPersistedCount = recordCount(st);
+}
+function saveState(opts){
+  opts = opts || {};
+  // 空の記録で既存の記録を消さない。ユーザーの明示的な操作（回答・ブックマーク・
+  // 書き出し・読み込み）だけが空の状態を保存できる。
+  if(recordCount(state)===0 && !opts.user && !opts.force){
+    var existing = null;
+    readLocalCandidates().forEach(function(st){ existing = pickNewer(existing, st); });
+    if((existing && recordCount(existing)>0) || lastPersistedCount>0) return;
+  }
+  writeBoth(state, false);
+  requestPersistentStorage();
+}
+// 起動時に IndexedDB と突き合わせ、新しい方へそろえる
+function reconcileWithIndexedDB(onRestored){
+  idbGet(function(idbState){
+    var localBest = null;
+    readLocalCandidates().forEach(function(st){ localBest = pickNewer(localBest, st); });
+    // 起動直後にユーザーが操作していたら、その現在の state も候補に入れる
+    var current = (recordCount(state)>0 || state.updatedAt) ? state : null;
+    var best = pickNewer(pickNewer(localBest, idbState), current);
+    if(!best || (recordCount(best)===0 && !best.lastExport)){
+      return; // どちらにも記録がない。空で上書きはしない
+    }
+    var restored = JSON.stringify(best) !== JSON.stringify(state);
+    if(restored){
+      state = best;
+    }
+    // 欠けている側・古い側・壊れている側を、勝った記録でそろえ直す
+    writeBoth(state, true);
+    if(restored && onRestored) onRestored();
+  });
+}
+function qById(id){ for(var i=0;i<QUESTIONS.length;i++) if(QUESTIONS[i].id===id) return QUESTIONS[i]; return null; }
+function dayQuestions(d){ return QUESTIONS.slice(d*PER_DAY, d*PER_DAY+PER_DAY); }
+function todaySetIndex(){
+  var now = new Date();
+  var t = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  var diff = Math.round((t - BASE)/86400000);
+  return ((diff % DAYS) + DAYS) % DAYS;
+}
+function fmtDate(d){
+  var w = ["日","月","火","水","木","金","土"][d.getDay()];
+  return d.getFullYear()+"年"+(d.getMonth()+1)+"月"+d.getDate()+"日（"+w+"）";
+}
+function esc(s){ return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
+var MARKS = ["ア","イ","ウ","エ"];
+
+function currentList(){
+  if(viewMode==="weak") return weakSet.map(qById).filter(Boolean);
+  return dayQuestions(viewDay);
+}
+function renderDayBar(){
+  var todayIdx = todaySetIndex();
+  var d = new Date(BASE.getFullYear(), BASE.getMonth(), BASE.getDate()+viewDay);
+  document.getElementById("dayLabel").textContent =
+    (viewMode==="weak" ? "弱点だけ3問" :
+     "第"+(viewDay+1)+"日分（"+(d.getMonth()+1)+"/"+d.getDate()+"分）"+(viewDay===todayIdx?"・今日":""));
+  document.getElementById("dayToday").setAttribute("aria-pressed",
+    (viewMode==="day" && viewDay===todayIdx) ? "true":"false");
+  var wb = document.getElementById("weakBtn");
+  wb.setAttribute("aria-pressed", viewMode==="weak" ? "true":"false");
+  var wrongCount = Object.keys(state.answers).filter(function(id){ return !state.answers[id].correct; }).length;
+  document.getElementById("weakNote").textContent = wrongCount ? "間違い "+wrongCount+"問から抽出" : "間違い・苦手分野から抽出";
+}
+function renderPlay(){
+  renderDayBar();
+  var list = currentList();
+  var done = list.filter(function(q){ return state.answers[q.id]; }).length;
+  document.getElementById("progressBar").style.width = (list.length? Math.round(done/list.length*100):0)+"%";
+  document.getElementById("progressLabel").textContent = "実施済み "+done+" / "+list.length+"問";
+  var box = document.getElementById("qlist"); box.innerHTML = "";
+  if(!list.length){
+    box.innerHTML = '<p class="empty">まだ弱点がありません。今日の3問を解くと、間違いや苦手分野から抽出できるようになります。</p>';
+  }
+  list.forEach(function(q,idx){ box.appendChild(questionCard(q,idx)); });
+  var answered = list.filter(function(q){ return state.answers[q.id]; });
+  var score = document.getElementById("scoreBox");
+  if(list.length && answered.length===list.length){
+    var correct = answered.filter(function(q){ return state.answers[q.id].correct; }).length;
+    score.hidden = false;
+    score.textContent = "この3問は "+correct+" / "+list.length+"問 正解でした。";
+  } else score.hidden = true;
+}
+function questionCard(q,idx){
+  var card = document.createElement("div"); card.className = "card";
+  var ans = state.answers[q.id];
+  var isRevealed = !!revealed[q.id];
+  var bm = state.bookmarks.indexOf(q.id) >= 0;
+  var html = '<div class="meta"><span class="qno">第'+(idx+1)+'問</span>'
+    + '<span class="domain">'+esc(q.f)+'・'+esc(q.t)+'</span>'
+    + (ans ? '<span class="done-mark">実施済み・'+(ans.correct?"正解":"不正解")+'</span>' : '<span class="done-mark">未実施</span>')
+    + '<button class="bm-btn" aria-pressed="'+bm+'">'+(bm?"★ ブックマーク済み":"☆ ブックマーク")+'</button></div>'
+    + '<p class="question">'+esc(q.q)+'</p><div class="choices">';
+  q.c.forEach(function(choice,i){
+    var cls = "choice";
+    if(isRevealed){
+      if(i===q.a) cls += " correct";
+      else if(ans && ans.choice===i) cls += " wrong";
+    } else if(ans && ans.choice===i) cls += " selected";
+    html += '<button class="'+cls+'" data-i="'+i+'"'+(isRevealed?" disabled":"")+'>'
+      + '<span class="mark">'+MARKS[i]+'</span><span>'+esc(choice)+'</span></button>';
+  });
+  html += '</div>';
+  if(!isRevealed) html += '<button class="reveal-btn">答えと解説を見る</button>';
+  html += '<div class="answer"'+(isRevealed?"":" hidden")+'>';
+  if(isRevealed){
+    if(!ans) html += '<p class="verdict neutral">答えは '+MARKS[q.a]+'（未実施のままです）</p>';
+    else if(ans.correct) html += '<p class="verdict good">正解！ 答えは '+MARKS[q.a]+'</p>';
+    else html += '<p class="verdict bad">不正解。答えは '+MARKS[q.a]+'</p>';
+    html += '<p class="word-line"><b>'+esc(q.w)+'</b>（'+esc(q.r)+'）：'+esc(q.m)+'</p>';
+    html += '<ul class="why-list">';
+    q.c.forEach(function(choice,i){
+      html += '<li'+(i===q.a?' class="is-answer"':'')+'><b>'+MARKS[i]+'．'+esc(choice)+'</b><br>'+esc(q.why[i])+'</li>';
+    });
+    html += '</ul>';
+  }
+  html += '</div>';
+  card.innerHTML = html;
+  card.querySelector(".bm-btn").onclick = function(){
+    var i = state.bookmarks.indexOf(q.id);
+    if(i>=0) state.bookmarks.splice(i,1); else state.bookmarks.push(q.id);
+    saveState({user:true}); renderPlay(); renderResults();
+  };
+  card.querySelectorAll(".choice").forEach(function(btn){
+    btn.onclick = function(){
+      var i = Number(btn.getAttribute("data-i"));
+      state.answers[q.id] = {choice:i, correct:i===q.a, at:new Date().toISOString()};
+      revealed[q.id] = true;
+      saveState({user:true}); renderPlay(); renderResults();
+    };
+  });
+  var rb = card.querySelector(".reveal-btn");
+  if(rb) rb.onclick = function(){ revealed[q.id]=true; renderPlay(); };
+  return card;
+}
+function pickWeak(){
+  var wrong = [], unanswered = [], rest = [];
+  QUESTIONS.forEach(function(q){
+    var a = state.answers[q.id];
+    if(a && !a.correct) wrong.push(q.id);
+    else if(!a) unanswered.push(q.id);
+    else rest.push(q.id);
+  });
+  var stats = fieldStats();
+  unanswered.sort(function(x,y){
+    var fx = stats[qById(x).f], fy = stats[qById(y).f];
+    var rx = fx.done? fx.correct/fx.done : 1, ry = fy.done? fy.correct/fy.done : 1;
+    return rx-ry;
+  });
+  var pool = wrong.concat(unanswered).concat(rest);
+  return pool.slice(0,3);
+}
+function fieldStats(){
+  var stats = {};
+  FIELDS.forEach(function(f){ stats[f]={done:0,correct:0,total:0}; });
+  QUESTIONS.forEach(function(q){
+    stats[q.f].total++;
+    var a = state.answers[q.id];
+    if(a){ stats[q.f].done++; if(a.correct) stats[q.f].correct++; }
+  });
+  return stats;
+}
+function noteCard(q, showYour){
+  var a = state.answers[q.id];
+  var html = '<div class="meta"><span class="domain">'+esc(q.f)+'・'+esc(q.t)+'</span></div>'
+    + '<p class="question">'+esc(q.q)+'</p>';
+  if(showYour && a) html += '<p class="note-your">あなたの答え：'+MARKS[a.choice]+'．'+esc(q.c[a.choice])+'</p>';
+  html += '<p class="note-answer">正解：'+MARKS[q.a]+'．'+esc(q.c[q.a])+'</p>'
+    + '<p class="note-word"><b>'+esc(q.w)+'</b>（'+esc(q.r)+'）：'+esc(q.m)+'</p>';
+  var div = document.createElement("div"); div.className="note-card"; div.innerHTML=html;
+  return div;
+}
+function renderResults(){
+  var kw = document.getElementById("noteSearch").value.trim();
+  var field = document.getElementById("noteField").value;
+  var wrong = QUESTIONS.filter(function(q){
+    var a = state.answers[q.id];
+    if(!a || a.correct) return false;
+    if(field && q.f!==field) return false;
+    if(kw && (q.q+q.c.join("")+q.f+q.w+q.r+q.m).indexOf(kw)<0) return false;
+    return true;
+  }).sort(function(x,y){ return state.answers[y.id].at < state.answers[x.id].at ? -1 : 1; });
+  var nl = document.getElementById("noteList"); nl.innerHTML="";
+  if(!wrong.length) nl.innerHTML = '<p class="empty">間違えた問題はまだありません。</p>';
+  wrong.forEach(function(q){ nl.appendChild(noteCard(q,true)); });
+  var bl = document.getElementById("bmList"); bl.innerHTML="";
+  var bms = state.bookmarks.map(qById).filter(Boolean);
+  if(!bms.length) bl.innerHTML = '<p class="empty">ブックマークした問題はまだありません。</p>';
+  bms.forEach(function(q){ bl.appendChild(noteCard(q,false)); });
+  var stats = fieldStats();
+  var wl = document.getElementById("weakList"); wl.innerHTML="";
+  FIELDS.slice().sort(function(x,y){
+    var rx = stats[x].done? stats[x].correct/stats[x].done : 2;
+    var ry = stats[y].done? stats[y].correct/stats[y].done : 2;
+    return rx-ry;
+  }).forEach(function(f){
+    var s = stats[f];
+    var rate = s.done? Math.round(s.correct/s.done*100) : null;
+    var row = document.createElement("div"); row.className="weak-row";
+    row.innerHTML = '<span class="weak-name">'+esc(f)+'</span>'
+      + '<span class="weak-bar"><span class="weak-fill'+(rate!==null&&rate<60?" low":"")+'" style="display:block;width:'+(rate===null?0:rate)+'%"></span></span>'
+      + '<span class="weak-num">'+(rate===null? "未実施" : rate+"％（"+s.correct+"/"+s.done+"問）")+'</span>';
+    wl.appendChild(row);
+  });
+  renderCalendar();
+  renderWeekly();
+}
+function renderCalendar(){
+  var now = new Date();
+  if(!calCursor) calCursor = new Date(now.getFullYear(), now.getMonth(), 1);
+  var y = calCursor.getFullYear(), m = calCursor.getMonth();
+  document.getElementById("calTitle").textContent = y+"年"+(m+1)+"月";
+  var counts = {};
+  Object.keys(state.answers).forEach(function(id){
+    var d = new Date(state.answers[id].at);
+    var key = d.getFullYear()+"-"+d.getMonth()+"-"+d.getDate();
+    counts[key] = (counts[key]||0)+1;
+  });
+  var grid = document.getElementById("calGrid"); grid.innerHTML="";
+  ["日","月","火","水","木","金","土"].forEach(function(d){
+    var el=document.createElement("div"); el.className="dow"; el.textContent=d; grid.appendChild(el);
+  });
+  var first = new Date(y,m,1).getDay();
+  var days = new Date(y,m+1,0).getDate();
+  for(var i=0;i<first;i++){ var b=document.createElement("div"); b.className="day blank"; grid.appendChild(b); }
+  for(var d=1; d<=days; d++){
+    var el=document.createElement("div"); el.className="day";
+    var key = y+"-"+m+"-"+d;
+    if(counts[key]){ el.classList.add("did"); el.innerHTML = d+"<small>"+counts[key]+"問</small>"; }
+    else el.textContent = d;
+    if(y===now.getFullYear() && m===now.getMonth() && d===now.getDate()) el.classList.add("today");
+    grid.appendChild(el);
+  }
+}
+function renderWeekly(){
+  var now = new Date(); var from = new Date(now.getFullYear(),now.getMonth(),now.getDate()-6);
+  var done=0, correct=0, days={};
+  Object.keys(state.answers).forEach(function(id){
+    var a = state.answers[id]; var d = new Date(a.at);
+    if(d>=from){ done++; if(a.correct) correct++; days[d.getFullYear()+"-"+d.getMonth()+"-"+d.getDate()]=1; }
+  });
+  var totalDone = Object.keys(state.answers).length;
+  var totalCorrect = Object.keys(state.answers).filter(function(id){return state.answers[id].correct;}).length;
+  var el = document.getElementById("weeklyReport");
+  if(!totalDone){ el.innerHTML = "<p>まだ記録がありません。今日の3問から始めましょう。</p>"; return; }
+  el.innerHTML = "<p>直近7日間："+done+"問実施・正解"+correct+"問（正解率"+(done?Math.round(correct/done*100):0)+"％）・実施した日 "+Object.keys(days).length+"日</p>"
+    + "<p>累計："+totalDone+" / "+QUESTIONS.length+"問実施・正解"+totalCorrect+"問（正解率"+Math.round(totalCorrect/totalDone*100)+"％）</p>";
+}
+function renderSettings(){
+  var el = document.getElementById("lastExportLine");
+  el.textContent = state.lastExport ? "最後の書き出し："+fmtDate(new Date(state.lastExport)) : "最後の書き出し：まだありません";
+}
+function switchPage(name){
+  ["play","results","settings"].forEach(function(p){
+    document.getElementById("page-"+p).hidden = p!==name;
+    document.getElementById("tab-"+p).setAttribute("aria-selected", p===name ? "true":"false");
+  });
+  if(name==="results") renderResults();
+  if(name==="settings") renderSettings();
+  window.scrollTo(0,0);
+}
+document.getElementById("tab-play").onclick = function(){ switchPage("play"); };
+document.getElementById("tab-results").onclick = function(){ switchPage("results"); };
+document.getElementById("tab-settings").onclick = function(){ switchPage("settings"); };
+document.getElementById("dayPrev").onclick = function(){ viewMode="day"; viewDay=(viewDay+DAYS-1)%DAYS; renderPlay(); };
+document.getElementById("dayNext").onclick = function(){ viewMode="day"; viewDay=(viewDay+1)%DAYS; renderPlay(); };
+document.getElementById("dayToday").onclick = function(){ viewMode="day"; viewDay=todaySetIndex(); renderPlay(); };
+document.getElementById("weakBtn").onclick = function(){
+  if(viewMode==="weak"){ viewMode="day"; }
+  else { weakSet = pickWeak(); viewMode="weak"; }
+  renderPlay();
+};
+document.getElementById("noteSearch").addEventListener("input", renderResults);
+document.getElementById("noteField").addEventListener("change", renderResults);
+document.getElementById("calPrev").onclick = function(){ calCursor = new Date(calCursor.getFullYear(), calCursor.getMonth()-1, 1); renderCalendar(); };
+document.getElementById("calNext").onclick = function(){ calCursor = new Date(calCursor.getFullYear(), calCursor.getMonth()+1, 1); renderCalendar(); };
+
+// 記録の書き出し・読み込み
+document.getElementById("exportBtn").onclick = function(){
+  var now = new Date();
+  var pad = function(n){ return (n<10?"0":"")+n; };
+  var fname = "kotowaza-yoji-records-"+now.getFullYear()+pad(now.getMonth()+1)+pad(now.getDate())+".json";
+  var payload = {app:"kotowaza-si-zi-shou-yu", version:1, exportedAt:now.toISOString(), answers:state.answers, bookmarks:state.bookmarks};
+  var json = JSON.stringify(payload,null,2);
+  var statusEl = document.getElementById("ioStatus");
+  function done(){
+    state.lastExport = now.toISOString(); saveState({user:true});
+    statusEl.textContent = "書き出しました（"+fname+"）。";
+    renderSettings();
+  }
+  function download(){
+    var blob = new Blob([json], {type:"application/json"});
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = fname;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1000);
+    done();
+  }
+  // iPhoneのChrome等ではダウンロードしたファイルが見つからないことがあるため、
+  // 共有シートが使える環境ではファイル共有で保存できるようにする
+  var file = null;
+  try{ file = new File([json], fname, {type:"application/json"}); }catch(e){}
+  if(file && navigator.canShare && navigator.canShare({files:[file]})){
+    navigator.share({files:[file], title:fname}).then(done, function(err){
+      if(err && err.name === "AbortError"){
+        statusEl.textContent = "書き出しをやめました。";
+      }else{
+        download();
+      }
+    });
+  }else{
+    download();
+  }
+};
+var pendingImport = null;
+document.getElementById("importBtn").onclick = function(){ document.getElementById("importFile").click(); };
+document.getElementById("importFile").addEventListener("change", function(ev){
+  var file = ev.target.files[0]; ev.target.value = "";
+  if(!file) return;
+  file.text().then(function(text){
+    try{
+      var data = JSON.parse(text);
+      if(!data || typeof data.answers!=="object" || data.answers===null) throw new Error("bad");
+      pendingImport = data;
+      var n = Object.keys(data.answers).length;
+      var bm = Array.isArray(data.bookmarks)? data.bookmarks.length : 0;
+      document.getElementById("importSummary").textContent =
+        "回答記録 "+n+"件、ブックマーク "+bm+"件を読み込みます。今の記録は置き換えられます。よろしいですか？";
+      document.getElementById("importConfirm").hidden = false;
+    }catch(e){
+      document.getElementById("ioStatus").textContent = "読み込めませんでした。書き出したJSONファイルを選んでください。";
+    }
+  });
+});
+document.getElementById("importYes").onclick = function(){
+  if(!pendingImport) return;
+  state.answers = pendingImport.answers;
+  state.bookmarks = Array.isArray(pendingImport.bookmarks)? pendingImport.bookmarks : [];
+  saveState({user:true, force:true}); pendingImport = null;
+  document.getElementById("importConfirm").hidden = true;
+  document.getElementById("ioStatus").textContent = "読み込みました。";
+  renderPlay(); renderResults();
+};
+document.getElementById("importNo").onclick = function(){
+  pendingImport = null;
+  document.getElementById("importConfirm").hidden = true;
+  document.getElementById("ioStatus").textContent = "読み込みをやめました。";
+};
+
+// 初期化
+(function init(){
+  document.getElementById("todayLine").innerHTML = "今日は <b>"+fmtDate(new Date())+"</b>";
+  var sel = document.getElementById("noteField");
+  FIELDS.forEach(function(f){
+    var o=document.createElement("option"); o.value=f; o.textContent=f; sel.appendChild(o);
+  });
+  renderPlay(); renderResults(); renderSettings();
+  reconcileWithIndexedDB(function(){ renderPlay(); renderResults(); renderSettings(); });
+  window.addEventListener("pagehide", function(){
+    if(recordCount(state)>0) writeBoth(state, true);
+  });
+})();
+</script>
+</body>
+</html>

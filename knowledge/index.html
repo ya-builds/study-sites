@@ -1,0 +1,836 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>朝刊の活用術ナレッジ</title>
+<meta name="description" content="朝刊の読み物3本（AI活用術・GitHub無料活用・Claude活用）を日付ごとにためて、検索・テーマ別・お気に入りで見返せるナレッジサイト。" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="朝刊の活用術ナレッジ" />
+<meta property="og:description" content="朝刊の読み物3本をためて、後から探して見返せるサイト。" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#e9eff2; --card:#ffffff; --ink:#1b2a32; --sub:#5a6d76;
+    --accent:#2e6b8a; --accent-soft:#dce9ef; --line:#cfdde4;
+    --good:#1e7d4f; --good-bg:#e2f2e8; --bad:#b23a3a; --bad-bg:#f9e7e7;
+    --chip:#eef4f7; --shadow:0 10px 30px rgba(27,52,66,.10);
+    --fav:#b8860b; --fav-bg:#faf0d7;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#121a1f; --card:#1c272e; --ink:#e8f0f3; --sub:#9db2bc;
+      --accent:#7fb6cf; --accent-soft:#243a45; --line:#31434d;
+      --good:#5fce96; --good-bg:#173528; --bad:#f08a8a; --bad-bg:#3a2121;
+      --chip:#24333b; --shadow:0 10px 30px rgba(0,0,0,.35);
+      --fav:#e8c36a; --fav-bg:#3a3018;
+    }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Noto Sans JP",-apple-system,"Hiragino Kaku Gothic ProN",sans-serif;
+    line-height:1.75;-webkit-font-smoothing:antialiased;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+  .wrap{max-width:760px;margin:0 auto;padding:24px 18px 56px}
+  h1{font-family:"Zen Maru Gothic","Noto Sans JP",sans-serif;font-size:clamp(26px,6vw,36px);font-weight:900;line-height:1.3;margin:4px 0 4px}
+  .lead{color:var(--sub);font-size:14.5px;margin:0 0 14px}
+  .lead details{display:inline}
+  .lead summary{display:inline;color:var(--accent);font-weight:700;cursor:pointer;padding:6px 2px}
+  .date{font-weight:700;font-size:15px;color:var(--sub)}
+  .date b{color:var(--ink);font-size:17px}
+  .tabbar{position:sticky;top:0;z-index:30;background:var(--bg);padding:10px 0 12px;border-bottom:1px solid var(--line)}
+  .tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .tab{background:var(--card);color:var(--ink);border:1.5px solid var(--line);border-radius:14px;
+    font:inherit;font-weight:900;font-size:15px;padding:10px 2px;min-height:52px;cursor:pointer}
+  .tab[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+  @media (prefers-color-scheme: dark){.tab[aria-selected="true"]{color:#0e1a20}}
+  section{margin-top:22px}
+  h2{font-family:"Zen Maru Gothic",sans-serif;font-size:19px;font-weight:900;margin:0 0 12px}
+  h3{font-size:15.5px;font-weight:900;margin:22px 0 10px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:22px 20px}
+  @media(max-width:560px){.card{padding:20px 16px}}
+  .alist{display:grid;gap:16px}
+  .meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+  .cat{background:var(--accent-soft);color:var(--accent);font-weight:700;font-size:12.5px;padding:3px 12px;border-radius:999px}
+  .adate{font-size:13px;font-weight:700;color:var(--sub)}
+  .read-mark{font-size:12.5px;font-weight:700;color:var(--good)}
+  .atitle{display:block;width:100%;text-align:left;background:none;border:none;padding:4px 0;cursor:pointer;
+    font:inherit;font-size:clamp(16.5px,4.2vw,19px);font-weight:900;line-height:1.55;color:var(--ink);min-height:40px}
+  .atitle .chev{color:var(--accent);font-size:14px;margin-left:6px;white-space:nowrap}
+  .summary{margin:0 0 12px;font-size:14.5px;color:var(--sub);line-height:1.7}
+  .mark-row{display:flex;gap:8px}
+  .mark-btn{flex:1;background:var(--card);color:var(--sub);border:1.5px solid var(--line);border-radius:12px;
+    font:inherit;font-weight:700;font-size:13.5px;padding:8px 2px;min-height:44px;cursor:pointer}
+  .mark-btn[aria-pressed="true"]{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
+  .mark-btn.fav[aria-pressed="true"]{color:var(--fav);border-color:var(--fav);background:var(--fav-bg)}
+  .mark-btn.read[aria-pressed="true"]{color:var(--good);border-color:var(--good);background:var(--good-bg)}
+  .body{margin-top:16px;border-top:1.5px dashed var(--line);padding-top:14px}
+  .body p{margin:0 0 14px;font-size:15.5px;line-height:1.9}
+  .tag-row{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px}
+  .tag{background:var(--chip);color:var(--accent);border:1.5px solid var(--line);border-radius:999px;
+    font:inherit;font-weight:700;font-size:12.5px;padding:6px 13px;min-height:38px;cursor:pointer}
+  .source{font-size:13.5px;color:var(--sub);margin:0 0 6px}
+  .source a{color:var(--accent);font-weight:700;padding:6px 0;display:inline-block}
+  .related{margin-top:12px}
+  .related h4{margin:0 0 8px;font-size:13.5px;font-weight:900;color:var(--sub)}
+  .rel-btn{display:block;width:100%;text-align:left;background:var(--chip);color:var(--ink);border:none;border-radius:12px;
+    font:inherit;font-size:14px;font-weight:700;line-height:1.6;padding:10px 14px;min-height:44px;cursor:pointer;margin-bottom:8px}
+  .rel-btn small{display:block;font-size:12px;color:var(--sub);font-weight:700}
+  .filter-row{display:flex;gap:8px;margin:0 0 10px}
+  .search{flex:1;min-width:0;background:var(--card);color:var(--ink);border:1.5px solid var(--line);
+    border-radius:12px;font:inherit;font-size:16px;padding:10px 12px;min-height:46px}
+  .tag-select{flex:0 1 38%;min-width:0;background:var(--card);color:var(--ink);border:1.5px solid var(--line);
+    border-radius:12px;font:inherit;font-size:15px;padding:10px 8px;min-height:46px}
+  .chip-row{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+  .chip{background:var(--card);color:var(--ink);border:1.5px solid var(--line);border-radius:999px;
+    font:inherit;font-weight:700;font-size:13px;padding:7px 14px;min-height:40px;cursor:pointer}
+  .chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+  @media (prefers-color-scheme: dark){.chip[aria-pressed="true"]{color:#0e1a20}}
+  .count-line{font-size:13.5px;font-weight:700;color:var(--sub);margin:0 0 12px}
+  .empty{color:var(--sub);font-size:14.5px;background:var(--card);border:1px dashed var(--line);border-radius:12px;padding:16px;margin:0}
+  .theme-list{display:grid;gap:12px}
+  .theme-head{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--card);color:var(--ink);
+    border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);
+    font:inherit;font-weight:900;font-size:16px;padding:14px 18px;min-height:56px;cursor:pointer}
+  .theme-head .n{margin-left:auto;font-size:13px;font-weight:700;color:var(--sub);white-space:nowrap}
+  .theme-head .chev{color:var(--accent);font-size:14px}
+  .theme-items{display:grid;gap:8px;margin-top:8px}
+  .weekly p{margin:0 0 10px;font-size:15px;line-height:1.85}
+  .weekly p:last-child{margin-bottom:0}
+  .weekly .wlabel{font-size:13px;font-weight:900;color:var(--accent);margin:0 0 6px}
+  .btn-row{display:flex;gap:8px}
+  .btn-row button{flex:1;background:var(--card);color:var(--accent);border:1.5px solid var(--accent);
+    border-radius:14px;font:inherit;font-weight:900;font-size:15px;padding:12px 6px;min-height:52px;cursor:pointer}
+  .status-line{font-size:13.5px;color:var(--sub);margin:10px 0 0;min-height:1.5em}
+  .confirm-box{margin-top:14px;background:var(--chip);border-radius:14px;padding:16px}
+  .confirm-box p{margin:0 0 12px;font-size:14.5px}
+  .stat-row{display:flex;gap:8px;margin:0 0 16px}
+  .stat{flex:1;background:var(--chip);border-radius:14px;padding:12px 6px;text-align:center}
+  .stat b{display:block;font-family:"Zen Maru Gothic",sans-serif;font-size:22px;font-weight:900;color:var(--accent);line-height:1.3}
+  .stat span{font-size:12.5px;font-weight:700;color:var(--sub)}
+  footer{margin-top:40px;color:var(--sub);font-size:12.5px;line-height:1.7}
+  [hidden]{display:none !important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="date" id="todayLine"></div>
+  <h1>朝刊の活用術ナレッジ</h1>
+  <p class="lead">朝刊の読み物3本（AI活用術・GitHub無料活用・Claude活用）をためて、後から探して見返せます。
+    <details><summary>くわしく</summary><span> 毎朝の朝刊で届く読み物だけを日付ごとに蓄積しています。見出しをタップすると本文が開き、出典リンクと関連記事も見られます。お気に入り・既読・後で読むは記事ごとの印としてこの端末に保存され、一覧の絞り込みにも使えます。テーマ別では、記事に付けたタグごとに横断して読めます。</span></details>
+  </p>
+
+  <div class="tabbar">
+    <div class="tabs" role="tablist" aria-label="ページ切り替え">
+      <button class="tab" role="tab" id="tab-latest" aria-selected="true">最新</button>
+      <button class="tab" role="tab" id="tab-list" aria-selected="false">一覧</button>
+      <button class="tab" role="tab" id="tab-theme" aria-selected="false">テーマ別</button>
+      <button class="tab" role="tab" id="tab-settings" aria-selected="false">設定</button>
+    </div>
+  </div>
+
+  <section id="page-latest">
+    <h2 id="latestTitle">最新号</h2>
+    <div class="alist" id="latestList"></div>
+    <h3>週次まとめ</h3>
+    <div class="alist" id="weeklyList"></div>
+  </section>
+
+  <section id="page-list" hidden>
+    <h2>過去号一覧</h2>
+    <div class="filter-row">
+      <input class="search" id="searchInput" type="search" placeholder="キーワードで検索" aria-label="記事を検索">
+      <select class="tag-select" id="tagSelect" aria-label="タグで絞り込み">
+        <option value="">すべてのタグ</option>
+      </select>
+    </div>
+    <div class="chip-row" id="catChips" aria-label="カテゴリで絞り込み"></div>
+    <div class="chip-row" id="markChips" aria-label="印で絞り込み"></div>
+    <p class="count-line" id="listCount"></p>
+    <div class="alist" id="articleList"></div>
+  </section>
+
+  <section id="page-theme" hidden>
+    <h2>テーマ別</h2>
+    <p class="count-line">タグをタップすると、そのテーマの記事が開きます。</p>
+    <div class="theme-list" id="themeList"></div>
+  </section>
+
+  <section id="page-settings" hidden>
+    <h2>記録</h2>
+    <div class="stat-row">
+      <div class="stat"><b id="statFav">0</b><span>お気に入り</span></div>
+      <div class="stat"><b id="statRead">0</b><span>既読</span></div>
+      <div class="stat"><b id="statLater">0</b><span>後で読む</span></div>
+      <div class="stat"><b id="statTotal">0</b><span>収録記事</span></div>
+    </div>
+    <h3>記録の書き出し・読み込み</h3>
+    <div class="card">
+      <div class="btn-row">
+        <button id="exportBtn">記録を書き出す</button>
+        <button id="importBtn">記録を読み込む</button>
+      </div>
+      <input type="file" id="importFile" accept=".json,application/json" hidden>
+      <div class="confirm-box" id="importConfirm" hidden>
+        <p id="importSummary"></p>
+        <div class="btn-row">
+          <button id="importYes">読み込む</button>
+          <button id="importNo">やめる</button>
+        </div>
+      </div>
+      <p class="status-line" id="ioStatus"></p>
+      <p class="status-line" id="exportNote"></p>
+    </div>
+  </section>
+
+  <footer>朝刊の読み物3本だけを載せています。お気に入り・既読・後で読むの印はこの端末に保存されます。</footer>
+</div>
+
+<script>
+"use strict";
+/* ============================================================
+   記事データ（毎朝ここに追加する）
+   1記事 = { id, date:"YYYY-MM-DD", category:"AI活用術"|"GitHub無料活用"|"Claude活用",
+             title, summary, body:[段落,...], tags:[...],
+             source:{label, url} }
+   新しい記事は配列の先頭に足す（表示は日付順に並び替える）。
+   ============================================================ */
+var ARTICLES = [
+  {
+    id:"2026-12-21-ai", date:"2026-12-21", category:"AI活用術",
+    title:"人の承認ポイントを先に決める",
+    summary:"取り消せる作業は自動化し、送信・削除・公開など取り消しにくい作業の手前で人が承認する線引きを先に決める考え方です。",
+    body:[
+      "AIエージェントに仕事を任せるとき、全部を自動化するか、全部を確認するか、という二択で考えると窮屈になります。実際はその中間で、「ここまでは自分で進めてよい」「ここから先は人が見る」という承認ポイントを先に決める設計が効きます。これがHuman in the Loop、つまり人の判断を輪の中に置く考え方です。読み取りや下書きのように、間違っても取り返しがつく作業は自動で進め、送信・削除・公開・支払いのように取り消しにくい作業の手前で止める。この線引きがあるだけで、速さと安心感を両立しやすくなります。",
+      "線引きのコツは、作業の名前ではなく影響で分けることです。たとえば学習サイトの問題追加なら、候補を作る、出典を確認する、重複を調べる、といった準備は自動で進めても問題が小さい一方、公開リンクを更新する操作は、他の人が見る内容が変わるので人の承認を挟む価値があります。アイデア出しでも同じで、候補を集めて整理するところまでは任せ、作るかどうか、どれを優先するかは人が決める。こうしておくと、AIの速さを使いながら、判断の主導権は手元に残ります。",
+      "今日から試すなら、よく頼む作業を1つ選び、工程を三つに分けてみてください。自動でよい工程、結果だけ見ればよい工程、実行前に必ず確認する工程です。確認する工程では、何を見せれば判断できるかも一緒に決めます。変更前後の差分、対象の名前と件数、出典、失敗したときに戻せるかどうか。承認画面に必要な情報がそろっていないと、人は結局「なんとなくOK」を押すだけになり、承認ポイントが形だけになってしまいます。",
+      "注意点は、承認を増やしすぎないことです。細かい操作のたびに止まると、確認が作業の邪魔になり、人は内容を読まずに承認するようになります。逆に、承認ポイントが曖昧だと、AIが善意で先へ進めてしまい、「そこは聞いてほしかった」というずれが起きます。大事なのは、止まる場所を少なく、しかし確実にすることです。取り消せることは任せ、取り消せないことだけ止める。その原則を先に言葉にしておくと、AIとの共同作業はずっと落ち着いたものになります。"
+    ],
+    tags:["エージェント","承認","自動化"],
+    source:{label:"Human in the Loop AI", url:"https://giallostudio.it/en/blog/human-in-the-loop-ai-agents"}
+  },
+  {
+    id:"2026-12-21-github", date:"2026-12-21", category:"GitHub無料活用",
+    title:"Codespacesで使い捨ての開発環境を持つ",
+    summary:"Codespacesなら自分のPCを汚さずにクラウド上で開発環境を用意でき、個人の無料枠でも月120コア時間まで使えます。",
+    body:[
+      "GitHub Codespacesは、ブラウザやVS Codeから開けるクラウド上の開発環境です。自分のPCに言語やライブラリを入れなくても、リポジトリごとに用意された環境でコードを書き、コマンドを実行できます。個人のGitHub Freeでは、月120コア時間と15GB-monthのストレージが含まれます。コア時間は「コア数×時間」なので、2コアのマシンなら約60時間分です。週末に少し試す程度なら、無料枠でもかなり使えます。",
+      "使い方は、リポジトリの「Code」ボタンからCodespacesタブを開き、新しいcodespaceを作成するだけです。環境を再現したい場合は、リポジトリにdevcontainerの設定を置いておくと、必要な拡張機能やツールが自動でそろいます。たとえば小さなWebアプリやスクリプトの動作確認、ライブラリの試用、WindowsとMacで環境が違うときの切り分けなど、「自分のPCを汚さずに試したい」場面に向いています。終わったらcodespaceを停止し、不要なら削除すれば、次回またきれいな環境から始められます。",
+      "活用例としては、公開リポジトリのサンプルをそのまま動かして読む、依存関係の更新が壊れないか別環境で試す、家族や知人に渡す小さなツールのビルド手順を再現できる形にする、といったものがあります。特に「自分のPCでは動くのに、他の環境では動かない」問題は、Codespacesのような標準化された環境で試すと原因が見えやすくなります。設定をリポジトリに残しておけば、半年後に再開するときも環境構築からやり直さずに済みます。",
+      "注意点は、無料枠を超えると課金対象になることです。大きなマシンを選ぶほどコア時間を速く消費するので、まずは2コアで十分か試してください。停止し忘れたcodespaceや、削除していないcodespaceのストレージも枠を消費します。また、Codespacesの中に秘密情報を置く場合は、GitHubのSecretsやCodespaces用シークレットを使い、コードやログに直接書かないことが大切です。使い捨て環境は便利ですが、未コミットの変更はcodespaceを削除すると消えるため、大事な変更はこまめにコミットしておきましょう。"
+    ],
+    tags:["Codespaces","開発環境"],
+    source:{label:"GitHub Codespaces billing", url:"https://docs.github.com/en/billing/concepts/product-billing/github-codespaces"}
+  },
+  {
+    id:"2026-12-21-claude", date:"2026-12-21", category:"Claude活用",
+    title:"Skills（SKILL.md）に繰り返し手順を教える",
+    summary:"繰り返す手順をSKILL.mdにまとめておくと、必要な場面でClaude Codeがその手順を読み込んで使ってくれます。",
+    body:[
+      "Claude CodeのSkillsは、繰り返し使う手順をフォルダとSKILL.mdファイルにまとめて、必要なときだけ読み込ませる仕組みです。毎回同じ注意書きを貼り付ける代わりに、「この作業ではこの順番で確認する」「出力はこの形にする」といった手順を一度書いておけば、Claudeが関連する場面でそのSkillを使ってくれます。個人用は ~/.claude/skills/、プロジェクト用は .claude/skills/ に置く形が基本です。",
+      "SKILL.mdの先頭には、名前と説明を書きます。説明は「何をするSkillか」だけでなく「いつ使うか」まで書くのがコツです。たとえば「公開前の点検に使う。秘密情報、リンク切れ、表示崩れ、更新内容の記載漏れを確認する」のように書くと、Claudeが場面に合うかどうか判断しやすくなります。本文には、手順、確認項目、やってはいけないこと、報告の形式を書きます。長い資料は別ファイルに分け、必要なときだけ読むよう案内すると、普段の会話を重くしません。",
+      "個人開発での使いどころは、リリース前の確認、問題追加時の重複チェック、更新内容を書くときの型、公開リンク反映前の承認確認などです。たとえば「アプリ更新Skill」なら、変更内容を一覧化する、実機未確認の分を分ける、更新文の案を出して確認を待つ、承認後にアプリ内とReleaseの両方へ書く、という順番を固定できます。手順がファイルに残るので、次回も同じ品質で進めやすくなります。",
+      "注意点は、Skillに書いたからといって、権限や承認が自動で置き換わるわけではないことです。公開、削除、送信のような取り消しにくい操作は、Skillの中でも「実行前に確認する」と明記し、実際の運用でも承認を挟んでください。また、説明文が曖昧だと、必要なときに読み込まれなかったり、関係ない場面で使われたりします。最初は1つの小さな手順から作り、使ってみて、足りなかった確認項目を少しずつ足していくのがおすすめです。"
+    ],
+    tags:["Skills","Claude Code","手順"],
+    source:{label:"Claude Code Skills guide", url:"https://code.claude.com/docs/en/skills"}
+  },
+  {
+    id:"2026-12-20-ai", date:"2026-12-20", category:"AI活用術",
+    title:"失敗を作業指示書に変える：AIエージェントのハーネス・ループ・グラフ",
+    summary:"エージェントの成否はモデルより周りの仕組みで決まるという整理で、ハーネス・ループ・グラフの3層と失敗の活かし方を説明しています。",
+    body:[
+      "AIエージェントがうまく仕事を終えないとき、「もっと賢いモデルに変えれば直る」と考えがちです。ところが最近の議論では、結果を分けるのはモデルの賢さそのものより、モデルの周りに用意された仕組みだという見方が強まっています。2026年12月9日に公開された「Harness, Loops and Graphs」というガイドは、その仕組みを3つの層に分けて説明していて、日本語の紹介記事も出ています。モデルにできるのは次の行動を提案するところまでで、その提案を実行してよいか決め、結果を確かめ、次に進めるかを判断するのは周りの仕組みの仕事だ、という整理です。",
+      "1つ目の層はハーネス、つまりモデルが動く環境と境界です。使える道具、権限、状態の保存を受け持ちます。大事なのは、最初に小さな契約を渡すこと、やるべきこととやってはいけないこと、試行回数の上限を書いておくことです。道具も「何でもできるシェル」を渡すより、「資料を検索する」「保存する」「出典を検証する」のように作業に合った形に絞る方が安定します。状態を会話履歴に持たせないことも重要で、今どの段階か、残りの試行回数は何回か、未解決の主張は何かを別のファイルに保存しておくと、再開するときに長い会話を読み直さずに済みます。権限もプロンプトの外に置くのが原則で、「絶対に公開するな」と書くのは案内であってアクセス制御ではありません。そもそも公開用の認証情報を渡さない、元資料は読み取り専用にする、といった形が本当の境界になります。",
+      "2つ目はループ、試す・評価する・直すの繰り返しです。ここで大事なのは試行と試行の間で、失敗から何を学んで次の試行を変えるかです。たとえば下書きの主張10個のうち2個の出典が存在しなかったとき、次の試行に渡すべきなのは「もっと良く書いて」ではなく、「主張4は出典なし。証拠を取るか、主張を消す」「主張9は引用箇所が無効。正しい箇所を探す」という具体的な欠陥リストです。フィードバックは励ましではなく作業指示書だ、という言い方は的を射ています。止まり方も3つに分けて決めておきます。必要な証拠とチェックがそろった「合格」、足りないアクセス・情報・承認が要る「行き詰まり」、進展が止まったり上限に達したりした「使い切り」です。この3つを区別しておくと、エージェントが延々と同じ失敗を繰り返す事態を避けられます。",
+      "3つ目はグラフで、複数の仕事の依存関係や分岐、流れ全体の管理を受け持ちます。背景調査、反対意見の証拠集め、出典確認、まとめ、チェック、最終承認のように工程が分かれる仕事では、1体に全部やらせるより、「この作業を始める前に、どんな情報がそろっている必要があるか」を考えて分ける方が安定します。今日から試すなら、まず完了の定義がはっきりした繰り返しの仕事を1つ選び、出力の契約を書き、最小限の道具を渡し、手で何件か回して実際の失敗を集め、確実に見つけられる失敗の検証役を作り、回数上限のある修正ループを入れる、という順番が勧められています。個人開発でも、朝刊やウォッチのような定期作業に「失敗したら何を次に渡すか」を決めておくだけで、同じ失敗の繰り返しはかなり減ります。先回りの注意点として、検証役が古い結果のまま承認してしまうとグラフ側の事故になるので、検証した対象のバージョンや日付を一緒に記録しておくと安心です。"
+    ],
+    tags:["エージェント","評価","自動化"],
+    source:{label:"note「Harness, Loops and Graphs」紹介記事", url:"https://note.com/typeb100/n/ndc77a918b981"}
+  },
+  {
+    id:"2026-12-20-github", date:"2026-12-20", category:"GitHub無料活用",
+    title:"GitHub Releasesで小さなアプリの配布ページを作る",
+    summary:"GitHub Releasesを使うと、バージョン・変更点・ダウンロード先をまとめた配布ページを無料で作れます。",
+    body:[
+      "GitHubで作ったものを他の人や自分の別の端末に渡すとき、リポジトリのファイル一覧をそのまま見せるより、「このバージョンが最新で、変更点はこれで、ダウンロードはこちら」という配布ページがあるとずっと分かりやすくなります。そのための仕組みがGitHub Releasesです。公式ドキュメントでは、Releasesはプロジェクトの反復をまとめて利用者に届けるためのものと説明されていて、リリースノート、貢献者へのメンション、バイナリファイルへのリンクを付けられます。公開リポジトリなら、誰でもリリースページを開いて添付ファイルを取得できます。非公開リポジトリでは、アクセス権のある人だけが見られます。",
+      "作り方は難しくありません。リポジトリのトップページ右側にある「Releases」を開き、「Draft a new release」を押します。タグを選ぶか、v1.0.0のような新しいタグを作成し、対象ブランチを指定します。タイトルと説明を書き、必要なら「Generate release notes」で前回タグからの変更を自動生成できます。コンパイル済みプログラムなどのバイナリファイルは、ドラッグ＆ドロップかファイル選択で添付できます。まだ安定していない版なら「pre-release」に印を付け、最新版として見せたいものには「Set as latest release」を選びます。準備ができたら「Publish release」、途中なら「Save draft」で下書き保存できます。コマンドライン派なら、GitHub CLIの gh release create でも作れますし、GitHub Actionsのワークフローから自動でリリースを作成・更新することもできます。",
+      "個人開発での使いどころは幅広いです。たとえばiPhoneアプリのIPAをGitHub ActionsでビルドしてReleaseに公開し、SideStoreのソースJSONを自動更新する、という運用はまさにReleasesの得意分野です。バージョンごとにタグが残るので、「あのとき動いていた版に戻したい」というときも、過去のリリースからその版のファイルを取得できます。学習サイトや小さなツールを家族に渡す場合も、ZIPやHTMLファイルをReleaseに添付してリンクを送れば、受け取る側はリポジトリの中身を理解しなくても済みます。リリースノートに「何が変わったか」「既知の問題」を短く書いておくと、後から自分が見返しても経緯が分かります。",
+      "先回りの注意点もいくつかあります。公開リポジトリのReleaseは誰でも取得できるので、秘密鍵、トークン、個人情報を含むファイルを添付しないことが大前提です。署名用のアカウント情報や設定ファイルが混ざっていないか、添付前に必ず確認してください。また、immutable releases（不変リリース）を有効にしているリポジトリでは、公開後にアセットの追加・差し替え・削除やタグの移動・削除ができなくなるため、公式ドキュメントでも、まず下書きで作成して全アセットを添付してから公開することが勧められています。大きなファイルについては、Git LFSオブジェクトをZIPやtarballに含めるかどうかも選べます。無料枠の観点では、Releases自体は公開・非公開どちらのリポジトリでも使えますが、非公開リポジトリでActionsを使ってビルドする場合は無料のコンピュート枠を消費する点に注意してください。公開リポジトリでは標準ランナーのActionsが無料なので、配布まで含めた自動化と相性がよいです。"
+    ],
+    tags:["Releases","公開","自動化"],
+    source:{label:"GitHub Docs「Managing releases in a repository」", url:"https://docs.github.com/en/repositories/releasing-projects-on-github/managing-releases-in-a-repository"}
+  },
+  {
+    id:"2026-12-20-claude", date:"2026-12-20", category:"Claude活用",
+    title:"Claude Codeのhooksで、頼まなくても必ず起きる処理を付ける",
+    summary:"hooksを使うと、モデルの判断に頼らず、通知や整形、危険な操作の停止などを必ず実行させることができます。",
+    body:[
+      "Claude Codeに「編集したら整形してね」「危ないコマンドは止めてね」と指示書に書いておいても、モデルが毎回必ず守るとは限りません。指示はあくまでお願いであり、文脈が長くなったり作業が複雑になったりすると、抜け落ちることがあります。そこで用意されているのがhooksです。公式ドキュメントでは、hooksはユーザー定義のシェルコマンドで、Claude Codeのライフサイクルの特定のポイントで実行され、モデルが実行を選ぶのに依存せず、特定のアクションが常に発生するようにする仕組みと説明されています。プロジェクトルールの適用、反復タスクの自動化、既存ツールとの連携に使えます。",
+      "hooksはイベントに結び付けて設定します。代表的なものとして、入力待ちのときに知らせる Notification、ツール実行前に止められる PreToolUse、ツール成功後に整える PostToolUse、セッション開始時の SessionStart、プロンプト送信後の UserPromptSubmit、作業終了時の Stop などがあります。設定はJSONファイルの hooks ブロックに書きます。置き場所で効く範囲が決まり、~/.claude/settings.json は自分の全プロジェクト、.claude/settings.json はそのプロジェクトでリポジトリにコミットして共有可能、.claude/settings.local.json はそのプロジェクトの自分だけ、という使い分けです。設定後はClaude Codeのプロンプトで /hooks と入力すると、イベントごとに設定済みhooksを確認できます。設定ファイルを直接編集した場合も、ファイルウォッチャーが変更を自動検出します。",
+      "今日から試せる一番小さな例は、デスクトップ通知hookです。Claudeが入力を待っているときに通知が来れば、ターミナルを監視し続けなくて済みます。公式ガイドではmacOSの osascript を使った例が紹介されていて、LinuxやWindows向けのコマンドも案内されています。自分でJSONを書くのが面倒なら、CLIで実現したい内容を説明してClaudeにhookを書いてもらうこともできます。他の使いどころとしては、ファイル編集のたびにフォーマッタを走らせる、特定のファイルへの書き込みを PreToolUse で止める、セッション開始時にプロジェクトの前提情報を文脈へ足す、といったものがあります。判断が必要な場合は、決定論的なルールではなくモデルに条件を評価させるプロンプトベースやエージェントベースのhooksも用意されていますが、エージェントhooksは実験的で将来変わる可能性があるため、本番ワークフローではコマンドhooksが優先とされています。",
+      "先回りの注意点として、hooksは自分の権限で動くコードなので、チームで共有する .claude/settings.json に入れる場合は、通常のコードと同じようにレビューが必要です。知らないリポジトリのhooksをそのまま有効にすると、意図しないコマンドが自動実行されるおそれがあります。また、HTTP hooksを使うとイベントデータを外部エンドポイントにPOSTできるため、送信先と送る内容の確認も欠かせません。料金面では、hooks自体に追加料金がかかるわけではありませんが、プロンプトベースやエージェントベースのhooksはモデル呼び出しを伴うため、利用枠の消費には注意してください。まずは通知hookのような害のないものから始めて、PreToolUse で止める処理は、止めた理由が分かるメッセージを返す形にすると、なぜ止まったのか迷わずに済みます。"
+    ],
+    tags:["hooks","自動化","Claude Code"],
+    source:{label:"Claude Code Docs「hooksガイド」", url:"https://code.claude.com/docs/ja/hooks-guide"}
+  },
+  {
+    id:"2026-12-19-ai", date:"2026-12-19", category:"AI活用術",
+    title:"全部渡さず、必要なときに取りに行く形にする",
+    summary:"資料やコードを最初に全部渡すより、場所だけ教えて必要なときに取りに行かせる方が、答えがぶれにくくなります。",
+    body:[
+      "AIに仕事を頼むとき、つい関連資料を全部貼り付けてしまいがちです。でも、渡す量が増えるほど、本当に大事な一文が埋もれてしまいます。Anthropicのコンテキストエンジニアリングの考え方では、目指すのは「結果に効く、できるだけ小さな情報の集まり」です。全部入りは安心に見えて、実は注意力の無駄遣いになっていることが多いのです。",
+      "代わりに効くのが、必要なときに取りに行く形です。最初に渡すのはファイルの場所、検索の言葉、リンクといった「住所」だけにしておき、AIが作業の途中で必要な部分だけを開きます。Claude Codeがまさにこの方式で、設定ファイルだけ最初に読み、コードは検索して必要な箇所だけ読みに行きます。人間が本棚の場所を覚えていて、必要な本だけ取り出すのと同じです。",
+      "この形には副次的な利点もあります。資料が更新されても、取りに行く時点の最新版が読めるので、古いコピーを渡してしまう事故が減ります。また、どこを読んだかが作業の記録に残るため、答えの根拠を後から確かめやすくなります。全部渡す方式だと、どの部分を根拠にしたのかが見えにくいのです。",
+      "身近な例で考えると、議事録の要約を頼むときに過去の議事録を全部渡す必要はありません。決まった用語集と直近1回分だけ渡し、それ以前は「必要なら検索して」と場所を示す方が、今回の決定に集中した要約になります。コード修正でも同じで、関係ファイルの見当を付けて渡すより、エラーメッセージと再現手順を渡して探させる方が、見当違いの修正が減ることがあります。",
+      "今日からできる工夫はシンプルです。長い資料を貼る前に、「これは場所だけ渡して、必要なときに開いてもらえないか」と一度考える。貼るなら、全体ではなく関係する章だけに絞る。会話が長くなってきたら、決まったことだけを短くまとめ直して新しい会話に渡す。渡す量を減らすことは、手抜きではなく精度を上げるための設計なのです。"
+    ],
+    tags:["コンテキスト","エージェント","プロンプト"],
+    source:{label:"Anthropic「Effective context engineering for AI agents」の記録", url:"https://www.issc.foundation/records/2025/anthropic-effective-context-engineering/"}
+  },
+  {
+    id:"2026-12-19-github", date:"2026-12-19", category:"GitHub無料活用",
+    title:"Actionsに手動実行ボタンを付ける",
+    summary:"workflow_dispatchを1行足すだけで、Actionsタブから好きなときにワークフローを実行できるようになります。",
+    body:[
+      "GitHub Actionsは、pushやスケジュールで自動実行するイメージが強いかもしれません。でも、ワークフローのonにworkflow_dispatchを足すだけで、Actionsタブに「Run workflow」という手動実行ボタンが現れます。自動化を、自分のタイミングで押せるボタンに変える、小さくて便利な一手です。",
+      "使いどころは意外と多いものです。リリース用のビルドを、タグを切る前に試しに回したいとき。定期実行のワークフローを、待たずに今すぐ確認したいとき。データの再生成やサイトの再公開を、変更なしでもう一度だけやり直したいとき。どれも「空コミットをpushして無理に動かす」ような回り道が不要になります。",
+      "もう一歩進めるなら、入力欄も付けられます。workflow_dispatchの下にinputsを定義すると、実行時に文字列や選択肢、チェックボックスを渡せます。例えばデプロイ先を選ぶ、バージョン番号を入れる、といった具合です。実行するブランチも選べるので、作業中のブランチでワークフロー自体の動作確認もできます。注意点は、ワークフローファイルがデフォルトブランチにあること。そこに無いとボタン自体が表示されません。",
+      "入力欄の応用として、dry-runのようなチェックボックスを用意しておくのもおすすめです。本番反映の前に、実行内容だけを表示するモードで回して確認できるようになります。個人開発では、リリース作業をボタン1つと入力数個に寄せておくと、手順書を見ながらコマンドを打つ場面が減り、ミスも減ります。実行履歴がActionsタブに残るので、いつ何を実行したかの記録にもなります。",
+      "無料範囲の話もしておくと、公開リポジトリではGitHub-hostedランナーの実行は無料で、非公開リポジトリでも月ごとの無料枠があります。手動実行だからといって特別な料金がかかるわけではありません。自動実行と組み合わせて、普段はスケジュール、必要なときはボタン、という形にしておくと、運用の自由度がぐっと上がります。既存のワークフローに1行足すだけなので、今日のうちに試してみてください。"
+    ],
+    tags:["Actions","自動化"],
+    source:{label:"GitHub Docs「Managing workflow runs」", url:"https://docs.github.com/en/actions/how-tos/manage-workflow-runs"}
+  },
+  {
+    id:"2026-12-19-claude", date:"2026-12-19", category:"Claude活用",
+    title:"サブエージェントを読み取り専用レビュアーにする",
+    summary:"道具を読み取り専用に絞ったサブエージェントを作ると、コードを変えずにレビューだけを任せられます。",
+    body:[
+      "Claude Codeのサブエージェントは、専用の指示と道具の範囲を持って、独立した文脈で作業し、結果の要約だけを返してくれる仕組みです。ここで面白いのが、使える道具を絞れること。Read、Grep、Globといった読み取り系だけを許可すれば、ファイルを書き換える心配のない「レビュアー専任」のサブエージェントが作れます。",
+      "作り方は、.claude/agentsフォルダにMarkdownファイルを置くだけです。冒頭にnameとdescription、toolsを書き、本文にレビューの観点を書きます。descriptionは「いつ呼ぶか」をClaudeが判断する材料になるので、「コードを変更した後に品質とベストプラクティスをレビューする」のように、使う場面まで書くのがコツです。プロジェクト内に置けば、そのプロジェクト専用のレビュアーになりますし、ホーム側に置けば全プロジェクトで使えます。",
+      "読み取り専用に絞る良さは、安全だけではありません。レビューの途中で検索結果やファイルの中身が大量に出ても、それはサブエージェント側の文脈に閉じ込められ、本体の会話には指摘の要約だけが返ってきます。会話が散らからないので、その後の修正作業も進めやすくなります。観点を「落とし穴チェック専任」「命名と読みやすさ専任」のように分けると、指摘の質も安定します。",
+      "レビュー観点の書き方にも工夫の余地があります。「良いコードか見て」と漠然と頼むより、「入力の検証漏れ、エラー処理の抜け、既存の命名との不整合、テストの不足を、重大な順に最大5件まで」と絞る方が、使える指摘が返ってきます。指摘には該当ファイルと理由を添えるよう指示しておくと、本体側でそのまま修正に移れます。観点はプロジェクトの落とし穴に合わせて育てていくのがおすすめです。",
+      "注意点は、サブエージェントも自分のリクエストを送るため、利用枠は本体と共通で消費されることです。何でも任せるのではなく、検索やレビューのように出力が膨らみがちな作業に絞ると効果的です。まずは1つ、読み取り専用レビュアーを作って、変更のたびに呼んでみてください。自分では気づけない見落としを拾ってくれる相棒になります。"
+    ],
+    tags:["サブエージェント","レビュー","エージェント"],
+    source:{label:"Claude Code Docs「Create custom subagents」", url:"https://code.claude.com/docs/en/sub-agents.md"}
+  },
+  {
+    id:"2026-12-18-ai", date:"2026-12-18", category:"AI活用術",
+    title:"プロンプトキャッシュを意識した設計",
+    summary:"変わらない部分を前に置いて使い回すと、APIの費用と待ち時間を大きく減らせます。",
+    body:[
+      "同じ指示文や資料を毎回送るAPIの使い方では、プロンプトキャッシュが効きます。Claude APIでは、プロンプトの前半部分をキャッシュしておき、次回以降はその部分の処理を再利用できます。キャッシュの読み取りは通常の入力よりずっと安く、応答も速くなります。",
+      "設計のコツは順番です。ツール定義、システム指示、長い資料といった「毎回同じもの」を前に置き、ユーザーの質問のような「毎回変わるもの」を後ろに置きます。前半に日付やランダムなIDが混ざると、キャッシュが当たらなくなってしまいます。デフォルトの保持は5分で、使われるたびに延長されます。",
+      "チャットで使う場合も考え方は同じで、会話の前提を途中で頻繁に変えない方が効率がよくなります。指示の型を固定して、変わる部分だけを差し替える。地味ですが、積み重なると差が出る設計です。"
+    ],
+    tags:["コンテキスト","コスト"],
+    source:{label:"Claude Platform Docs「Prompt caching」", url:"https://platform.claude.com/docs/en/build-with-claude/prompt-caching"}
+  },
+  {
+    id:"2026-12-18-github", date:"2026-12-18", category:"GitHub無料活用",
+    title:"Issues＋Projectsを個人の作りたいもの管理に使う",
+    summary:"作りたいものをIssueにし、Projectsのボードで状態を見える化すると、個人開発の棚卸しが楽になります。",
+    body:[
+      "作りたいもののアイデアは、メモアプリやチャットに散らばると埋もれてしまいます。GitHubのIssuesに1件ずつ立てておくと、タイトルと本文、ラベルで整理でき、後から検索もできます。個人用のリポジトリを1つ「アイデア置き場」に決めてしまうのがおすすめです。",
+      "Projectsを組み合わせると、Issueをカードとしてボードに並べられます。未判定、作る、作った、見送り、といった列を用意すれば、今の状態が一目で分かります。テーブル表示に切り替えれば一覧として眺めることもでき、優先度のようなカスタム項目も足せます。",
+      "無料プランでも十分使えます。大事なのは項目を増やしすぎないことで、状態の列は4つ程度、ラベルも数個に抑えると長続きします。週に一度ボードを眺めて、次に作るものを1つ選ぶ。そんな運用が個人開発と相性がいいのです。"
+    ],
+    tags:["管理","Issues"],
+    source:{label:"GitHub Docs「About Projects」", url:"https://docs.github.com/en/issues/planning-and-tracking-with-projects/learning-about-projects/about-projects"}
+  },
+  {
+    id:"2026-12-17-ai", date:"2026-12-17", category:"AI活用術",
+    title:"作り始める前に、AIに質問させる",
+    summary:"いきなり作らせる前に、未決定の点をAIから質問してもらうと、手戻りが大きく減ります。",
+    body:[
+      "AIにアプリや文章を作らせると、思っていたものと違うものが出てくることがあります。原因の多くは、指示が悪いのではなく、決まっていないことが多いまま作り始めてしまうことです。そこで効くのが、作る前にAIから質問してもらう進め方です。",
+      "やり方は簡単で、企画メモと一緒に「実装に影響する未決定事項を、1問ずつ質問してください」と頼みます。選択肢と影響も示してもらうと、答える側は選ぶだけで済みます。決まったこと、未決定のこと、AIからの提案を分けて整理してもらうと、提案を勝手に仕様だと思い込む事故も防げます。",
+      "質問は5問程度に絞るのがコツです。多すぎると答えるのが負担になり、結局作り始められません。影響の大きい順に聞いてもらい、残りは作りながら決める。この順番だけで、完成までの往復が目に見えて減ります。"
+    ],
+    tags:["プロンプト","仕様決め"],
+    source:{label:"Qiita「AIに仕様書を書かせる前に、AIから質問してもらうことにした」", url:"https://qiita.com/Watabe_zeevaa/items/13658e05b81156356b5b"}
+  },
+  {
+    id:"2026-12-17-github", date:"2026-12-17", category:"GitHub無料活用",
+    title:"GitHub Pagesで公開",
+    summary:"公開リポジトリのHTMLをそのまま静的サイトとして無料で公開できます。小さな道具の配布に最適です。",
+    body:[
+      "GitHub Pagesは、リポジトリ内のHTML、CSS、JavaScriptを静的サイトとして公開できる機能です。公開リポジトリなら無料プランで使え、URLはユーザー名.github.io/リポジトリ名の形になります。サーバーを用意しなくても、作った小さなページをリンク1つで渡せるのが強みです。",
+      "公開の方法は2通りあります。ブランチからそのまま公開する方法と、GitHub Actionsでビルドしてから公開する方法です。HTML1枚の道具なら前者で十分で、SettingsのPagesからブランチとフォルダを選ぶだけです。反映まで少し時間がかかることがあります。",
+      "注意点は、静的サイトなのでサーバー側の処理やログインはできないこと、そして公開リポジトリの内容は誰でも見られることです。記録を残す道具なら、保存は端末側に寄せる設計にします。その割り切りができれば、個人の小さなサイト置き場としてとても優秀です。"
+    ],
+    tags:["公開","静的サイト"],
+    source:{label:"GitHub Docs「GitHub Pages とは」", url:"https://docs.github.com/ja/pages/getting-started-with-github-pages/what-is-github-pages"}
+  },
+  {
+    id:"2026-12-16-ai", date:"2026-12-16", category:"AI活用術",
+    title:"自分専用の小さなテスト集（evals）",
+    summary:"プロンプトを変えたときに良くなったか悪くなったかを、自分の実例20件で確かめられるようにします。",
+    body:[
+      "プロンプトを直すたびに「なんとなく良くなった気がする」で済ませていると、ある場面では改善しても別の場面で壊れていることに気づけません。そこで用意したいのが、自分専用の小さなテスト集、いわゆるevalsです。実際の入力と、期待する振る舞いを20件ほど書き留めておくだけで十分です。",
+      "ケースは想像で作るより、実際に困った実例から集めるのが近道です。過去に失敗した入力は、そのまま回帰テストになります。採点は、形式が合っているか、キーワードを含むかといった機械的なチェックから始め、文章の質のようなものだけAIに判定させると安定します。",
+      "プロンプトやモデルを変えたら、テスト集を通して前と比べる。この習慣があると、改善が感覚ではなく数字で語れるようになります。小さく始めて、失敗するたびに1件足していくのが長続きのコツです。"
+    ],
+    tags:["評価","プロンプト"],
+    source:{label:"EpiFive「LLM Evals for Small Teams」", url:"https://www.epifive.com/blog/ai-engineering-llm-evals-small-team-getting-started"}
+  },
+  {
+    id:"2026-12-16-github", date:"2026-12-16", category:"GitHub無料活用",
+    title:"Dependabotで依存関係を無料で見張る",
+    summary:"使っているライブラリに脆弱性が見つかると知らせてくれて、修正のプルリクエストまで作ってくれます。",
+    body:[
+      "自分のコードが無事でも、使っているライブラリに脆弱性が見つかることはあります。Dependabotは、リポジトリの依存関係をGitHubの脆弱性データベースと照らし合わせ、該当があればアラートで知らせてくれる機能です。個人のリポジトリでも無料で使えます。",
+      "便利なのは通知だけではありません。セキュリティアップデートを有効にすると、安全なバージョンへ上げるプルリクエストを自動で作ってくれます。あとはテストが通るのを確認してマージするだけです。定期的なバージョンアップを提案する機能もあり、放置されがちな依存関係の棚卸しにもなります。",
+      "有効化はSettingsから数クリックです。アラートが来ないから安全、とまでは言えませんが、何も見張っていない状態とは大きく違います。公開しているリポジトリほど、まず入れておきたい機能です。"
+    ],
+    tags:["セキュリティ","自動化"],
+    source:{label:"GitHub Docs「Supply chain security」", url:"https://docs.github.com/en/code-security/concepts/supply-chain-security/supply-chain-security"}
+  }
+];
+
+/* 週次まとめ（週ごとに1件追加する） */
+var WEEKLY = [
+  {
+    id:"2026-W51", label:"2026年12月14日〜12月20日の週",
+    text:"今週の軸は「渡し方と任せ方」でした。AIには全部渡さず必要なときに取りに行かせる、作る前には質問させる、変えたら小さなテスト集で確かめる。GitHub側は、手動実行ボタン、Dependabot、Pages、Projectsと、無料範囲で運用を楽にする道具が並びました。Claude活用では、読み取り専用レビュアーのように、任せる範囲を絞ることが安全と精度の両方に効く、という話で締めくくっています。"
+  }
+];
+
+var CATEGORIES = ["AI活用術","GitHub無料活用","Claude活用"];
+var LS_KEY = "zhao-kan-knowledge-v1";
+var LS_BACKUP_KEY = "zhao-kan-knowledge-v1-backup";
+var IDB_NAME = "zhao-kan-knowledge-db";
+var IDB_STORE = "kv";
+var IDB_KEY = "state-v1";
+var reconciled = false;
+var explicitEmptyAt = 0;
+
+function emptyState(){ return {marks:{}, lastExport:null, updatedAt:0}; }
+function normalizeState(raw){
+  if(!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+  var src = raw;
+  if(src.data && typeof src.data === "object" && !src.marks) src = src.data;
+  var marks = src.marks;
+  if(!marks || typeof marks !== "object" || Array.isArray(marks)) return null;
+  var clean = {};
+  Object.keys(marks).forEach(function(id){
+    var m = marks[id];
+    if(m && typeof m === "object"){
+      var c = {fav:!!m.fav, read:!!m.read, later:!!m.later};
+      if(c.fav || c.read || c.later) clean[id] = c;
+    }
+  });
+  return {marks:clean, lastExport:src.lastExport || null,
+          updatedAt:(typeof src.updatedAt === "number") ? src.updatedAt : 0};
+}
+function isEmptyState(s){ return !s || Object.keys(s.marks).length === 0; }
+function stateCount(s){ return s ? Object.keys(s.marks).length : 0; }
+function pickBest(candidates){
+  var list = candidates.filter(Boolean);
+  if(!list.length) return null;
+  var nonEmpty = list.filter(function(s){ return !isEmptyState(s); });
+  if(nonEmpty.length) list = nonEmpty;
+  list.sort(function(x,y){
+    if((y.updatedAt||0) !== (x.updatedAt||0)) return (y.updatedAt||0) - (x.updatedAt||0);
+    return stateCount(y) - stateCount(x);
+  });
+  return list[0];
+}
+function readLSState(key){
+  try{
+    var raw = localStorage.getItem(key);
+    if(!raw) return null;
+    return normalizeState(JSON.parse(raw));
+  }catch(e){ return null; }
+}
+function loadInitialState(){
+  return pickBest([readLSState(LS_KEY), readLSState(LS_BACKUP_KEY)]) || emptyState();
+}
+var state = loadInitialState();
+function writeLSState(s){
+  try{
+    var text = JSON.stringify(s);
+    localStorage.setItem(LS_KEY, text);
+    localStorage.setItem(LS_BACKUP_KEY, text);
+  }catch(e){}
+}
+function idbOpen(){
+  return new Promise(function(resolve, reject){
+    if(!window.indexedDB){ reject(new Error("no idb")); return; }
+    var req = indexedDB.open(IDB_NAME, 1);
+    req.onupgradeneeded = function(){
+      if(!req.result.objectStoreNames.contains(IDB_STORE)) req.result.createObjectStore(IDB_STORE);
+    };
+    req.onsuccess = function(){ resolve(req.result); };
+    req.onerror = function(){ reject(req.error); };
+    req.onblocked = function(){ reject(new Error("blocked")); };
+  });
+}
+function idbGetState(){
+  return idbOpen().then(function(db){
+    return new Promise(function(resolve){
+      try{
+        var req = db.transaction(IDB_STORE,"readonly").objectStore(IDB_STORE).get(IDB_KEY);
+        req.onsuccess = function(){ db.close(); resolve(normalizeState(req.result)); };
+        req.onerror = function(){ db.close(); resolve(null); };
+      }catch(e){ try{ db.close(); }catch(_){} resolve(null); }
+    });
+  }).catch(function(){ return null; });
+}
+function idbPutState(s){
+  var snapshot = JSON.parse(JSON.stringify(s));
+  return idbOpen().then(function(db){
+    return new Promise(function(resolve){
+      try{
+        var tx = db.transaction(IDB_STORE,"readwrite");
+        tx.objectStore(IDB_STORE).put(snapshot, IDB_KEY);
+        tx.oncomplete = function(){ db.close(); resolve(true); };
+        tx.onerror = function(){ db.close(); resolve(false); };
+      }catch(e){ try{ db.close(); }catch(_){} resolve(false); }
+    });
+  }).catch(function(){ return false; });
+}
+function persistState(s, opts){
+  opts = opts || {};
+  if(isEmptyState(s) && !opts.allowEmpty){
+    var stored = pickBest([readLSState(LS_KEY), readLSState(LS_BACKUP_KEY)]);
+    if(stored && !isEmptyState(stored)) return false;
+  }
+  writeLSState(s);
+  if(reconciled || opts.forceIDB) idbPutState(s);
+  return true;
+}
+function saveState(allowEmpty, forceIDB){
+  state.updatedAt = Date.now();
+  if(allowEmpty && isEmptyState(state)) explicitEmptyAt = state.updatedAt;
+  persistState(state, {allowEmpty:!!allowEmpty, forceIDB:!!forceIDB});
+}
+function reconcileStorage(){
+  if(navigator.storage && navigator.storage.persist){
+    try{ navigator.storage.persist().catch(function(){}); }catch(e){}
+  }
+  idbGetState().then(function(idbState){
+    var lsState = pickBest([readLSState(LS_KEY), readLSState(LS_BACKUP_KEY)]);
+    var winner = pickBest([lsState, idbState]);
+    reconciled = true;
+    if(winner && !isEmptyState(winner)){
+      if(isEmptyState(state)){
+        if(explicitEmptyAt > (winner.updatedAt||0)){ persistState(state,{allowEmpty:true,forceIDB:true}); return; }
+        state = winner;
+      }else if((winner.updatedAt||0) > (state.updatedAt||0)){
+        state = winner;
+      }
+      writeLSState(state);
+      idbPutState(state);
+      renderAll();
+    }else if(!isEmptyState(state)){
+      writeLSState(state);
+      idbPutState(state);
+    }
+  });
+}
+
+/* ---- 表示 ---- */
+var expanded = {};
+var openThemes = {};
+var filterCat = "";
+var filterMark = "";
+var sorted = ARTICLES.slice().sort(function(a,b){
+  if(a.date !== b.date) return a.date < b.date ? 1 : -1;
+  return CATEGORIES.indexOf(a.category) - CATEGORIES.indexOf(b.category);
+});
+function byId(id){ for(var i=0;i<ARTICLES.length;i++) if(ARTICLES[i].id===id) return ARTICLES[i]; return null; }
+function markOf(id){ return state.marks[id] || {fav:false, read:false, later:false}; }
+function fmtDate(iso){
+  var p = iso.split("-");
+  var d = new Date(+p[0], +p[1]-1, +p[2]);
+  var dow = ["日","月","火","水","木","金","土"][d.getDay()];
+  return (+p[1])+"月"+(+p[2])+"日（"+dow+"）";
+}
+function esc(s){
+  return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+function relatedOf(a){
+  return sorted.filter(function(x){
+    return x.id !== a.id && x.tags.some(function(t){ return a.tags.indexOf(t) >= 0; });
+  }).slice(0,3);
+}
+function articleCard(a){
+  var m = markOf(a.id);
+  var open = !!expanded[a.id];
+  var html = '<article class="card" id="card-'+esc(a.id)+'">';
+  html += '<div class="meta"><span class="cat">'+esc(a.category)+'</span>'
+        + '<span class="adate">'+esc(fmtDate(a.date))+'</span>'
+        + (m.read ? '<span class="read-mark">既読</span>' : '') + '</div>';
+  html += '<button class="atitle" data-toggle="'+esc(a.id)+'" aria-expanded="'+open+'">'
+        + esc(a.title) + '<span class="chev">'+(open ? "閉じる ▴" : "本文を読む ▾")+'</span></button>';
+  html += '<p class="summary">'+esc(a.summary)+'</p>';
+  html += '<div class="mark-row">'
+        + '<button class="mark-btn fav" data-mark="fav" data-id="'+esc(a.id)+'" aria-pressed="'+!!m.fav+'">★ お気に入り</button>'
+        + '<button class="mark-btn read" data-mark="read" data-id="'+esc(a.id)+'" aria-pressed="'+!!m.read+'">既読</button>'
+        + '<button class="mark-btn" data-mark="later" data-id="'+esc(a.id)+'" aria-pressed="'+!!m.later+'">後で読む</button>'
+        + '</div>';
+  if(open){
+    html += '<div class="body">';
+    a.body.forEach(function(p){ html += '<p>'+esc(p)+'</p>'; });
+    html += '<div class="tag-row">' + a.tags.map(function(t){
+      return '<button class="tag" data-tag="'+esc(t)+'">#'+esc(t)+'</button>';
+    }).join("") + '</div>';
+    if(a.source){
+      html += '<p class="source">出典：<a href="'+esc(a.source.url)+'" target="_blank" rel="noopener">'+esc(a.source.label)+'</a></p>';
+    }
+    var rel = relatedOf(a);
+    if(rel.length){
+      html += '<div class="related"><h4>関連記事</h4>' + rel.map(function(r){
+        return '<button class="rel-btn" data-open="'+esc(r.id)+'"><small>'+esc(fmtDate(r.date))+'・'+esc(r.category)+'</small>'+esc(r.title)+'</button>';
+      }).join("") + '</div>';
+    }
+    html += '</div>';
+  }
+  html += '</article>';
+  return html;
+}
+function latestDate(){ return sorted.length ? sorted[0].date : ""; }
+function renderLatest(){
+  var d = latestDate();
+  document.getElementById("latestTitle").textContent = "最新号（"+fmtDate(d)+"）";
+  document.getElementById("latestList").innerHTML =
+    sorted.filter(function(a){ return a.date === d; }).map(articleCard).join("");
+  document.getElementById("weeklyList").innerHTML = WEEKLY.map(function(w){
+    return '<div class="card weekly"><p class="wlabel">'+esc(w.label)+'</p><p>'+esc(w.text)+'</p></div>';
+  }).join("") || '<p class="empty">週次まとめはまだありません。</p>';
+}
+function renderList(){
+  var q = document.getElementById("searchInput").value.trim().toLowerCase();
+  var tag = document.getElementById("tagSelect").value;
+  var list = sorted.filter(function(a){
+    if(filterCat && a.category !== filterCat) return false;
+    if(tag && a.tags.indexOf(tag) < 0) return false;
+    var m = markOf(a.id);
+    if(filterMark === "fav" && !m.fav) return false;
+    if(filterMark === "later" && !m.later) return false;
+    if(filterMark === "unread" && m.read) return false;
+    if(filterMark === "read" && !m.read) return false;
+    if(q){
+      var hay = (a.title+" "+a.summary+" "+a.body.join(" ")+" "+a.tags.join(" ")+" "+a.category+" "+a.date).toLowerCase();
+      if(hay.indexOf(q) < 0) return false;
+    }
+    return true;
+  });
+  document.getElementById("listCount").textContent = list.length+"件（全"+ARTICLES.length+"件）";
+  document.getElementById("articleList").innerHTML = list.length
+    ? list.map(articleCard).join("")
+    : '<p class="empty">条件に合う記事がありません。検索や絞り込みを変えてみてください。</p>';
+}
+function allTags(){
+  var counts = {};
+  ARTICLES.forEach(function(a){ a.tags.forEach(function(t){ counts[t] = (counts[t]||0)+1; }); });
+  return Object.keys(counts).sort(function(x,y){
+    if(counts[y] !== counts[x]) return counts[y]-counts[x];
+    return x < y ? -1 : 1;
+  }).map(function(t){ return {tag:t, n:counts[t]}; });
+}
+function renderTheme(){
+  document.getElementById("themeList").innerHTML = allTags().map(function(x){
+    var open = !!openThemes[x.tag];
+    var html = '<div><button class="theme-head" data-theme="'+esc(x.tag)+'" aria-expanded="'+open+'">'
+      + '#'+esc(x.tag)+'<span class="n">'+x.n+'件</span><span class="chev">'+(open ? "▴" : "▾")+'</span></button>';
+    if(open){
+      html += '<div class="theme-items">' + sorted.filter(function(a){
+        return a.tags.indexOf(x.tag) >= 0;
+      }).map(function(a){
+        return '<button class="rel-btn" data-open="'+esc(a.id)+'"><small>'+esc(fmtDate(a.date))+'・'+esc(a.category)+'</small>'+esc(a.title)+'</button>';
+      }).join("") + '</div>';
+    }
+    return html + '</div>';
+  }).join("");
+}
+function renderSettings(){
+  var fav=0, read=0, later=0;
+  Object.keys(state.marks).forEach(function(id){
+    var m = state.marks[id];
+    if(m.fav) fav++; if(m.read) read++; if(m.later) later++;
+  });
+  document.getElementById("statFav").textContent = fav;
+  document.getElementById("statRead").textContent = read;
+  document.getElementById("statLater").textContent = later;
+  document.getElementById("statTotal").textContent = ARTICLES.length;
+  var note = document.getElementById("exportNote");
+  if(state.lastExport){
+    var d = new Date(state.lastExport);
+    note.textContent = "最後の書き出し："+d.getFullYear()+"年"+(d.getMonth()+1)+"月"+d.getDate()+"日";
+  }else{
+    note.textContent = "まだ書き出していません。端末を変えるときのために、たまに書き出しておくと安心です。";
+  }
+}
+function renderAll(){ renderLatest(); renderList(); renderTheme(); renderSettings(); }
+
+function switchPage(name){
+  ["latest","list","theme","settings"].forEach(function(p){
+    document.getElementById("page-"+p).hidden = p !== name;
+    document.getElementById("tab-"+p).setAttribute("aria-selected", p===name ? "true" : "false");
+  });
+  window.scrollTo(0,0);
+}
+function openArticle(id){
+  expanded[id] = true;
+  filterCat = ""; filterMark = "";
+  document.getElementById("searchInput").value = "";
+  document.getElementById("tagSelect").value = "";
+  syncChips();
+  renderList();
+  switchPage("list");
+  var el = document.getElementById("card-"+id);
+  if(el) el.scrollIntoView({behavior:"smooth", block:"start"});
+}
+function syncChips(){
+  document.querySelectorAll("#catChips .chip").forEach(function(c){
+    c.setAttribute("aria-pressed", c.getAttribute("data-cat") === filterCat ? "true" : "false");
+  });
+  document.querySelectorAll("#markChips .chip").forEach(function(c){
+    c.setAttribute("aria-pressed", c.getAttribute("data-markfilter") === filterMark ? "true" : "false");
+  });
+}
+
+document.addEventListener("click", function(ev){
+  var t = ev.target.closest("[data-toggle],[data-mark],[data-open],[data-tag],[data-theme]");
+  if(!t) return;
+  if(t.hasAttribute("data-toggle")){
+    var id = t.getAttribute("data-toggle");
+    expanded[id] = !expanded[id];
+    renderLatest(); renderList();
+  }else if(t.hasAttribute("data-mark")){
+    var mid = t.getAttribute("data-id"), key = t.getAttribute("data-mark");
+    var m = markOf(mid);
+    m[key] = !m[key];
+    if(m.fav || m.read || m.later) state.marks[mid] = m; else delete state.marks[mid];
+    saveState(true);
+    renderLatest(); renderList(); renderSettings();
+  }else if(t.hasAttribute("data-open")){
+    openArticle(t.getAttribute("data-open"));
+  }else if(t.hasAttribute("data-tag")){
+    var tag = t.getAttribute("data-tag");
+    openThemes[tag] = true;
+    renderTheme();
+    switchPage("theme");
+  }else if(t.hasAttribute("data-theme")){
+    var th = t.getAttribute("data-theme");
+    openThemes[th] = !openThemes[th];
+    renderTheme();
+  }
+});
+["latest","list","theme","settings"].forEach(function(p){
+  document.getElementById("tab-"+p).onclick = function(){ switchPage(p); };
+});
+document.getElementById("searchInput").addEventListener("input", renderList);
+document.getElementById("tagSelect").addEventListener("change", renderList);
+
+/* 記録の書き出し・読み込み */
+document.getElementById("exportBtn").onclick = function(){
+  var now = new Date();
+  var pad = function(n){ return (n<10?"0":"")+n; };
+  var fname = "chokan-knowledge-records-"+now.getFullYear()+pad(now.getMonth()+1)+pad(now.getDate())+".json";
+  var payload = {app:"zhao-kan-nohuo-yong-shu-naretuzi", version:1, exportedAt:now.toISOString(), marks:state.marks};
+  var text = JSON.stringify(payload,null,2);
+  function markExported(){
+    state.lastExport = new Date().toISOString(); saveState();
+    document.getElementById("ioStatus").textContent = "書き出しました（"+fname+"）。";
+    renderSettings();
+  }
+  function download(){
+    var blob = new Blob([text], {type:"application/json"});
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = fname;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1000);
+    markExported();
+  }
+  var file = null;
+  try{ file = new File([text], fname, {type:"application/json"}); }catch(e){}
+  if(file && navigator.share && navigator.canShare && navigator.canShare({files:[file]})){
+    navigator.share({files:[file]}).then(markExported).catch(function(err){
+      if(err && err.name === "AbortError"){
+        document.getElementById("ioStatus").textContent = "書き出しをやめました。";
+      }else{ download(); }
+    });
+    return;
+  }
+  download();
+};
+var pendingImport = null;
+document.getElementById("importBtn").onclick = function(){ document.getElementById("importFile").click(); };
+document.getElementById("importFile").addEventListener("change", function(ev){
+  var file = ev.target.files[0]; ev.target.value = "";
+  if(!file) return;
+  file.text().then(function(text){
+    try{
+      var data = JSON.parse(text);
+      var norm = normalizeState(data);
+      if(!norm) throw new Error("bad");
+      pendingImport = norm;
+      document.getElementById("importSummary").textContent =
+        "印の記録 "+Object.keys(norm.marks).length+"件を読み込みます。今の記録は置き換えられます。よろしいですか？";
+      document.getElementById("importConfirm").hidden = false;
+    }catch(e){
+      document.getElementById("ioStatus").textContent = "読み込めませんでした。書き出したJSONファイルを選んでください。";
+    }
+  });
+});
+document.getElementById("importYes").onclick = function(){
+  if(!pendingImport) return;
+  state.marks = pendingImport.marks;
+  if(pendingImport.lastExport) state.lastExport = pendingImport.lastExport;
+  saveState(true, true); pendingImport = null;
+  document.getElementById("importConfirm").hidden = true;
+  document.getElementById("ioStatus").textContent = "読み込みました。";
+  renderAll();
+};
+document.getElementById("importNo").onclick = function(){
+  pendingImport = null;
+  document.getElementById("importConfirm").hidden = true;
+  document.getElementById("ioStatus").textContent = "読み込みをやめました。";
+};
+
+/* 初期化 */
+(function init(){
+  var now = new Date();
+  var dow = ["日","月","火","水","木","金","土"][now.getDay()];
+  document.getElementById("todayLine").innerHTML =
+    "今日は <b>"+(now.getMonth()+1)+"月"+now.getDate()+"日（"+dow+"）</b>";
+  var sel = document.getElementById("tagSelect");
+  allTags().forEach(function(x){
+    var o = document.createElement("option");
+    o.value = x.tag; o.textContent = "#"+x.tag+"（"+x.n+"）";
+    sel.appendChild(o);
+  });
+  var catBox = document.getElementById("catChips");
+  [{v:"",label:"すべて"}].concat(CATEGORIES.map(function(c){ return {v:c,label:c}; })).forEach(function(x){
+    var b = document.createElement("button");
+    b.className = "chip"; b.textContent = x.label;
+    b.setAttribute("data-cat", x.v);
+    b.setAttribute("aria-pressed", x.v === filterCat ? "true" : "false");
+    b.onclick = function(){ filterCat = x.v; syncChips(); renderList(); };
+    catBox.appendChild(b);
+  });
+  var markBox = document.getElementById("markChips");
+  [{v:"",label:"印：すべて"},{v:"fav",label:"★ お気に入り"},{v:"later",label:"後で読む"},
+   {v:"unread",label:"未読"},{v:"read",label:"既読"}].forEach(function(x){
+    var b = document.createElement("button");
+    b.className = "chip"; b.textContent = x.label;
+    b.setAttribute("data-markfilter", x.v);
+    b.setAttribute("aria-pressed", x.v === filterMark ? "true" : "false");
+    b.onclick = function(){ filterMark = x.v; syncChips(); renderList(); };
+    markBox.appendChild(b);
+  });
+  renderAll();
+  reconcileStorage();
+})();
+</script>
+</body>
+</html>

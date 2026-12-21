@@ -1,0 +1,899 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>毎日雑学</title>
+<meta name="description" content="雑学と豆知識から1日3問、四択。答えと全選択肢の解説付きで、気軽に楽しめます。">
+<meta property="og:type" content="website" />
+<meta property="og:title" content="毎日雑学">
+<meta property="og:description" content="雑学と豆知識から1日3問、四択。気軽に楽しめる豆知識クイズ。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#e9eff2; --card:#ffffff; --ink:#1b2a32; --sub:#5a6d76;
+    --accent:#2e7d6b; --accent-soft:#d9ede6; --line:#cfdde4;
+    --good:#1e7d4f; --good-bg:#e2f2e8; --bad:#b23a3a; --bad-bg:#f9e7e7;
+    --chip:#eef4f7; --shadow:0 10px 30px rgba(27,52,66,.10);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#121a1f; --card:#1c272e; --ink:#e8f0f3; --sub:#9db2bc;
+      --accent:#7fcdb6; --accent-soft:#1e3831; --line:#31434d;
+      --good:#5fce96; --good-bg:#173528; --bad:#f08a8a; --bad-bg:#3a2121;
+      --chip:#24333b; --shadow:0 10px 30px rgba(0,0,0,.35);
+    }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Noto Sans JP",-apple-system,"Hiragino Kaku Gothic ProN",sans-serif;
+    line-height:1.75;-webkit-font-smoothing:antialiased;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+  .wrap{max-width:760px;margin:0 auto;padding:24px 18px 56px}
+  h1{font-family:"Zen Maru Gothic","Noto Sans JP",sans-serif;font-size:clamp(26px,6vw,36px);font-weight:900;line-height:1.3;margin:4px 0 4px}
+  .lead{color:var(--sub);font-size:14.5px;margin:0 0 14px}
+  .lead details{display:inline}
+  .lead summary{display:inline;color:var(--accent);font-weight:700;cursor:pointer}
+  .date{font-weight:700;font-size:15px;color:var(--sub)}
+  .date b{color:var(--ink);font-size:17px}
+  .tabbar{position:sticky;top:0;z-index:30;background:var(--bg);padding:10px 0 12px;border-bottom:1px solid var(--line)}
+  .tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .tab{background:var(--card);color:var(--ink);border:1.5px solid var(--line);border-radius:14px;
+    font:inherit;font-weight:900;font-size:16px;padding:10px 4px;min-height:52px;cursor:pointer}
+  .tab[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+  @media (prefers-color-scheme: dark){.tab[aria-selected="true"]{color:#0e1a20}}
+  section{margin-top:22px}
+  h2{font-family:"Zen Maru Gothic",sans-serif;font-size:19px;font-weight:900;margin:0 0 12px}
+  h3{font-size:15.5px;font-weight:900;margin:22px 0 10px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:22px 20px}
+  @media(max-width:560px){.card{padding:20px 16px}}
+  .progress-row{display:flex;align-items:center;gap:12px;margin:0 0 12px}
+  .progress{flex:1;height:10px;border-radius:999px;background:var(--accent-soft);overflow:hidden}
+  .progress-bar{height:100%;width:0;background:var(--accent);border-radius:999px;transition:width .25s}
+  .progress-label{font-size:13px;font-weight:700;color:var(--sub);white-space:nowrap}
+  .day-bar{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+  .day-btn{background:var(--card);color:var(--ink);border:1.5px solid var(--line);border-radius:999px;
+    font:inherit;font-weight:700;font-size:13px;padding:7px 13px;min-height:40px;cursor:pointer}
+  .day-btn[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+  @media (prefers-color-scheme: dark){.day-btn[aria-pressed="true"]{color:#0e1a20}}
+  .quick-row{display:flex;gap:8px;margin:0 0 16px}
+  .quick-btn{flex:1;background:var(--card);color:var(--bad);border:1.5px solid var(--bad);border-radius:14px;
+    font:inherit;font-weight:900;font-size:14.5px;padding:10px 6px;min-height:50px;cursor:pointer}
+  .quick-btn[aria-pressed="true"]{background:var(--bad-bg)}
+  .quick-btn small{display:block;font-size:11.5px;font-weight:700;color:var(--sub)}
+  .qlist{display:grid;gap:16px}
+  .meta{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+  .qno{font-family:"Zen Maru Gothic",sans-serif;font-weight:900;font-size:15px;color:var(--accent)}
+  .domain{background:var(--accent-soft);color:var(--accent);font-weight:700;font-size:12.5px;padding:3px 12px;border-radius:999px}
+  .done-mark{font-size:12.5px;font-weight:700;color:var(--sub)}
+  .bm-btn{margin-left:auto;background:var(--card);color:var(--sub);border:1.5px solid var(--line);border-radius:999px;
+    font:inherit;font-weight:700;font-size:13px;padding:7px 14px;min-height:40px;cursor:pointer}
+  .bm-btn[aria-pressed="true"]{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
+  .question{font-size:clamp(16.5px,4.2vw,19px);font-weight:700;line-height:1.8;margin:0 0 16px}
+  .choices{display:grid;gap:10px;margin:0 0 18px}
+  .choice{display:flex;align-items:flex-start;gap:12px;text-align:left;width:100%;
+    background:var(--card);color:var(--ink);border:1.5px solid var(--line);border-radius:14px;
+    padding:13px 16px;font:inherit;font-size:16px;line-height:1.6;cursor:pointer;min-height:52px}
+  .choice .mark{flex:none;width:28px;height:28px;border-radius:50%;border:1.5px solid var(--line);
+    display:grid;place-items:center;font-weight:900;font-size:14px;color:var(--sub);margin-top:1px}
+  .choice.selected{border-color:var(--accent);background:var(--accent-soft)}
+  .choice.selected .mark{background:var(--accent);border-color:var(--accent);color:#fff}
+  .choice.correct{border-color:var(--good);background:var(--good-bg)}
+  .choice.correct .mark{background:var(--good);border-color:var(--good);color:#fff}
+  .choice.wrong{border-color:var(--bad);background:var(--bad-bg)}
+  .choice.wrong .mark{background:var(--bad);border-color:var(--bad);color:#fff}
+  .choice:disabled{cursor:default;opacity:1}
+  .reveal-btn{display:block;width:100%;border:none;border-radius:14px;cursor:pointer;
+    background:var(--accent);color:#fff;font:inherit;font-weight:900;font-size:15.5px;padding:13px;min-height:50px}
+  @media (prefers-color-scheme: dark){.reveal-btn{color:#0e1a20}}
+  .answer{margin-top:18px;border-top:1.5px dashed var(--line);padding-top:16px}
+  .verdict{font-family:"Zen Maru Gothic",sans-serif;font-weight:900;font-size:18px;margin:0 0 10px}
+  .verdict.good{color:var(--good)} .verdict.bad{color:var(--bad)} .verdict.neutral{color:var(--accent)}
+  .why-list{margin:0 0 14px;padding:0;list-style:none;display:grid;gap:8px}
+  .why-list li{background:var(--chip);border-radius:12px;padding:10px 14px;font-size:14.5px;line-height:1.7}
+  .why-list b{color:var(--accent)}
+  .why-list li.is-answer b{color:var(--good)}
+  .source{font-size:13.5px;color:var(--sub);margin:0}
+  .source a{color:var(--accent);font-weight:700;padding:6px 0;display:inline-block}
+  .score{margin:16px 0 0;background:var(--accent-soft);border-radius:14px;padding:14px 18px;font-weight:700;font-size:15px;text-align:center}
+  .empty{color:var(--sub);font-size:14.5px;background:var(--card);border:1px dashed var(--line);border-radius:12px;padding:16px;margin:0}
+  .note-filter{display:flex;gap:8px;margin:0 0 14px}
+  .note-search{flex:1;min-width:0;background:var(--card);color:var(--ink);border:1.5px solid var(--line);
+    border-radius:12px;font:inherit;font-size:16px;padding:10px 12px;min-height:46px}
+  .note-filter-select{flex:0 1 40%;min-width:0;background:var(--card);color:var(--ink);border:1.5px solid var(--line);
+    border-radius:12px;font:inherit;font-size:16px;padding:10px 8px;min-height:46px}
+  .note-list{display:grid;gap:12px}
+  .note-card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+  .note-card .question{font-size:16px;margin-bottom:8px}
+  .note-answer{font-weight:900;color:var(--good);margin:0 0 6px;font-size:15px}
+  .note-your{color:var(--bad);font-weight:700;margin:0 0 6px;font-size:14px}
+  .weak-row{display:grid;grid-template-columns:76px 1fr auto;align-items:center;gap:12px;
+    background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:8px}
+  .weak-name{font-weight:700;font-size:14.5px}
+  .weak-bar{height:10px;border-radius:999px;background:var(--bad-bg);overflow:hidden}
+  .weak-fill{height:100%;background:var(--accent);border-radius:999px}
+  .weak-fill.low{background:var(--bad)}
+  .weak-num{font-size:13px;font-weight:700;color:var(--sub);white-space:nowrap}
+  .cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+  .cal-head b{font-size:15.5px}
+  .cal-nav{display:flex;gap:8px}
+  .cal-nav button{background:var(--card);color:var(--accent);border:1.5px solid var(--line);border-radius:10px;
+    font:inherit;font-weight:900;font-size:15px;min-width:44px;min-height:44px;cursor:pointer}
+  .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+  .cal .dow{text-align:center;font-size:12px;font-weight:700;color:var(--sub);padding:2px 0}
+  .cal .day{aspect-ratio:1;display:grid;place-items:center;border-radius:10px;background:var(--chip);
+    font-size:13.5px;font-weight:700;color:var(--sub);position:relative}
+  .cal .day.blank{background:transparent}
+  .cal .day.did{background:var(--accent-soft);color:var(--accent)}
+  .cal .day.today{outline:2px solid var(--accent);outline-offset:-2px}
+  .cal .day small{position:absolute;bottom:2px;font-size:9.5px;line-height:1}
+  .report{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+  .report p{margin:0 0 6px;font-size:15px}
+  .report p:last-child{margin-bottom:0}
+  .btn-row{display:flex;gap:8px}
+  .btn-row button{flex:1;background:var(--card);color:var(--accent);border:1.5px solid var(--accent);
+    border-radius:14px;font:inherit;font-weight:900;font-size:15px;padding:12px 6px;min-height:52px;cursor:pointer}
+  .btn-row button:disabled{opacity:.55;cursor:default}
+  .status-line{font-size:13.5px;color:var(--sub);margin:10px 0 0;min-height:1.5em}
+  .confirm-box{margin-top:14px;background:var(--chip);border-radius:14px;padding:16px}
+  .confirm-box p{margin:0 0 12px;font-size:14.5px}
+  footer{margin-top:40px;color:var(--sub);font-size:12.5px;line-height:1.7}
+  [hidden]{display:none !important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="date" id="todayLine"></div>
+  <h1>毎日雑学</h1>
+  <p class="lead">雑学と豆知識から1日3問、四択。選択肢を選ぶと、その場で判定と解説が出ます。
+    <details><summary>くわしく</summary><span> 動物・食べ物・体と健康・自然・歴史・地理・生活・科学からバランスよく出題し、各問に全選択肢の解説を付けています。解答を見ただけでは実施済みになりません。収録は21日分（63問）で、3週間で一巡します。過去の分も日付を選んで見られます。記録はこの端末に保存されます。</span></details>
+  </p>
+
+  <div class="tabbar">
+    <div class="tabs" role="tablist" aria-label="ページ切り替え">
+      <button class="tab" role="tab" id="tab-play" aria-selected="true">実施</button>
+      <button class="tab" role="tab" id="tab-results" aria-selected="false">実績</button>
+      <button class="tab" role="tab" id="tab-settings" aria-selected="false">設定</button>
+    </div>
+  </div>
+
+  <section id="page-play">
+    <div class="progress-row">
+      <div class="progress"><div class="progress-bar" id="progressBar"></div></div>
+      <div class="progress-label" id="progressLabel"></div>
+    </div>
+    <div class="day-bar"><select class="note-filter-select" id="daySelect" aria-label="日付の切り替え" style="flex:1"></select><button class="day-btn" id="todayBtn">今日の3問</button></div>
+    <div class="quick-row">
+      <button class="quick-btn" id="weakBtn" aria-pressed="false">弱点だけ3問<small id="weakNote"></small></button>
+    </div>
+    <div class="qlist" id="qlist"></div>
+    <div class="score" id="scoreBox" hidden></div>
+  </section>
+
+  <section id="page-results" hidden>
+    <h2>間違いノート</h2>
+    <div class="note-filter">
+      <input class="note-search" id="noteSearch" type="search" placeholder="キーワードで検索" aria-label="間違いノートを検索">
+      <select class="note-filter-select" id="noteField" aria-label="分野で絞り込み">
+        <option value="">すべての分野</option>
+      </select>
+    </div>
+    <div class="note-list" id="noteList"></div>
+
+    <h3>ブックマーク</h3>
+    <div class="note-list" id="bmList"></div>
+
+    <h3>苦手・正解率</h3>
+    <div id="weakList"></div>
+
+    <h3>カレンダー</h3>
+    <div class="card">
+      <div class="cal-head">
+        <b id="calTitle"></b>
+        <div class="cal-nav">
+          <button id="calPrev" aria-label="前の月">‹</button>
+          <button id="calNext" aria-label="次の月">›</button>
+        </div>
+      </div>
+      <div class="cal" id="calGrid"></div>
+    </div>
+
+    <h3>週次レポート</h3>
+    <div class="report" id="weeklyReport"></div>
+  </section>
+
+  <section id="page-settings" hidden>
+    <h2>記録の書き出し・読み込み</h2>
+    <div class="card">
+      <div class="btn-row">
+        <button id="exportBtn">記録を書き出す</button>
+        <button id="importBtn">記録を読み込む</button>
+      </div>
+      <input type="file" id="importFile" accept=".json,application/json" hidden>
+      <div class="confirm-box" id="importConfirm" hidden>
+        <p id="importSummary"></p>
+        <div class="btn-row">
+          <button id="importYes">読み込む</button>
+          <button id="importNo">やめる</button>
+        </div>
+      </div>
+      <p class="status-line" id="ioStatus"></p>
+      <p class="status-line" id="lastExportLine"></p>
+      <p class="status-line" id="storageLine">記録はこの端末の2か所に保存しています。ホーム画面に追加すると消えにくくなります。</p>
+    </div>
+    <h3>収録について</h3>
+    <div class="card">
+      <p style="margin:0;font-size:14.5px">初回分は雑学・豆知識63問（21日分）です。問題文・解説はオリジナルで、一般に知られた事実をもとに作成し、内容を確認しています。数値には「およそ」と幅のあるものも含まれます。</p>
+    </div>
+  </section>
+
+  <footer>毎日雑学｜1日3問・四択・解説付き。記録はこの端末に保存されます。</footer>
+</div>
+<script>
+"use strict";
+var FIELDS = ["動物","食べ物","体と健康","自然","歴史","地理","生活","科学"];
+var QUESTIONS = [
+{"id": "z01", "f": "動物", "q": "タコの心臓はいくつあるでしょう？", "c": ["1つ", "2つ", "3つ", "4つ"], "a": 2, "why": ["1つではありません。タコには複数の心臓があります。", "2つでもありません。", "正解。えらへ血液を送る心臓が2つ、全身へ送る心臓が1つ、合計3つあります。", "4つはありません。"]},
+{"id": "z02", "f": "食べ物", "q": "「寿司」のシャリに使う酢飯、もともと何のために酢を入れたでしょう？", "c": ["甘くするため", "魚の保存性を高めるため", "色を白くするため", "粘りを出すため"], "a": 1, "why": ["甘みは砂糖の役割で、酢の本来の目的ではありません。", "正解。酢には殺菌・保存の効果があり、魚の鮮度を保つのに役立ちました。", "色を白くする効果は主目的ではありません。", "粘りは米のでんぷんによるもので、酢は関係しません。"]},
+{"id": "z03", "f": "体と健康", "q": "人間の体で一番大きな臓器はどれでしょう？", "c": ["肝臓", "心臓", "皮膚", "肺"], "a": 2, "why": ["肝臓は内臓の中で最大級ですが、皮膚には及びません。", "心臓はこぶし大ほどで、最大ではありません。", "正解。皮膚は全身を覆い、成人で約3〜4kg、面積は約1.6㎡あります。", "肺は大きい臓器ですが、皮膚より小さいです。"]},
+{"id": "z04", "f": "自然", "q": "虹は、太陽の光が何に当たってできるでしょう？", "c": ["雲の氷の粒", "空気中の水滴", "大気中のちり", "海の波"], "a": 1, "why": ["氷の粒は日暈（ひがさ）など別の現象の原因です。", "正解。雨上がりの水滴の中で光が屈折・反射し、色に分かれて見えます。", "ちりは夕焼けなどの色づきに関係します。", "波そのものが虹を作るわけではありません。"]},
+{"id": "z05", "f": "歴史", "q": "日本で最初の元号はどれでしょう？", "c": ["大化", "白雉", "朱鳥", "大宝"], "a": 0, "why": ["正解。645年に定められた「大化」が日本最初の元号とされます。", "白雉は650年からの元号で、2番目です。", "朱鳥は686年の元号です。", "大宝は701年からの元号です。"]},
+{"id": "z06", "f": "地理", "q": "日本で一番面積が大きい都道府県は北海道ですが、2番目はどこでしょう？", "c": ["長野県", "岩手県", "福島県", "新潟県"], "a": 1, "why": ["長野県は4番目です。", "正解。岩手県は約15,275㎢で本州最大です。", "福島県は3番目です。", "新潟県は5番目です。"]},
+{"id": "z07", "f": "生活", "q": "冷蔵庫で食品を一番冷やせる場所は一般にどこでしょう？", "c": ["ドアポケット", "野菜室", "冷蔵室の奥・上段付近", "冷蔵室の手前"], "a": 2, "why": ["ドアポケットは開閉で温度が上がりやすく、比較的温かい場所です。", "野菜室は野菜向けにやや高めの温度設定です。", "正解。冷気の吹き出し口に近い奥や上段が冷えやすいとされます。", "手前はドアの開閉の影響を受けやすい場所です。"]},
+{"id": "z08", "f": "科学", "q": "水が氷になると、体積はどうなるでしょう？", "c": ["小さくなる", "変わらない", "大きくなる", "半分になる"], "a": 2, "why": ["多くの物質と違い、水は凍ると膨らみます。", "体積は変化します。", "正解。約9％膨らむため、氷は水に浮きます。", "半分にはなりません。"]},
+{"id": "z09", "f": "動物", "q": "コアラの指紋は、ある動物とよく似ています。どれでしょう？", "c": ["犬", "人間", "猫", "猿の仲間だけ"], "a": 1, "why": ["犬の足裏に人間に似た指紋はありません。", "正解。コアラには人間そっくりの指紋があり、区別がつきにくいほどです。", "猫の肉球に指紋はありません。", "霊長類にも指紋はありますが、特に似ていると話題になるのは人間です。"]},
+{"id": "z10", "f": "食べ物", "q": "バナナは植物学的には何の仲間でしょう？", "c": ["木", "草", "つる植物", "シダ"], "a": 1, "why": ["幹に見える部分は葉の重なりで、木ではありません。", "正解。バナナは草本植物で、世界最大級の草の一つです。", "つるを伸ばして絡む植物ではありません。", "シダ植物ではありません。"]},
+{"id": "z11", "f": "体と健康", "q": "くしゃみの速さは、時速にするとおよそどれくらいでしょう？", "c": ["約10km", "約50km", "約150km", "約300km"], "a": 2, "why": ["時速10kmでは遅すぎます。", "時速50kmより速いとされます。", "正解。くしゃみの飛沫は時速約150kmに達すると言われます。", "時速300kmは誇張された数字です。"]},
+{"id": "z12", "f": "自然", "q": "月が地球を1周するのにかかる期間はおよそどれでしょう？", "c": ["約7日", "約14日", "約27日", "約60日"], "a": 2, "why": ["約7日では1周できません。", "約14日は満ち欠けの半分ほどです。", "正解。公転周期は約27.3日です（満ち欠けの周期は約29.5日）。", "約60日は長すぎます。"]},
+{"id": "z13", "f": "歴史", "q": "江戸幕府を開いた徳川家康が征夷大将軍になったのは何年でしょう？", "c": ["1600年", "1603年", "1615年", "1635年"], "a": 1, "why": ["1600年は関ヶ原の戦いの年です。", "正解。1603年に征夷大将軍となり、江戸幕府を開きました。", "1615年は大坂夏の陣の年です。", "1635年は参勤交代が制度化された年です。"]},
+{"id": "z14", "f": "地理", "q": "世界で一番面積が大きい国はロシアですが、2番目はどこでしょう？", "c": ["中国", "アメリカ", "カナダ", "ブラジル"], "a": 2, "why": ["中国は3番目です。", "アメリカは4番目です。", "正解。カナダは約998万㎢で世界2位です。", "ブラジルは5番目です。"]},
+{"id": "z15", "f": "生活", "q": "電子レンジで食品が温まる仕組みはどれでしょう？", "c": ["熱風を吹き付ける", "マイクロ波で水分子を振動させる", "赤外線で表面を焼く", "蒸気で蒸す"], "a": 1, "why": ["熱風を使うのはオーブンやトースターです。", "正解。マイクロ波が食品中の水分子を振動させ、摩擦熱で温めます。", "赤外線加熱はグリルなどの仕組みです。", "蒸気で蒸す方式ではありません。"]},
+{"id": "z16", "f": "科学", "q": "音が伝わる速さは、空気中（約15℃）でおよそ秒速どれくらいでしょう？", "c": ["約34m", "約340m", "約3,400m", "約30万km"], "a": 1, "why": ["秒速34mは遅すぎます。", "正解。約340m/秒で、雷の光と音の差から距離が分かります。", "秒速3,400mは速すぎます。", "秒速約30万kmは光の速さです。"]},
+{"id": "z17", "f": "動物", "q": "シロクマの皮膚の色は何色でしょう？", "c": ["白", "黒", "ピンク", "灰色"], "a": 1, "why": ["毛は透明で光を散乱して白く見えますが、皮膚は白ではありません。", "正解。皮膚は黒く、太陽の熱を吸収しやすくしています。", "ピンクではありません。", "灰色ではありません。"]},
+{"id": "z18", "f": "食べ物", "q": "「唐辛子」の辛み成分の名前はどれでしょう？", "c": ["カフェイン", "カプサイシン", "アリシン", "クエン酸"], "a": 1, "why": ["カフェインはコーヒーなどの成分です。", "正解。カプサイシンが辛みの正体です。", "アリシンはにんにくの成分です。", "クエン酸は酸っぱさの成分です。"]},
+{"id": "z19", "f": "体と健康", "q": "成人の骨の数はおよそ何本でしょう？", "c": ["約100本", "約200本", "約300本", "約500本"], "a": 1, "why": ["約100本では少なすぎます。", "正解。成人では約206本とされます（数え方で多少前後します）。", "約300本は赤ちゃんの頃の数に近い数字です。", "約500本もありません。"]},
+{"id": "z20", "f": "自然", "q": "台風とハリケーンの違いはどれでしょう？", "c": ["台風の方が強い", "発生する海域が違う", "台風は雨、ハリケーンは風", "同じもので名前も同じ"], "a": 1, "why": ["強さで名前が変わるわけではありません。", "正解。北西太平洋で発生するものが台風、大西洋・北東太平洋などがハリケーンです。", "どちらも風雨を伴う熱帯低気圧です。", "現象は同じ種類ですが、地域で呼び名が違います。"]},
+{"id": "z21", "f": "歴史", "q": "日本で初めて紙幣が発行されたのは、どの時代でしょう？", "c": ["奈良時代", "平安時代", "江戸時代", "明治時代"], "a": 3, "why": ["奈良時代には和同開珎などの硬貨が使われました。", "平安時代に紙幣はありませんでした。", "江戸時代には藩札がありましたが、国としての紙幣は明治からです。", "正解。1872年に明治通宝札が発行されました。"]},
+{"id": "z22", "f": "地理", "q": "日本で一番長い川は信濃川ですが、長さはおよそ何kmでしょう？", "c": ["約167km", "約267km", "約367km", "約567km"], "a": 2, "why": ["約167kmでは短すぎます。", "約267kmは利根川（2位）ほどの長さです。", "正解。信濃川は約367kmで日本一長い川です。", "約567kmもありません。"]},
+{"id": "z23", "f": "生活", "q": "洗濯物の生乾き臭の主な原因はどれでしょう？", "c": ["洗剤の香り", "雑菌の繁殖", "水道水の塩素", "柔軟剤の不足"], "a": 1, "why": ["洗剤の香りそのものが臭いの原因ではありません。", "正解。乾くまでに増えた雑菌（モラクセラ菌など）が臭いを出します。", "塩素はむしろ殺菌方向に働きます。", "柔軟剤の量は主原因ではありません。"]},
+{"id": "z24", "f": "科学", "q": "鉄がさびるのは、鉄が何と結びつくからでしょう？", "c": ["水素", "酸素", "窒素", "二酸化炭素だけ"], "a": 1, "why": ["水素とは結びつきません。", "正解。鉄が酸素（と水）と反応して酸化鉄になるのがさびです。", "窒素はほとんど反応しません。", "二酸化炭素だけが原因ではありません。"]},
+{"id": "z25", "f": "動物", "q": "カバの汗は何色でしょう？", "c": ["透明", "赤色", "青色", "黄色"], "a": 1, "why": ["透明ではありません。色が付いています。", "正解。赤い色素を含み、日焼け止めや殺菌の役割があるとされます。", "青色ではありません。", "黄色ではありません。"]},
+{"id": "z26", "f": "食べ物", "q": "チーズを作るとき、牛乳を固めるために伝統的に使うものはどれでしょう？", "c": ["酢だけ", "レンネット（酵素）", "塩", "砂糖"], "a": 1, "why": ["酢で固めるチーズもありますが、伝統的な主役ではありません。", "正解。レンネットという酵素で牛乳のたんぱく質を固めます。", "塩は味付けや保存のためで、固める主役ではありません。", "砂糖では固まりません。"]},
+{"id": "z27", "f": "体と健康", "q": "味覚で「うま味」を発見したのは、どこの国の科学者でしょう？", "c": ["フランス", "日本", "アメリカ", "ドイツ"], "a": 1, "why": ["フランスではありません。", "正解。1908年に池田菊苗博士が昆布からグルタミン酸を発見しました。", "アメリカではありません。", "ドイツではありません。"]},
+{"id": "z28", "f": "自然", "q": "富士山の高さは3,776mですが、日本で2番目に高い山はどれでしょう？", "c": ["奥穂高岳", "北岳", "槍ヶ岳", "御嶽山"], "a": 1, "why": ["奥穂高岳は3,190mで3番目です。", "正解。北岳は3,193mで2番目です。", "槍ヶ岳は3,180mで5番目です。", "御嶽山は3,067mです。"]},
+{"id": "z29", "f": "歴史", "q": "「元号」が令和の前は平成、その前は昭和でした。昭和の前はどれでしょう？", "c": ["明治", "大正", "慶応", "安政"], "a": 1, "why": ["明治は大正の前です。", "正解。大正（1912〜1926年）の次が昭和です。", "慶応は明治の前の元号です。", "安政は江戸時代の元号です。"]},
+{"id": "z30", "f": "地理", "q": "世界で一番深い海溝、マリアナ海溝の深さはおよそどれでしょう？", "c": ["約5,000m", "約8,000m", "約11,000m", "約15,000m"], "a": 2, "why": ["約5,000mよりずっと深いです。", "約8,000mでもまだ浅いです。", "正解。最深部チャレンジャー海淵は約10,920mです。", "約15,000mまでは深くありません。"]},
+{"id": "z31", "f": "生活", "q": "エアコンの暖房と冷房、電気代がかかりやすいのは一般にどちらでしょう？", "c": ["冷房", "暖房", "同じ", "どちらもほぼ無料"], "a": 1, "why": ["冷房は外との温度差が小さく、比較的省エネです。", "正解。冬は外との温度差が大きく、暖房の方が電気を使いがちです。", "同じではありません。", "電気代はかかります。"]},
+{"id": "z32", "f": "科学", "q": "ダイヤモンドと鉛筆の芯（黒鉛）は、どちらも何でできているでしょう？", "c": ["ケイ素", "炭素", "鉄", "カルシウム"], "a": 1, "why": ["ケイ素は半導体などに使われます。", "正解。どちらも炭素で、原子の並び方の違いで性質が変わります。", "鉄ではありません。", "カルシウムではありません。"]},
+{"id": "z33", "f": "動物", "q": "ペンギンは鳥ですが、飛ぶ代わりに得意なことはどれでしょう？", "c": ["木登り", "泳ぐこと", "穴掘り", "走ること"], "a": 1, "why": ["木には登りません。", "正解。翼をひれのように使って水中を自在に泳ぎます。", "穴掘りは得意ではありません。", "走るより泳ぐ方が得意です。"]},
+{"id": "z34", "f": "食べ物", "q": "日本の「味噌」の主な原料はどれでしょう？", "c": ["小麦だけ", "大豆", "米だけ", "とうもろこし"], "a": 1, "why": ["小麦味噌もありますが、主原料は大豆です。", "正解。大豆に麹と塩を加えて発酵させます。", "米は米麹として使われますが、主原料は大豆です。", "とうもろこしは原料ではありません。"]},
+{"id": "z35", "f": "体と健康", "q": "まばたきは1日におよそ何回するでしょう？", "c": ["約100回", "約1,000回", "約15,000回", "約100,000回"], "a": 2, "why": ["約100回では少なすぎます。", "約1,000回でも少なすぎます。", "正解。1分に約15〜20回、1日で約1万5千回ほどです。", "約10万回は多すぎます。"]},
+{"id": "z36", "f": "自然", "q": "地球の表面のうち、海が占める割合はおよそどれでしょう？", "c": ["約5割", "約7割", "約9割", "約3割"], "a": 1, "why": ["約5割より多いです。", "正解。約71％が海で、「水の惑星」と呼ばれます。", "約9割も占めてはいません。", "約3割は陸地の割合に近い数字です。"]},
+{"id": "z37", "f": "歴史", "q": "織田信長が桶狭間の戦いで破った相手は誰でしょう？", "c": ["武田信玄", "今川義元", "上杉謙信", "北条氏康"], "a": 1, "why": ["武田信玄とは桶狭間では戦っていません。", "正解。1560年、駿河の今川義元を破りました。", "上杉謙信は越後の大名です。", "北条氏康は小田原の北条氏です。"]},
+{"id": "z38", "f": "地理", "q": "日本の都道府県で、海に面していない県はいくつあるでしょう？", "c": ["3県", "8県", "15県", "0県"], "a": 1, "why": ["3県より多いです。", "正解。栃木・群馬・埼玉・山梨・長野・岐阜・滋賀・奈良の8県です。", "15県もありません。", "海に面しない県はあります。"]},
+{"id": "z39", "f": "生活", "q": "スマホのバッテリーを長持ちさせる使い方として適切なのはどれでしょう？", "c": ["常に100％充電を保つ", "高温の場所に置かない", "使い切ってから充電する", "画面を最大の明るさにする"], "a": 1, "why": ["満充電のまま長時間置くのは劣化を進めます。", "正解。熱はリチウムイオン電池の大敵です。", "完全放電の繰り返しも劣化の原因になります。", "画面が明るいほど電池を消費します。"]},
+{"id": "z40", "f": "科学", "q": "光が1秒間に進む距離はおよそどれでしょう？", "c": ["約3万km", "約30万km", "約300万km", "約3,000km"], "a": 1, "why": ["約3万kmでは1桁足りません。", "正解。秒速約30万kmで、地球を約7周半します。", "約300万kmは速すぎます。", "約3,000kmは遅すぎます。"]},
+{"id": "z41", "f": "動物", "q": "犬の嗅覚は人間のおよそ何倍と言われるでしょう？", "c": ["約10倍", "約100倍", "数千〜1億倍", "人間と同じ"], "a": 2, "why": ["約10倍では控えめすぎます。", "約100倍でもまだ控えめです。", "正解。においの種類によりますが、数千〜1億倍とも言われます。", "人間よりはるかに優れています。"]},
+{"id": "z42", "f": "食べ物", "q": "「わさび」の辛みは、すりおろすと何が起きて生まれるでしょう？", "c": ["加熱される", "細胞が壊れて酵素反応が起きる", "発酵する", "乾燥する"], "a": 1, "why": ["加熱はしません。", "正解。細胞が壊れて成分と酵素が混ざり、辛み成分ができます。", "発酵ではありません。", "乾燥ではありません。"]},
+{"id": "z43", "f": "体と健康", "q": "人間の体温を測るとき、脇の下で測るのはなぜでしょう？", "c": ["一番熱いから", "太い血管に近く、安定して測れるから", "汗をかくから", "筋肉が多いから"], "a": 1, "why": ["脇が一番熱いわけではありません。", "正解。太い血管が近く、体温計を密着させやすい場所です。", "汗は測定の妨げになります。", "筋肉の多さは理由ではありません。"]},
+{"id": "z44", "f": "自然", "q": "雪の結晶が六角形になるのは、何の性質によるでしょう？", "c": ["風の向き", "水分子の並び方", "気温だけ", "雲の高さ"], "a": 1, "why": ["風で形が決まるわけではありません。", "正解。氷の結晶構造が六角形のため、結晶も六角形に育ちます。", "気温は形の種類に影響しますが、六角形の理由は分子の並びです。", "雲の高さは理由ではありません。"]},
+{"id": "z45", "f": "歴史", "q": "日本で最初に世界遺産に登録されたのは、1993年の何でしょう？", "c": ["姫路城と法隆寺地域", "富士山", "屋久島だけ", "白神山地だけ"], "a": 0, "why": ["正解。1993年に姫路城と法隆寺地域の仏教建造物が文化遺産として登録されました。", "富士山は2013年の登録です。", "屋久島も1993年ですが、自然遺産で、同時登録の一つです。", "白神山地も1993年の自然遺産です。"]},
+{"id": "z46", "f": "地理", "q": "赤道が通る国として正しいのはどれでしょう？", "c": ["エジプト", "ケニア", "南アフリカ", "モロッコ"], "a": 1, "why": ["エジプトは赤道より北です。", "正解。ケニアは赤道直下の国です。", "南アフリカは南半球の中緯度です。", "モロッコは北アフリカです。"]},
+{"id": "z47", "f": "生活", "q": "包丁を長く使うために、まな板に適しているのはどれでしょう？", "c": ["ガラス製", "木製や樹脂製", "大理石", "金属製"], "a": 1, "why": ["ガラスは硬く、刃を傷めます。", "正解。木や樹脂は刃当たりが柔らかく、刃を傷めにくいです。", "大理石は硬すぎます。", "金属も刃を傷めます。"]},
+{"id": "z48", "f": "科学", "q": "植物が光合成で作り出す気体はどれでしょう？", "c": ["二酸化炭素", "酸素", "窒素", "水素"], "a": 1, "why": ["二酸化炭素は光合成で取り込まれます。", "正解。水を分解して酸素を放出します。", "窒素は作り出しません。", "水素は放出しません。"]},
+{"id": "z49", "f": "動物", "q": "ミツバチが仲間に花の場所を教える方法はどれでしょう？", "c": ["鳴き声", "ダンス（8の字ダンス）", "においの道しるべだけ", "羽の色を変える"], "a": 1, "why": ["鳴き声で場所は伝えません。", "正解。巣の中で8の字ダンスをして、方向と距離を伝えます。", "においも手がかりですが、場所の伝達はダンスが中心です。", "羽の色は変わりません。"]},
+{"id": "z50", "f": "食べ物", "q": "「豆腐」は何を固めて作るでしょう？", "c": ["牛乳", "豆乳", "米のとぎ汁", "小麦粉"], "a": 1, "why": ["牛乳を固めるのはチーズなどです。", "正解。豆乳ににがりなどを加えて固めます。", "米のとぎ汁ではありません。", "小麦粉ではありません。"]},
+{"id": "z51", "f": "体と健康", "q": "寝ている間に身長が少し伸びるのはなぜでしょう？", "c": ["骨が伸びる", "背骨の軟骨が水分を取り戻して膨らむ", "筋肉が増える", "体重が減る"], "a": 1, "why": ["一晩で骨は伸びません。", "正解。日中圧縮された椎間板が、寝ている間に水分を吸って厚みを取り戻します。", "筋肉の増加は理由ではありません。", "体重の変化は身長に直接関係しません。"]},
+{"id": "z52", "f": "自然", "q": "「梅雨」の名前の由来として言われているのはどれでしょう？", "c": ["梅の実が熟す時期だから", "雨が梅色だから", "梅雨前線が梅の形だから", "梅の花が咲く時期だから"], "a": 0, "why": ["正解。梅の実が熟す頃の長雨であることが由来とされます。", "雨に色はありません。", "前線の形は関係ありません。", "梅の花は冬〜早春に咲きます。"]},
+{"id": "z53", "f": "歴史", "q": "聖徳太子が制定したとされる「十七条の憲法」は何世紀でしょう？", "c": ["5世紀", "7世紀", "9世紀", "12世紀"], "a": 1, "why": ["5世紀ではありません。", "正解。604年、7世紀初めに制定されたとされます。", "9世紀は平安時代です。", "12世紀は鎌倉時代の頃です。"]},
+{"id": "z54", "f": "地理", "q": "日本で一番小さい都道府県は香川県ですが、面積はおよそどれでしょう？", "c": ["約877㎢", "約1,877㎢", "約2,877㎢", "約477㎢"], "a": 1, "why": ["約877㎢では小さすぎます。", "正解。約1,877㎢で最も小さい県です。", "約2,877㎢は大きすぎます。", "約477㎢は市レベルの広さです。"]},
+{"id": "z55", "f": "生活", "q": "電子レンジに入れてはいけないものはどれでしょう？", "c": ["陶器の皿", "金属製の容器", "耐熱ガラス", "ラップをかけた食品"], "a": 1, "why": ["陶器は基本的に使えます（金彩などは除く）。", "正解。金属は火花（スパーク）の原因になり危険です。", "耐熱ガラスは使えます。", "ラップは食品に直接触れなければ使えます。"]},
+{"id": "z56", "f": "科学", "q": "地震の規模を表す「マグニチュード」が1大きくなると、エネルギーはおよそ何倍でしょう？", "c": ["約2倍", "約10倍", "約32倍", "約100倍"], "a": 2, "why": ["約2倍ではありません。", "約10倍は振幅の倍率です。", "正解。エネルギーは約32倍になります。", "約100倍はマグニチュード2差の振幅に近い数字です。"]},
+{"id": "z57", "f": "動物", "q": "ゾウの鼻には骨があるでしょう？", "c": ["ある", "ない", "先端だけある", "半分だけある"], "a": 1, "why": ["骨はありません。", "正解。鼻は筋肉の塊で、約4万もの筋肉があると言われます。", "先端にも骨はありません。", "骨は一切ありません。"]},
+{"id": "z58", "f": "食べ物", "q": "「昆布」と「わかめ」は、どちらも何の仲間でしょう？", "c": ["魚", "海藻", "貝", "プランクトン"], "a": 1, "why": ["魚ではありません。", "正解。どちらも褐藻類の海藻です。", "貝ではありません。", "プランクトンではありません。"]},
+{"id": "z59", "f": "体と健康", "q": "血液型で、日本人に一番多いのはどれでしょう？", "c": ["O型", "A型", "B型", "AB型"], "a": 1, "why": ["O型は約30％で2番目です。", "正解。A型が約38％で最も多いとされます。", "B型は約22％です。", "AB型は約10％で最も少ないです。"]},
+{"id": "z60", "f": "自然", "q": "「夕焼け」が赤く見えるのはなぜでしょう？", "c": ["太陽が赤くなる", "青い光が散乱され、赤い光が届くから", "雲が赤いから", "海が反射するから"], "a": 1, "why": ["太陽自体の色は変わりません。", "正解。夕方は光の通る距離が長く、青い光が散らされて赤い光が残ります。", "雲は赤い光を受けて赤く見えます。", "海の反射が主原因ではありません。"]},
+{"id": "z61", "f": "歴史", "q": "日本で初めて「内閣総理大臣」になったのは誰でしょう？", "c": ["大隈重信", "伊藤博文", "山縣有朋", "黒田清隆"], "a": 1, "why": ["大隈重信は8代目・17代目です。", "正解。1885年、伊藤博文が初代総理大臣になりました。", "山縣有朋は3代目です。", "黒田清隆は2代目です。"]},
+{"id": "z62", "f": "地理", "q": "世界で一番人口が多い国は、2023年以降どこでしょう？", "c": ["中国", "インド", "アメリカ", "インドネシア"], "a": 1, "why": ["中国は2023年にインドに抜かれ2位になりました。", "正解。国連推計で2023年にインドが中国を上回りました。", "アメリカは3位です。", "インドネシアは4位です。"]},
+{"id": "z63", "f": "生活", "q": "「賞味期限」と「消費期限」の違いとして正しいのはどれでしょう？", "c": ["同じ意味", "賞味期限はおいしく食べられる期限、消費期限は安全に食べられる期限", "賞味期限の方が厳しい", "消費期限を過ぎても問題ない"], "a": 1, "why": ["意味は異なります。", "正解。賞味期限は品質の目安、消費期限は安全性の期限です。", "厳しいのは消費期限の方です。", "消費期限を過ぎた食品は食べない方が安全です。"]}
+];
+var SET_DAYS = 21;
+var BASE_DATE = new Date(2026,11,19);
+var LS_KEY = "mei-ri-za-xue-v1";
+var state = loadState();
+var viewMode = "day"; // day | weak
+var viewDay = todaySetIndex();
+var weakSet = [];
+var revealed = {};
+var calCursor = null;
+
+/* ---- 記録の保存（localStorage + IndexedDB の二重保存） ----
+   - 両方に同じ記録を保存し、起動時に突き合わせて復元する
+   - 空の記録で既存の記録を上書きしない（読み込み等の明示操作だけ例外）
+   - gen（世代）が大きい方が新しい全体像。同じ世代同士は回答を統合する
+   - 古い保存キー・保存形式が残っていたら読み直して移行する */
+var LS_BACKUP_KEY = LS_KEY + "-backup";
+var IDB_NAME = "mei-ri-za-xue-db";
+var IDB_STORE = "kv";
+var knownRichness = 0;   // これまでに確認した記録の件数（空上書き防止用）
+var idbAvailable = null; // null=未確認 true/false
+var legacyKeysFound = [];
+
+function emptyState(){ return {answers:{}, bookmarks:[], lastExport:null, updatedAt:null, gen:0}; }
+function richness(s){ return s ? Object.keys(s.answers).length + s.bookmarks.length : 0; }
+function normalizeState(data){
+  if(typeof data === "string"){ try{ data = JSON.parse(data); }catch(e){ return null; } }
+  if(!data || typeof data !== "object" || Array.isArray(data)) return null;
+  var answers = data.answers;
+  if(!answers || typeof answers !== "object" || Array.isArray(answers)){
+    // 古い形式: オブジェクト自体が回答マップの場合
+    var keys = Object.keys(data);
+    var looks = keys.length > 0 && keys.every(function(k){
+      var v = data[k];
+      return v && typeof v === "object" && ("choice" in v || "correct" in v);
+    });
+    if(!looks) return null;
+    answers = data;
+  }
+  var clean = {};
+  Object.keys(answers).forEach(function(id){
+    var a = answers[id];
+    if(a && typeof a === "object" && typeof a.choice === "number"){
+      clean[id] = {choice:a.choice, correct:!!a.correct, at:a.at || new Date(0).toISOString()};
+    } else if(typeof a === "number"){
+      var q = qById(id);
+      clean[id] = {choice:a, correct: q ? a === q.a : false, at:new Date(0).toISOString()};
+    } else if(typeof a === "boolean"){
+      clean[id] = {choice:-1, correct:a, at:new Date(0).toISOString()};
+    }
+  });
+  var bookmarks = [];
+  if(Array.isArray(data.bookmarks)){
+    data.bookmarks.forEach(function(id){
+      if(typeof id === "string" && bookmarks.indexOf(id) < 0) bookmarks.push(id);
+    });
+  }
+  return {
+    answers: clean,
+    bookmarks: bookmarks,
+    lastExport: data.lastExport || null,
+    updatedAt: data.updatedAt || data.exportedAt || null,
+    gen: typeof data.gen === "number" ? data.gen : 0
+  };
+}
+function mergeStates(a, b){
+  if(!a) return b;
+  if(!b) return a;
+  if(a.gen !== b.gen) return a.gen > b.gen ? a : b; // 新しい世代が全体像
+  var merged = emptyState();
+  merged.gen = a.gen;
+  [a, b].forEach(function(s){
+    Object.keys(s.answers).forEach(function(id){
+      var cur = merged.answers[id], next = s.answers[id];
+      if(!cur || String(next.at) >= String(cur.at)) merged.answers[id] = next;
+    });
+    s.bookmarks.forEach(function(id){
+      if(merged.bookmarks.indexOf(id) < 0) merged.bookmarks.push(id);
+    });
+    if(s.lastExport && (!merged.lastExport || s.lastExport > merged.lastExport)) merged.lastExport = s.lastExport;
+    if(s.updatedAt && (!merged.updatedAt || s.updatedAt > merged.updatedAt)) merged.updatedAt = s.updatedAt;
+  });
+  return merged;
+}
+function sameRecords(a, b){
+  return a.gen === b.gen
+    && JSON.stringify(a.answers) === JSON.stringify(b.answers)
+    && JSON.stringify(a.bookmarks.slice().sort()) === JSON.stringify(b.bookmarks.slice().sort());
+}
+function readLS(key){
+  try{
+    var raw = localStorage.getItem(key);
+    if(raw) return normalizeState(raw);
+  }catch(e){}
+  return null;
+}
+function legacyCandidates(){
+  var found = [];
+  try{
+    for(var i = 0; i < localStorage.length; i++){
+      var key = localStorage.key(i);
+      if(!key || key === LS_KEY || key === LS_BACKUP_KEY) continue;
+      if(key.indexOf("mei-ri-za-xue") >= 0 || key.indexOf("mainichi-zatsugaku") >= 0){
+        var s = readLS(key);
+        if(s && richness(s) > 0){ found.push(s); legacyKeysFound.push(key); }
+      }
+    }
+  }catch(e){}
+  return found;
+}
+function loadState(){
+  var s = mergeStates(readLS(LS_KEY), readLS(LS_BACKUP_KEY));
+  legacyCandidates().forEach(function(c){ s = mergeStates(s, c); });
+  if(!s) s = emptyState();
+  knownRichness = richness(s);
+  return s;
+}
+function writeLS(){
+  var raw = JSON.stringify(state);
+  try{ localStorage.setItem(LS_KEY, raw); }catch(e){}
+  try{ localStorage.setItem(LS_BACKUP_KEY, raw); }catch(e){}
+}
+function renderAll(){ renderPlay(); renderResults(); renderSettings(); }
+function adoptState(next){
+  state = next;
+  knownRichness = Math.max(knownRichness, richness(state));
+  writeLS();
+  renderAll();
+}
+/* IndexedDB */
+var idbPromise = null;
+var idbQueue = Promise.resolve();
+function queueIDB(task){
+  idbQueue = idbQueue.then(task, task);
+  return idbQueue;
+}
+function idbOpen(){
+  if(idbPromise) return idbPromise;
+  idbPromise = new Promise(function(resolve, reject){
+    if(!window.indexedDB){ reject(new Error("no indexedDB")); return; }
+    var req = indexedDB.open(IDB_NAME, 1);
+    req.onupgradeneeded = function(){ req.result.createObjectStore(IDB_STORE); };
+    req.onsuccess = function(){ resolve(req.result); };
+    req.onerror = function(){ reject(req.error); };
+    req.onblocked = function(){ reject(new Error("blocked")); };
+  });
+  return idbPromise;
+}
+function idbGet(){
+  return idbOpen().then(function(db){
+    return new Promise(function(resolve, reject){
+      var req = db.transaction(IDB_STORE, "readonly").objectStore(IDB_STORE).get(LS_KEY);
+      req.onsuccess = function(){ resolve(normalizeState(req.result)); };
+      req.onerror = function(){ reject(req.error); };
+    });
+  });
+}
+function idbPut(snapshot){
+  return idbOpen().then(function(db){
+    return new Promise(function(resolve, reject){
+      var tx = db.transaction(IDB_STORE, "readwrite");
+      tx.objectStore(IDB_STORE).put(snapshot, LS_KEY);
+      tx.oncomplete = function(){ resolve(); };
+      tx.onerror = function(){ reject(tx.error); };
+      tx.onabort = function(){ reject(tx.error); };
+    });
+  });
+}
+function idbSave(forceReplace){
+  var snapshot = JSON.parse(JSON.stringify(state));
+  queueIDB(function(){
+    return idbGet().then(function(existing){
+      idbAvailable = true;
+      if(existing && !forceReplace && existing.gen > snapshot.gen){
+        adoptState(existing); // 別タブ等の新しい世代を優先
+        return null;
+      }
+      if(existing && !forceReplace && richness(snapshot) === 0 && richness(existing) > 0){
+        adoptState(mergeStates(state, existing)); // 空で上書きせず復元
+        return idbPut(JSON.parse(JSON.stringify(state)));
+      }
+      return idbPut(snapshot);
+    }).catch(function(){
+      idbAvailable = false;
+      if(document.getElementById("storageLine")) renderSettings();
+    });
+  });
+}
+function cleanupLegacyKeys(){
+  legacyKeysFound.forEach(function(key){
+    try{ localStorage.removeItem(key); }catch(e){}
+  });
+  legacyKeysFound = [];
+}
+/* 起動時の突き合わせ: localStorage と IndexedDB の新しい方・多い方を残す */
+function restoreFromIDB(){
+  queueIDB(function(){
+    return idbGet().then(function(candidate){
+      idbAvailable = true;
+      if(candidate){
+        var merged = mergeStates(state, candidate);
+        if(!sameRecords(merged, state)) adoptState(merged);
+        else knownRichness = Math.max(knownRichness, richness(state));
+      }
+      if(richness(state) > 0) writeLS(); // 壊れていた側を修復
+      var needPut = !candidate || !sameRecords(candidate, state);
+      var done = function(){ cleanupLegacyKeys(); renderSettings(); };
+      if(needPut && !(richness(state) === 0 && knownRichness > 0)){
+        return idbPut(JSON.parse(JSON.stringify(state))).then(done);
+      }
+      done();
+      return null;
+    }).catch(function(){
+      idbAvailable = false;
+      if(richness(state) > 0) writeLS();
+      renderSettings();
+    });
+  });
+}
+function saveState(forceReplace){
+  if(forceReplace) state.gen = (state.gen || 0) + 1; // 読み込み等の明示的な置き換え
+  if(!forceReplace && richness(state) === 0 && knownRichness > 0){
+    // 空の記録で既存を上書きしない。残っている方を読み戻す
+    var existing = mergeStates(readLS(LS_KEY), readLS(LS_BACKUP_KEY));
+    if(existing && richness(existing) > 0){
+      state = mergeStates(state, existing);
+      knownRichness = Math.max(knownRichness, richness(state));
+    } else {
+      restoreFromIDB();
+      return;
+    }
+  }
+  state.updatedAt = new Date().toISOString();
+  knownRichness = forceReplace ? richness(state) : Math.max(knownRichness, richness(state));
+  writeLS();
+  idbSave(forceReplace);
+}
+function qById(id){ for(var i=0;i<QUESTIONS.length;i++) if(QUESTIONS[i].id===id) return QUESTIONS[i]; return null; }
+function dayQuestions(d){ return QUESTIONS.slice(d*3, d*3+3); }
+function todaySetIndex(){
+  var now = new Date();
+  var t = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  var diff = Math.round((t - BASE_DATE)/86400000);
+  return ((diff % SET_DAYS) + SET_DAYS) % SET_DAYS;
+}
+function setDateLabel(i){
+  var d = new Date(BASE_DATE.getFullYear(), BASE_DATE.getMonth(), BASE_DATE.getDate()+i);
+  return (d.getMonth()+1)+"/"+d.getDate()+"分";
+}
+function fmtDate(d){
+  var w = ["日","月","火","水","木","金","土"][d.getDay()];
+  return d.getFullYear()+"年"+(d.getMonth()+1)+"月"+d.getDate()+"日（"+w+"）";
+}
+function esc(s){ return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
+var MARKS = ["ア","イ","ウ","エ"];
+
+function currentList(){
+  if(viewMode==="weak") return weakSet.map(qById).filter(Boolean);
+  return dayQuestions(viewDay);
+}
+function renderDayBar(){
+  var sel = document.getElementById("daySelect");
+  if(!sel.options.length){
+    for(var i=0;i<SET_DAYS;i++){
+      var o=document.createElement("option"); o.value=i;
+      o.textContent = setDateLabel(i)+"（第"+(i+1)+"日目）";
+      sel.appendChild(o);
+    }
+    sel.onchange = function(){ viewMode="day"; viewDay=Number(sel.value); renderPlay(); };
+    document.getElementById("todayBtn").onclick = function(){ viewMode="day"; viewDay=todaySetIndex(); renderPlay(); };
+  }
+  sel.value = viewDay;
+  var wb = document.getElementById("weakBtn");
+  wb.setAttribute("aria-pressed", viewMode==="weak" ? "true":"false");
+  var wrongCount = Object.keys(state.answers).filter(function(id){ return !state.answers[id].correct; }).length;
+  document.getElementById("weakNote").textContent = wrongCount ? "間違い "+wrongCount+"問から抽出" : "間違い・苦手分野から抽出";
+}
+function renderPlay(){
+  renderDayBar();
+  var list = currentList();
+  var done = list.filter(function(q){ return state.answers[q.id]; }).length;
+  document.getElementById("progressBar").style.width = (list.length? Math.round(done/list.length*100):0)+"%";
+  document.getElementById("progressLabel").textContent = "実施済み "+done+" / "+list.length+"問";
+  var box = document.getElementById("qlist"); box.innerHTML = "";
+  if(!list.length){
+    box.innerHTML = '<p class="empty">まだ弱点がありません。今日の3問を解くと、間違いや苦手分野から抽出できるようになります。</p>';
+  }
+  list.forEach(function(q,idx){ box.appendChild(questionCard(q,idx)); });
+  var answered = list.filter(function(q){ return state.answers[q.id]; });
+  var score = document.getElementById("scoreBox");
+  if(list.length && answered.length===list.length){
+    var correct = answered.filter(function(q){ return state.answers[q.id].correct; }).length;
+    score.hidden = false;
+    score.textContent = "この3問は "+correct+" / "+list.length+"問 正解でした。";
+  } else score.hidden = true;
+}
+function questionCard(q,idx){
+  var card = document.createElement("div"); card.className = "card";
+  var ans = state.answers[q.id];
+  var isRevealed = !!revealed[q.id];
+  var bm = state.bookmarks.indexOf(q.id) >= 0;
+  var html = '<div class="meta"><span class="qno">第'+(idx+1)+'問</span>'
+    + '<span class="domain">'+esc(q.f)+'</span>'
+    + (ans ? '<span class="done-mark">実施済み・'+(ans.correct?"正解":"不正解")+'</span>' : '<span class="done-mark">未実施</span>')
+    + '<button class="bm-btn" aria-pressed="'+bm+'">'+(bm?"★ ブックマーク済み":"☆ ブックマーク")+'</button></div>'
+    + '<p class="question">'+esc(q.q)+'</p><div class="choices">';
+  q.c.forEach(function(choice,i){
+    var cls = "choice";
+    if(isRevealed){
+      if(i===q.a) cls += " correct";
+      else if(ans && ans.choice===i) cls += " wrong";
+    } else if(ans && ans.choice===i) cls += " selected";
+    html += '<button class="'+cls+'" data-i="'+i+'"'+(isRevealed?" disabled":"")+'>'
+      + '<span class="mark">'+MARKS[i]+'</span><span>'+esc(choice)+'</span></button>';
+  });
+  html += '</div>';
+  if(!isRevealed) html += '<button class="reveal-btn">答えと解説を見る</button>';
+  html += '<div class="answer"'+(isRevealed?"":" hidden")+'>';
+  if(isRevealed){
+    if(!ans) html += '<p class="verdict neutral">答えは '+MARKS[q.a]+'（未実施のままです）</p>';
+    else if(ans.correct) html += '<p class="verdict good">正解！ 答えは '+MARKS[q.a]+'</p>';
+    else html += '<p class="verdict bad">不正解。答えは '+MARKS[q.a]+'</p>';
+    html += '<ul class="why-list">';
+    q.c.forEach(function(choice,i){
+      html += '<li'+(i===q.a?' class="is-answer"':'')+'><b>'+MARKS[i]+'．'+esc(choice)+'</b><br>'+esc(q.why[i])+'</li>';
+    });
+    html += '</ul>';
+  }
+  html += '</div>';
+  card.innerHTML = html;
+  card.querySelector(".bm-btn").onclick = function(){
+    var i = state.bookmarks.indexOf(q.id);
+    if(i>=0) state.bookmarks.splice(i,1); else state.bookmarks.push(q.id);
+    saveState(); renderPlay(); renderResults();
+  };
+  card.querySelectorAll(".choice").forEach(function(btn){
+    btn.onclick = function(){
+      var i = Number(btn.getAttribute("data-i"));
+      state.answers[q.id] = {choice:i, correct:i===q.a, at:new Date().toISOString()};
+      revealed[q.id] = true;
+      saveState(); renderPlay(); renderResults();
+    };
+  });
+  var rb = card.querySelector(".reveal-btn");
+  if(rb) rb.onclick = function(){ revealed[q.id]=true; renderPlay(); };
+  return card;
+}
+function pickWeak(){
+  var wrong = [], unanswered = [], rest = [];
+  QUESTIONS.forEach(function(q){
+    var a = state.answers[q.id];
+    if(a && !a.correct) wrong.push(q.id);
+    else if(!a) unanswered.push(q.id);
+    else rest.push(q.id);
+  });
+  // 苦手分野（正解率の低い順）の未実施を優先
+  var stats = fieldStats();
+  unanswered.sort(function(x,y){
+    var fx = stats[qById(x).f], fy = stats[qById(y).f];
+    var rx = fx.done? fx.correct/fx.done : 1, ry = fy.done? fy.correct/fy.done : 1;
+    return rx-ry;
+  });
+  var pool = wrong.concat(unanswered).concat(rest);
+  return pool.slice(0,3);
+}
+function fieldStats(){
+  var stats = {};
+  FIELDS.forEach(function(f){ stats[f]={done:0,correct:0,total:0}; });
+  QUESTIONS.forEach(function(q){
+    stats[q.f].total++;
+    var a = state.answers[q.id];
+    if(a){ stats[q.f].done++; if(a.correct) stats[q.f].correct++; }
+  });
+  return stats;
+}
+function noteCard(q, showYour){
+  var a = state.answers[q.id];
+  var html = '<div class="meta"><span class="domain">'+esc(q.f)+'</span></div>'
+    + '<p class="question">'+esc(q.q)+'</p>';
+  if(showYour && a) html += '<p class="note-your">あなたの答え：'+MARKS[a.choice]+'．'+esc(q.c[a.choice])+'</p>';
+  html += '<p class="note-answer">正解：'+MARKS[q.a]+'．'+esc(q.c[q.a])+'</p>';
+  var div = document.createElement("div"); div.className="note-card"; div.innerHTML=html;
+  return div;
+}
+function renderResults(){
+  // 間違いノート
+  var kw = document.getElementById("noteSearch").value.trim();
+  var field = document.getElementById("noteField").value;
+  var wrong = QUESTIONS.filter(function(q){
+    var a = state.answers[q.id];
+    if(!a || a.correct) return false;
+    if(field && q.f!==field) return false;
+    if(kw && (q.q+q.c.join("")+q.f).indexOf(kw)<0) return false;
+    return true;
+  }).sort(function(x,y){ return state.answers[y.id].at < state.answers[x.id].at ? -1 : 1; });
+  var nl = document.getElementById("noteList"); nl.innerHTML="";
+  if(!wrong.length) nl.innerHTML = '<p class="empty">間違えた問題はまだありません。</p>';
+  wrong.forEach(function(q){ nl.appendChild(noteCard(q,true)); });
+  // ブックマーク
+  var bl = document.getElementById("bmList"); bl.innerHTML="";
+  var bms = state.bookmarks.map(qById).filter(Boolean);
+  if(!bms.length) bl.innerHTML = '<p class="empty">ブックマークした問題はまだありません。</p>';
+  bms.forEach(function(q){ bl.appendChild(noteCard(q,false)); });
+  // 苦手・正解率
+  var stats = fieldStats();
+  var wl = document.getElementById("weakList"); wl.innerHTML="";
+  FIELDS.slice().sort(function(x,y){
+    var rx = stats[x].done? stats[x].correct/stats[x].done : 2;
+    var ry = stats[y].done? stats[y].correct/stats[y].done : 2;
+    return rx-ry;
+  }).forEach(function(f){
+    var s = stats[f];
+    var rate = s.done? Math.round(s.correct/s.done*100) : null;
+    var row = document.createElement("div"); row.className="weak-row";
+    row.innerHTML = '<span class="weak-name">'+esc(f)+'</span>'
+      + '<span class="weak-bar"><span class="weak-fill'+(rate!==null&&rate<60?" low":"")+'" style="display:block;width:'+(rate===null?0:rate)+'%"></span></span>'
+      + '<span class="weak-num">'+(rate===null? "未実施" : rate+"％（"+s.correct+"/"+s.done+"問）")+'</span>';
+    wl.appendChild(row);
+  });
+  renderCalendar();
+  renderWeekly();
+}
+function renderCalendar(){
+  var now = new Date();
+  if(!calCursor) calCursor = new Date(now.getFullYear(), now.getMonth(), 1);
+  var y = calCursor.getFullYear(), m = calCursor.getMonth();
+  document.getElementById("calTitle").textContent = y+"年"+(m+1)+"月";
+  var counts = {};
+  Object.keys(state.answers).forEach(function(id){
+    var d = new Date(state.answers[id].at);
+    var key = d.getFullYear()+"-"+d.getMonth()+"-"+d.getDate();
+    counts[key] = (counts[key]||0)+1;
+  });
+  var grid = document.getElementById("calGrid"); grid.innerHTML="";
+  ["日","月","火","水","木","金","土"].forEach(function(d){
+    var el=document.createElement("div"); el.className="dow"; el.textContent=d; grid.appendChild(el);
+  });
+  var first = new Date(y,m,1).getDay();
+  var days = new Date(y,m+1,0).getDate();
+  for(var i=0;i<first;i++){ var b=document.createElement("div"); b.className="day blank"; grid.appendChild(b); }
+  for(var d=1; d<=days; d++){
+    var el=document.createElement("div"); el.className="day";
+    var key = y+"-"+m+"-"+d;
+    if(counts[key]){ el.classList.add("did"); el.innerHTML = d+"<small>"+counts[key]+"問</small>"; }
+    else el.textContent = d;
+    if(y===now.getFullYear() && m===now.getMonth() && d===now.getDate()) el.classList.add("today");
+    grid.appendChild(el);
+  }
+}
+function renderWeekly(){
+  var now = new Date(); var from = new Date(now.getFullYear(),now.getMonth(),now.getDate()-6);
+  var done=0, correct=0, days={};
+  Object.keys(state.answers).forEach(function(id){
+    var a = state.answers[id]; var d = new Date(a.at);
+    if(d>=from){ done++; if(a.correct) correct++; days[d.getFullYear()+"-"+d.getMonth()+"-"+d.getDate()]=1; }
+  });
+  var totalDone = Object.keys(state.answers).length;
+  var totalCorrect = Object.keys(state.answers).filter(function(id){return state.answers[id].correct;}).length;
+  var el = document.getElementById("weeklyReport");
+  if(!totalDone){ el.innerHTML = "<p>まだ記録がありません。今日の3問から始めましょう。</p>"; return; }
+  el.innerHTML = "<p>直近7日間："+done+"問実施・正解"+correct+"問（正解率"+(done?Math.round(correct/done*100):0)+"％）・実施した日 "+Object.keys(days).length+"日</p>"
+    + "<p>累計："+totalDone+" / "+QUESTIONS.length+"問実施・正解"+totalCorrect+"問（正解率"+Math.round(totalCorrect/totalDone*100)+"％）</p>";
+}
+function renderSettings(){
+  var el = document.getElementById("lastExportLine");
+  el.textContent = state.lastExport ? "最後の書き出し："+fmtDate(new Date(state.lastExport)) : "最後の書き出し：まだありません";
+  var sl = document.getElementById("storageLine");
+  if(sl) sl.textContent = idbAvailable===false
+    ? "記録はこの端末に保存しています。ホーム画面に追加すると消えにくくなります。"
+    : "記録はこの端末の2か所に保存しています。ホーム画面に追加すると消えにくくなります。";
+}
+function switchPage(name){
+  ["play","results","settings"].forEach(function(p){
+    document.getElementById("page-"+p).hidden = p!==name;
+    document.getElementById("tab-"+p).setAttribute("aria-selected", p===name ? "true":"false");
+  });
+  if(name==="results") renderResults();
+  if(name==="settings") renderSettings();
+  window.scrollTo(0,0);
+}
+document.getElementById("tab-play").onclick = function(){ switchPage("play"); };
+document.getElementById("tab-results").onclick = function(){ switchPage("results"); };
+document.getElementById("tab-settings").onclick = function(){ switchPage("settings"); };
+document.getElementById("weakBtn").onclick = function(){
+  if(viewMode==="weak"){ viewMode="day"; }
+  else { weakSet = pickWeak(); viewMode="weak"; }
+  renderPlay();
+};
+document.getElementById("noteSearch").addEventListener("input", renderResults);
+document.getElementById("noteField").addEventListener("change", renderResults);
+document.getElementById("calPrev").onclick = function(){ calCursor = new Date(calCursor.getFullYear(), calCursor.getMonth()-1, 1); renderCalendar(); };
+document.getElementById("calNext").onclick = function(){ calCursor = new Date(calCursor.getFullYear(), calCursor.getMonth()+1, 1); renderCalendar(); };
+
+// 記録の書き出し・読み込み
+document.getElementById("exportBtn").onclick = function(){
+  var btn = this;
+  if(btn.disabled) return;
+  var now = new Date();
+  var pad = function(n){ return (n<10?"0":"")+n; };
+  var fname = "mainichi-zatsugaku-records-"+now.getFullYear()+pad(now.getMonth()+1)+pad(now.getDate())+".json";
+  var payload = {app:"mei-ri-za-xue", version:1, exportedAt:now.toISOString(), answers:state.answers, bookmarks:state.bookmarks};
+  var blob = new Blob([JSON.stringify(payload,null,2)], {type:"application/json"});
+  function markDone(){
+    state.lastExport = new Date().toISOString(); saveState();
+    document.getElementById("ioStatus").textContent = "書き出しました（"+fname+"）。";
+    renderSettings();
+  }
+  function download(){
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = fname;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1000);
+    markDone();
+  }
+  var file = null;
+  try{ file = new File([blob], fname, {type:"application/json"}); }catch(e){}
+  if(file && navigator.share && navigator.canShare && navigator.canShare({files:[file]})){
+    btn.disabled = true;
+    navigator.share({files:[file], title:"毎日雑学の記録"}).then(function(){
+      btn.disabled = false;
+      markDone();
+    }).catch(function(err){
+      btn.disabled = false;
+      if(err && err.name === "AbortError"){
+        document.getElementById("ioStatus").textContent = "書き出しをやめました。";
+      } else {
+        download();
+      }
+    });
+  } else {
+    download();
+  }
+};
+var pendingImport = null;
+document.getElementById("importBtn").onclick = function(){ document.getElementById("importFile").click(); };
+document.getElementById("importFile").addEventListener("change", function(ev){
+  var file = ev.target.files[0]; ev.target.value = "";
+  if(!file) return;
+  file.text().then(function(text){
+    try{
+      var data = JSON.parse(text);
+      if(!data || typeof data.answers!=="object" || data.answers===null) throw new Error("bad");
+      pendingImport = data;
+      var n = Object.keys(data.answers).length;
+      var bm = Array.isArray(data.bookmarks)? data.bookmarks.length : 0;
+      document.getElementById("importSummary").textContent =
+        "回答記録 "+n+"件、ブックマーク "+bm+"件を読み込みます。今の記録は置き換えられます。よろしいですか？";
+      document.getElementById("importConfirm").hidden = false;
+    }catch(e){
+      document.getElementById("ioStatus").textContent = "読み込めませんでした。書き出したJSONファイルを選んでください。";
+    }
+  });
+});
+document.getElementById("importYes").onclick = function(){
+  if(!pendingImport) return;
+  var norm = normalizeState(pendingImport);
+  state.answers = norm ? norm.answers : {};
+  state.bookmarks = norm ? norm.bookmarks : [];
+  saveState(true); pendingImport = null;
+  document.getElementById("importConfirm").hidden = true;
+  document.getElementById("ioStatus").textContent = "読み込みました。";
+  renderPlay(); renderResults();
+};
+document.getElementById("importNo").onclick = function(){
+  pendingImport = null;
+  document.getElementById("importConfirm").hidden = true;
+  document.getElementById("ioStatus").textContent = "読み込みをやめました。";
+};
+
+// 初期化
+(function init(){
+  document.getElementById("todayLine").innerHTML = "今日は <b>"+fmtDate(new Date())+"</b>";
+  var sel = document.getElementById("noteField");
+  FIELDS.forEach(function(f){
+    var o=document.createElement("option"); o.value=f; o.textContent=f; sel.appendChild(o);
+  });
+  renderPlay(); renderResults(); renderSettings();
+  restoreFromIDB();
+  // ブラウザに「消さないで」とお願いする（対応環境のみ）
+  try{
+    if(navigator.storage && navigator.storage.persist) navigator.storage.persist();
+  }catch(e){}
+  window.addEventListener("pagehide", function(){
+    if(richness(state) > 0) writeLS();
+  });
+  // 別タブで記録が変わったら取り込む
+  window.addEventListener("storage", function(ev){
+    if(ev.key !== LS_KEY || !ev.newValue) return;
+    var candidate = normalizeState(ev.newValue);
+    if(!candidate) return;
+    var merged = mergeStates(state, candidate);
+    if(!sameRecords(merged, state)) adoptState(merged);
+  });
+})();
+</script>
+</body>
+</html>

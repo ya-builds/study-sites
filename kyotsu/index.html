@@ -1,0 +1,3719 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>共通テスト朝トレ 10教科</title>
+<meta name="description" content="大学入学共通テストの範囲に合わせた、情報・英語・数学・数学A・数学Ⅱ・生物・現代文・言語文化・歴史総合・公共の10教科×5問を毎朝6時に更新。選択肢を選んでから解答・解説を開けます。" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="共通テスト朝トレ 10教科" />
+<meta property="og:description" content="大学入学共通テストの範囲に合わせた、情報・英語・数学・数学A・数学Ⅱ・生物・現代文・言語文化・歴史総合・公共の10教科×5問を毎朝6時に更新。選択肢を選んでから解答・解説を開けます。" />
+<meta name="twitter:card" content="summary" />
+<meta name="twitter:title" content="共通テスト朝トレ 10教科" />
+<meta name="twitter:description" content="大学入学共通テストの範囲に合わせた、情報・英語・数学・数学A・数学Ⅱ・生物・現代文・言語文化・歴史総合・公共の10教科×5問を毎朝6時に更新。選択肢を選んでから解答・解説を開けます。" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#e9eff2; --card:#ffffff; --ink:#1b2a32; --sub:#5a6d76;
+    --accent:#2e6b8a; --accent-soft:#dce9ef; --line:#cfdde4;
+    --good:#1e7d4f; --good-bg:#e2f2e8; --bad:#b23a3a; --bad-bg:#f9e7e7;
+    --chip:#eef4f7; --shadow:0 10px 30px rgba(27,52,66,.10);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#121a1f; --card:#1c272e; --ink:#e8f0f3; --sub:#9db2bc;
+      --accent:#7fb6cf; --accent-soft:#243a45; --line:#31434d;
+      --good:#5fce96; --good-bg:#173528; --bad:#f08a8a; --bad-bg:#3a2121;
+      --chip:#24333b; --shadow:0 10px 30px rgba(0,0,0,.35);
+    }
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Noto Sans JP",-apple-system,"Hiragino Kaku Gothic ProN",sans-serif;
+    line-height:1.75; -webkit-font-smoothing:antialiased;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  .wrap{max-width:760px;margin:0 auto;padding:28px 18px 56px}
+  .top{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+  .date{font-weight:700;font-size:15px;color:var(--sub)}
+  .date b{color:var(--ink);font-size:17px}
+  .switch-note{font-size:12.5px;color:var(--sub)}
+  h1{
+    font-family:"Zen Maru Gothic","Noto Sans JP",sans-serif;
+    font-size:clamp(26px,6vw,36px);font-weight:900;line-height:1.3;margin:4px 0 4px;
+  }
+  .lead{color:var(--sub);font-size:14.5px;margin:0 0 22px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:26px 24px}
+  @media(max-width:560px){.card{padding:22px 18px}}
+  .meta{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+  .qno{font-family:"Zen Maru Gothic",sans-serif;font-weight:900;font-size:15px;color:var(--accent)}
+  .domain{background:var(--accent-soft);color:var(--accent);font-weight:700;font-size:12.5px;
+    padding:3px 12px;border-radius:999px}
+  .viewing{font-size:12.5px;color:var(--sub)}
+  .question{font-size:clamp(17px,4.4vw,20px);font-weight:700;line-height:1.8;margin:0 0 18px;white-space:pre-line}
+  .code{
+    background:var(--chip);border:1px solid var(--line);border-radius:12px;
+    padding:14px 16px;font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+    font-size:14.5px;line-height:1.7;white-space:pre-wrap;margin:0 0 18px;
+  }
+  .listen-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 18px}
+  .listen-btn{background:var(--accent);color:#fff;border:none;border-radius:999px;
+    font:inherit;font-weight:900;font-size:15px;padding:10px 24px;min-height:48px;cursor:pointer}
+  @media (prefers-color-scheme: dark){.listen-btn{color:#0e1a20}}
+  .listen-note{color:var(--sub);font-size:12.5px}
+  .script{background:var(--chip);border:1px solid var(--line);border-radius:12px;
+    padding:12px 16px;font-size:15.5px;line-height:1.7;margin:0 0 18px}
+  .script b{color:var(--accent)}
+  .answer .script{margin:0 0 14px}
+  .choices{display:grid;gap:10px;margin:0 0 20px}
+  .choice{
+    display:flex;align-items:flex-start;gap:12px;text-align:left;width:100%;
+    background:var(--card);color:var(--ink);border:1.5px solid var(--line);border-radius:14px;
+    padding:13px 16px;font:inherit;font-size:16px;line-height:1.6;cursor:pointer;min-height:52px;
+    transition:border-color .15s,background .15s;
+  }
+  .choice:hover{border-color:var(--accent)}
+  .choice .mark{
+    flex:none;width:28px;height:28px;border-radius:50%;border:1.5px solid var(--line);
+    display:grid;place-items:center;font-weight:900;font-size:14px;color:var(--sub);margin-top:1px;
+  }
+  .choice.selected{border-color:var(--accent);background:var(--accent-soft)}
+  .choice.selected .mark{background:var(--accent);border-color:var(--accent);color:#fff}
+  .choice.correct{border-color:var(--good);background:var(--good-bg)}
+  .choice.correct .mark{background:var(--good);border-color:var(--good);color:#fff}
+  .choice.wrong{border-color:var(--bad);background:var(--bad-bg)}
+  .choice.wrong .mark{background:var(--bad);border-color:var(--bad);color:#fff}
+  .choice:disabled{cursor:default;opacity:1}
+  .reveal-btn{
+    display:block;width:100%;border:none;border-radius:14px;cursor:pointer;
+    background:var(--accent);color:#fff;font:inherit;font-weight:900;font-size:17px;
+    padding:15px;min-height:54px;
+  }
+  @media (prefers-color-scheme: dark){.reveal-btn{color:#0e1a20}}
+  .reveal-btn:active{transform:translateY(1px)}
+  .answer{margin-top:20px;border-top:1.5px dashed var(--line);padding-top:18px}
+  .answer[hidden]{display:none}
+  .verdict{font-family:"Zen Maru Gothic",sans-serif;font-weight:900;font-size:19px;margin:0 0 8px}
+  .verdict.good{color:var(--good)} .verdict.bad{color:var(--bad)} .verdict.neutral{color:var(--accent)}
+  .explain{margin:0 0 14px;font-size:15.5px}
+  .point{background:var(--chip);border-radius:12px;padding:12px 16px;font-size:14.5px;margin:0}
+  .point b{color:var(--accent)}
+  .unimplemented-note{margin-top:10px}
+  .nav{display:flex;gap:10px;margin-top:16px}
+  .nav button{
+    flex:1;background:var(--card);color:var(--ink);border:1.5px solid var(--line);
+    border-radius:12px;font:inherit;font-weight:700;font-size:14.5px;padding:11px;min-height:48px;cursor:pointer;
+  }
+  .nav button:disabled{opacity:.38;cursor:default}
+  section{margin-top:34px}
+  h2{font-family:"Zen Maru Gothic",sans-serif;font-size:19px;font-weight:900;margin:0 0 12px}
+  .archive{display:grid;gap:8px}
+  .archive button{
+    display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;
+    background:var(--card);border:1px solid var(--line);border-radius:12px;color:var(--ink);
+    font:inherit;font-size:14.5px;padding:12px 16px;min-height:50px;cursor:pointer;text-align:left;
+  }
+  .archive .a-date{font-weight:700;white-space:nowrap}
+  .archive .a-domain{color:var(--sub);font-size:13px;text-align:right}
+  .empty{color:var(--sub);font-size:14.5px;background:var(--card);border:1px dashed var(--line);
+    border-radius:12px;padding:16px;margin:0}
+  .themes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  @media(max-width:560px){.themes{grid-template-columns:1fr}}
+  .theme{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+  .theme h3{margin:0 0 4px;font-size:15.5px}
+  .theme p{margin:0;color:var(--sub);font-size:13.5px;line-height:1.65}
+  footer{margin-top:40px;color:var(--sub);font-size:12.5px;line-height:1.7}
+  .progress-row{display:flex;align-items:center;gap:12px;margin:0 0 14px}
+  .progress{flex:1;height:10px;border-radius:999px;background:var(--accent-soft);overflow:hidden}
+  .progress-bar{height:100%;width:0;background:var(--accent);border-radius:999px;transition:width .25s}
+  .progress-label{font-size:13px;font-weight:700;color:var(--sub);white-space:nowrap}
+  .subject-bar{position:sticky;top:0;z-index:30;background:var(--bg);
+    padding:10px 0 12px;margin:0 0 6px;border-bottom:1px solid var(--line)}
+  .tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:0}
+  main{scroll-margin-top:230px}
+  .subject-nav{margin-top:16px}
+  .subject-nav button{border-color:var(--accent);color:var(--accent);font-weight:900}
+  .subject-nav button:disabled{border-color:var(--line);color:var(--sub)}
+  .tab{background:var(--card);color:var(--ink);border:1.5px solid var(--line);border-radius:14px;
+    font:inherit;font-weight:900;font-size:16px;padding:10px 4px 8px;min-height:58px;cursor:pointer;line-height:1.35}
+  .tab small{display:block;font-size:11.5px;font-weight:700;color:var(--sub);white-space:nowrap}
+  .tab[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+  .tab[aria-selected="true"] small{color:#fff;opacity:.85}
+  @media (prefers-color-scheme: dark){.tab[aria-selected="true"]{color:#0e1a20}.tab[aria-selected="true"] small{color:#0e1a20}}
+  .subject-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:2px 0 12px}
+  .subject-head h2{margin:0;font-size:22px}
+  .subject-head .viewing{font-size:13px}
+  .qlist{display:grid;gap:16px}
+  .qcard{padding:24px 24px 22px}
+  @media(max-width:560px){.qcard{padding:20px 18px}.tabs{gap:6px}.tab{font-size:13px;padding:9px 1px 7px;min-height:54px}.tab small{font-size:10.5px}}
+  .qcard .question{font-size:clamp(16.5px,4.2vw,19px)}
+  .reveal-btn{font-size:15.5px;padding:13px;min-height:50px}
+  .reveal-all{width:100%;margin-top:16px;background:var(--card);color:var(--accent);
+    border:1.5px solid var(--accent);border-radius:14px;font:inherit;font-weight:900;
+    font-size:15.5px;padding:13px;min-height:50px;cursor:pointer}
+  .score{margin:16px 0 0;background:var(--accent-soft);border-radius:14px;padding:14px 18px;
+    font-weight:700;font-size:15px;text-align:center}
+  .score[hidden]{display:none}
+  /* 未実施＋復習3種を1行に横並び */
+  .quick-bar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:0 0 10px}
+  .quick-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+    background:var(--card);color:var(--bad);border:1.5px solid var(--bad);border-radius:14px;
+    font:inherit;font-weight:900;font-size:clamp(10.5px,2.9vw,14px);line-height:1.35;padding:8px 2px;min-height:62px;
+    cursor:pointer;text-align:center}
+  .quick-btn>span{white-space:pre-line}
+  .quick-btn small{font-size:clamp(9.5px,2.6vw,11.5px);font-weight:700;color:var(--sub);white-space:nowrap}
+  .quick-btn[aria-pressed="true"]{background:var(--bad-bg)}
+  .quick-btn:disabled{opacity:.45;cursor:default}
+  .quick-btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  /* 「ランダム5問」だけ長いので、スマホ幅でも折り返さないよう少し小さくする */
+  .quick-btn.primary>span{font-size:.9em;letter-spacing:-.02em}
+  .quick-btn.primary small{color:#fff;opacity:.85}
+  .quick-btn.primary:disabled{opacity:.55}
+  @media (prefers-color-scheme: dark){
+    .quick-btn.primary{color:#0e1a20}
+    .quick-btn.primary small{color:#0e1a20}
+  }
+  @media(max-width:560px){
+    .quick-bar{gap:5px}
+    .quick-btn{padding:8px 1px;min-height:60px;border-radius:12px}
+  }
+  .weak-reason{margin:-2px 0 12px;background:var(--bad-bg);color:var(--bad);
+    border-radius:999px;padding:6px 14px;font-size:13.5px;font-weight:900;line-height:1.5}
+  .weak-reason[hidden]{display:none}
+  .back-btn{margin-left:auto;background:var(--card);color:var(--accent);border:1.5px solid var(--accent);
+    border-radius:999px;font:inherit;font-weight:900;font-size:13px;padding:7px 14px;min-height:40px;
+    cursor:pointer;white-space:nowrap}
+  .back-btn[hidden]{display:none}
+  .history-stats{margin:-6px 0 14px;font-size:13px;font-weight:700;color:var(--sub)}
+  .history-stats[hidden]{display:none}
+  main{scroll-margin-top:300px}
+  @media(max-width:560px){main{scroll-margin-top:320px}}
+  .note-note{color:var(--sub);font-size:13.5px;margin:-4px 0 14px}
+  .note-filter{display:flex;gap:8px;margin:0 0 14px}
+  .note-filter[hidden]{display:none}
+  .note-search{flex:1;min-width:0;background:var(--card);color:var(--ink);
+    border:1.5px solid var(--line);border-radius:12px;font:inherit;font-size:16px;
+    padding:10px 12px;min-height:46px}
+  .note-filter-select{flex:0 1 44%;min-width:0;background:var(--card);color:var(--ink);
+    border:1.5px solid var(--line);border-radius:12px;font:inherit;font-size:16px;
+    padding:10px 8px;min-height:46px}
+  .note-search:focus,.note-filter-select:focus{border-color:var(--accent);outline:none}
+  .note-list{display:grid;gap:16px}
+  .note-card .question{font-size:clamp(16px,4vw,18px)}
+  .note-answer{font-weight:900;color:var(--good);margin:0 0 10px;font-size:15.5px}
+  .note-review-btn{margin-top:14px;background:var(--card);color:var(--bad);
+    border:1.5px solid var(--bad);border-radius:12px;font:inherit;font-weight:900;
+    font-size:14.5px;padding:10px 18px;min-height:48px;cursor:pointer}
+  .weak-head{font-size:15.5px;font-weight:900;margin:20px 0 8px}
+  .weak-head:first-of-type{margin-top:0}
+  .weak-list{display:grid;gap:8px}
+  .weak-row{display:grid;grid-template-columns:170px 1fr auto;align-items:center;gap:12px;
+    background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+  .weak-name{font-weight:700;font-size:14.5px}
+  .weak-bar{height:10px;border-radius:999px;background:var(--bad-bg);overflow:hidden}
+  .weak-fill{height:100%;background:var(--accent);border-radius:999px}
+  .weak-fill.low{background:var(--bad)}
+  .weak-stats{font-size:13px;font-weight:700;color:var(--sub);white-space:nowrap}
+  @media(max-width:560px){
+    .weak-row{grid-template-columns:1fr auto;gap:6px 10px}
+    .weak-bar{grid-column:1/-1;order:3}
+  }
+
+  /* ページ切り替え（実施／実績／設定） */
+  .page-nav{position:sticky;top:0;z-index:40;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;
+    background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);
+    padding:6px;margin:0 0 18px}
+  .page-tab{background:transparent;color:var(--ink);border:none;border-radius:12px;font:inherit;
+    font-weight:900;font-size:16px;line-height:1.35;padding:8px 4px 7px;min-height:54px;cursor:pointer}
+  .page-tab small{display:block;font-size:11px;font-weight:700;color:var(--sub);white-space:nowrap}
+  .page-tab[aria-selected="true"]{background:var(--accent);color:#fff}
+  .page-tab[aria-selected="true"] small{color:#fff;opacity:.85}
+  @media (prefers-color-scheme: dark){.page-tab[aria-selected="true"]{color:#0e1a20}.page-tab[aria-selected="true"] small{color:#0e1a20}}
+  @media(max-width:560px){.page-tab{font-size:15px}.page-tab small{font-size:10px}}
+  .page[hidden]{display:none}
+  .page-title{font-size:24px;margin:2px 0 6px}
+  .practice-note{color:var(--sub);font-size:13px;margin:-6px 0 14px}
+  .subject-bar{top:76px}
+  main{scroll-margin-top:320px}
+  @media(max-width:560px){main{scroll-margin-top:310px}}
+  .manage-card{background:var(--card);border:1px solid var(--line);border-radius:16px;
+    box-shadow:var(--shadow);padding:20px;margin:0 0 8px}
+  @media(max-width:560px){.manage-card{padding:16px}}
+  .manage-stats{margin:0;font-size:14.5px;color:var(--ink);line-height:1.8}
+  .manage-stats[hidden]{display:block}
+  .bookmark-btn{margin-left:auto;background:var(--card);color:var(--sub);border:1.5px solid var(--line);
+    border-radius:999px;font:inherit;font-weight:700;font-size:12.5px;padding:5px 12px;min-height:36px;cursor:pointer;white-space:nowrap}
+  .bookmark-btn[aria-pressed="true"]{color:#9a6a00;border-color:#d9a400;background:#fdf3d7}
+  @media (prefers-color-scheme: dark){.bookmark-btn[aria-pressed="true"]{color:#ffd76a;background:#3a3114}}
+  .cal-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px}
+  .cal-head h3{margin:0;font-size:17px;font-family:"Zen Maru Gothic",sans-serif;font-weight:900}
+  .cal-nav{background:var(--card);color:var(--accent);border:1.5px solid var(--accent);border-radius:10px;
+    font:inherit;font-weight:900;font-size:14px;padding:7px 14px;min-height:42px;cursor:pointer;white-space:nowrap}
+  .cal-nav:disabled{opacity:.38;cursor:default}
+  .cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+  .cal-week{text-align:center;font-size:12px;font-weight:900;color:var(--sub);padding:2px 0}
+  .cal-week.sun{color:var(--bad)} .cal-week.sat{color:var(--accent)}
+  .cal-day{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;
+    background:var(--chip);color:var(--ink);border:1.5px solid transparent;border-radius:10px;
+    font:inherit;font-weight:700;font-size:14.5px;line-height:1.3;padding:6px 1px;min-height:52px;cursor:pointer}
+  .cal-day small{font-size:10px;font-weight:700;color:var(--sub);white-space:nowrap}
+  .cal-day.active{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+  .cal-day.active small{color:var(--accent)}
+  .cal-day.today{border-color:var(--ink)}
+  .cal-day.viewing{outline:2px solid var(--accent);outline-offset:1px}
+  .cal-day:disabled{opacity:.35;cursor:default}
+  .cal-blank{min-height:52px}
+  .cal-legend{color:var(--sub);font-size:12.5px;margin:12px 0 0}
+  .data-actions{display:flex;gap:10px;flex-wrap:nowrap}
+  .data-btn{flex:1;min-width:0;background:var(--accent);color:#fff;border:1.5px solid var(--accent);
+    border-radius:14px;font:inherit;font-weight:900;font-size:15.5px;padding:13px 8px;min-height:52px;cursor:pointer;white-space:nowrap}
+  .data-btn.secondary{background:var(--card);color:var(--accent)}
+  .data-btn.danger{background:var(--card);color:var(--bad);border-color:var(--bad)}
+  @media (prefers-color-scheme: dark){.data-btn{color:#0e1a20}.data-btn.secondary{color:var(--accent)}}
+  .data-status{font-size:13.5px;font-weight:700;color:var(--accent);margin:12px 0 0}
+  .data-status[hidden]{display:none}
+  .status-line{font-size:13.5px;color:var(--sub);margin:10px 0 0;min-height:1.5em}
+  .status-line .export-remind{color:var(--bad)}
+  .import-confirm{margin-top:14px;background:var(--chip);border-radius:12px;padding:14px 16px}
+  .import-confirm[hidden]{display:none}
+  .import-confirm p{margin:0 0 12px;font-size:14px}
+  @media(max-width:560px){.data-actions{gap:8px}.data-btn{font-size:14.5px;padding:12px 4px}}
+
+  /* 週次レポート */
+  .weekly-range{font-weight:900;color:var(--accent);font-size:15px;margin:0 0 12px}
+  .weekly-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 16px}
+  @media(max-width:560px){.weekly-stats{grid-template-columns:repeat(2,1fr)}}
+  .weekly-stat{background:var(--chip);border-radius:12px;padding:10px 8px;text-align:center}
+  .weekly-stat b{display:block;font-family:"Zen Maru Gothic",sans-serif;font-weight:900;
+    font-size:21px;line-height:1.35;color:var(--ink)}
+  .weekly-stat span{display:block;font-size:11.5px;font-weight:700;color:var(--sub);line-height:1.5}
+  .weekly-comment{background:var(--accent-soft);border-radius:12px;padding:12px 16px;
+    font-size:14.5px;font-weight:700;margin:0 0 16px}
+  .weekly-head{font-size:15.5px;font-weight:900;margin:18px 0 8px}
+  .weekly-head:first-of-type{margin-top:0}
+  .weekly-days{display:grid;gap:6px}
+  .weekly-day{display:grid;grid-template-columns:104px 1fr auto;align-items:center;gap:10px;
+    background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 14px}
+  .weekly-day.today{border-color:var(--accent)}
+  .weekly-date{font-weight:700;font-size:13.5px;white-space:nowrap}
+  .weekly-bar{height:10px;border-radius:999px;background:var(--accent-soft);overflow:hidden}
+  .weekly-fill{height:100%;background:var(--accent);border-radius:999px}
+  .weekly-day-stats{font-size:13px;font-weight:700;color:var(--sub);white-space:nowrap}
+  @media(max-width:560px){
+    .weekly-day{grid-template-columns:1fr auto;gap:4px 10px;padding:8px 12px}
+    .weekly-bar{grid-column:1/-1;order:3}
+  }
+
+  .lead{margin-bottom:18px}
+  /* 説明文は1行だけ見せ、続きはタップで開く */
+  .clamp-text{position:relative;display:-webkit-box;-webkit-box-orient:vertical;
+    -webkit-line-clamp:1;line-clamp:1;overflow:hidden}
+  .clamp-text.has-more{cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .clamp-text.has-more:not(.expanded)::after{content:"…続き";position:absolute;right:0;bottom:0;
+    padding-left:8px;background:var(--bg);color:var(--accent);font-weight:900;font-size:.92em}
+  .theme .clamp-text.has-more:not(.expanded)::after,
+  .cal-legend.clamp-text.has-more:not(.expanded)::after,
+  .manage-stats.clamp-text.has-more:not(.expanded)::after,
+  .empty .clamp-text.has-more:not(.expanded)::after{background:var(--card)}
+  .clamp-text.expanded{display:block;-webkit-line-clamp:unset;line-clamp:unset;overflow:visible}
+  .clamp-text.has-more.expanded::after{content:"閉じる ▴";display:block;text-align:right;
+    color:var(--accent);font-weight:900;font-size:.92em;margin-top:2px}
+  .clamp-text:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+
+  /* 正解した問題の表示設定（2択を横1段） */
+  .setting-options{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .setting-btn{background:var(--card);color:var(--accent);border:1.5px solid var(--accent);
+    border-radius:14px;font:inherit;font-weight:900;font-size:15.5px;padding:13px 8px;
+    min-height:52px;cursor:pointer}
+  .setting-btn[aria-pressed="true"]{background:var(--accent);color:#fff}
+  @media (prefers-color-scheme: dark){.setting-btn[aria-pressed="true"]{color:#0e1a20}}
+  @media(max-width:560px){.setting-options{gap:8px}.setting-btn{font-size:14.5px;padding:12px 4px}}
+
+  /* 問題移動フローティングバー（右端に重ねて固定。本文の幅は変えない） */
+  .qcard{scroll-margin-top:320px}
+  @media(max-width:560px){.qcard{scroll-margin-top:310px}}
+  #pageResults .qcard{scroll-margin-top:84px}
+  .q-rail{position:fixed;z-index:35;top:50%;transform:translateY(-50%);
+    right:max(calc(env(safe-area-inset-right,0px) + 4px),calc((100vw - 760px)/2 - 58px));
+    display:flex;flex-direction:column;align-items:center;gap:2px;padding:5px 3px;
+    border:1px solid color-mix(in srgb,var(--line) 65%,transparent);border-radius:999px;
+    /* 半透明にして、下に重なる問題文も透けて見えるようにする */
+    background:color-mix(in srgb,var(--card) 52%,transparent);
+    backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);
+    box-shadow:0 6px 18px rgba(27,52,66,.14);
+    transition:background .18s ease}
+  .q-rail[hidden]{display:none}
+  @media (hover:hover){.q-rail:hover{background:color-mix(in srgb,var(--card) 92%,transparent)}}
+  .q-rail:focus-within{background:color-mix(in srgb,var(--card) 92%,transparent)}
+  .q-rail button{border:none;background:transparent;color:var(--ink);font:inherit;font-weight:900;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;
+    cursor:pointer;text-shadow:0 1px 6px var(--card),0 0 3px var(--card)}
+  .q-rail .q-rail-step{width:40px;min-height:46px;border-radius:999px;font-size:.76rem;gap:1px}
+  .q-rail .q-rail-step .arrow{font-size:.95rem;line-height:1}
+  .q-rail .q-rail-next{background:color-mix(in srgb,var(--ink) 84%,transparent);color:var(--card);
+    text-shadow:none}
+  .q-rail button:disabled{opacity:.32;cursor:default}
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+  /* 下へスクロールしたら選択エリアをコンパクトに（実施／実績／設定＋教科1行）。
+     元の場所には同じ高さのスペーサーを残すので、問題文の位置は跳ねない */
+  /* 固定表示への切り替えや問題の描き直しで、ブラウザのスクロール位置補正に
+     引っ張られて位置がずれないようにする */
+  body{overflow-anchor:none}
+  .tab .tab-short{display:none}
+  .compact-spacer{display:none}
+  body.compact-nav .compact-spacer{display:block}
+  #pageNavSpacer{margin-bottom:18px}
+  #subjectSpacer{margin-bottom:6px}
+  body.compact-nav .page-nav{position:fixed;top:6px;left:50%;transform:translateX(-50%);
+    width:min(724px,calc(100vw - 36px));z-index:40;margin:0;padding:4px}
+  body.compact-nav .page-tab{min-height:38px;padding:6px 4px;font-size:14.5px}
+  body.compact-nav .page-tab small{display:none}
+  body.compact-nav .subject-bar{position:fixed;top:58px;left:50%;transform:translateX(-50%);
+    width:min(724px,calc(100vw - 36px));z-index:39;margin:0;padding:6px 0 7px}
+  body.compact-nav .quick-bar{display:none}
+  body.compact-nav .tabs{grid-template-columns:repeat(10,1fr);gap:4px}
+  body.compact-nav .tab{min-height:40px;padding:7px 1px;font-size:12.5px;border-radius:10px}
+  body.compact-nav .tab small{display:none}
+  body.compact-nav .tab .tab-full{display:none}
+  body.compact-nav .tab .tab-short{display:inline}
+  body.compact-nav main,body.compact-nav .qcard{scroll-margin-top:118px}
+  body.compact-nav #pageResults .qcard{scroll-margin-top:64px}
+  .q-rail .q-rail-subjects{color:var(--accent);border-bottom:1px solid var(--line);border-radius:999px 999px 0 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="date" id="todayLabel"></div>
+    <div class="switch-note">毎朝6時に新しい問題へ切り替わります</div>
+  </div>
+  <h1>共通テスト朝トレ 10教科</h1>
+  <p class="lead clamp-text">大学入学共通テストの範囲に合わせた10教科×5問です。「実施」で今日の問題と復習を解き、「実績」で間違いノート・ブックマークから解き直し、苦手・正解率・カレンダー・週次レポートで記録を活用し、「設定」で正解した問題の表示の切り替えと、記録の書き出し・読み込み・消去ができます。教科は情報・英語・数学・数学A・数学Ⅱ・生物・現代文・言語文化・歴史総合・公共です。教科タブで切り替えるほか、短時間でやるなら「未実施 ランダム5問」で全教科の未実施分から5問だけ抽出できます。英語には「聞く」ボタンで英文を読み上げるリスニング風の問題もあり、英文は解答・解説を見ると表示されます。選択した問題だけが実施済みとしてこの端末に記録され、次回の抽出から外れます。解答・解説を見ただけでは実施済みになりません。選択してから解答を見ると、正解・不正解もこの端末に記録されます。間違えた問題は、「実施」のボタンから5問ずつ復習でき、「弱点だけ5問」では間違いが多い教科・分野の問題を優先して抽出でき、正解すると復習の対象から外れます（解答を見た後の選択は記録に数えません）。間違えた問題は、「実績」の「間違いノート」でも解説と一緒に見返せます。間違えた問題は1日後・3日後・1週間後・2週間後・1か月後にも再出題され、「忘れた頃の復習」から期限が来た分を解けます。</p>
+
+  <div class="compact-spacer" id="pageNavSpacer" aria-hidden="true"></div>
+  <nav class="page-nav" aria-label="ページ">
+    <button class="page-tab" type="button" data-page="practice" aria-selected="true">実施<small>今日の問題・復習</small></button>
+    <button class="page-tab" type="button" data-page="results" aria-selected="false">実績<small>ノート・苦手・記録</small></button>
+    <button class="page-tab" type="button" data-page="settings" aria-selected="false">設定<small>表示・書き出し</small></button>
+  </nav>
+
+  <div class="page" id="pagePractice">
+  <div class="progress-row" aria-label="今日の進み具合">
+    <div class="progress"><div class="progress-bar" id="progressBar"></div></div>
+    <div class="progress-label" id="progressLabel"></div>
+  </div>
+
+  <p class="practice-note clamp-text" id="practiceNote">選択した問題だけが実施済みとしてこの端末に記録されます。解答・解説を見ただけでは実施済みになりません。正解した今日の問題は、解説を見たあと次の問題へ移ると非表示になります（「設定」で残したままにもできます）。気になる問題はブックマークを付けて、「実績」から見返せます。</p>
+  <div class="compact-spacer" id="subjectSpacer" aria-hidden="true"></div>
+  <div class="subject-bar">
+    <div class="quick-bar" aria-label="抽出と復習">
+      <button class="quick-btn primary" id="randomBtn" type="button" aria-label="未実施からランダムに5問"><span id="randomBtnLabel">未実施<br>ランダム5問</span><small id="randomBtnCount"></small></button>
+      <button class="quick-btn" id="reviewTodayBtn" type="button" aria-pressed="false" aria-label="本日間違えた問題から5問"><span>本日の<br>間違い5問</span><small id="reviewTodayCount"></small></button>
+      <button class="quick-btn" id="reviewEverBtn" type="button" aria-pressed="false" aria-label="最後も間違えた問題から5問"><span>最後も<br>間違い5問</span><small id="reviewEverCount"></small></button>
+      <button class="quick-btn" id="reviewDueBtn" type="button" aria-pressed="false" aria-label="忘れた頃の復習から5問"><span>忘れた頃の<br>復習5問</span><small id="reviewDueCount"></small></button>
+      <button class="quick-btn" id="weakBtn" type="button" aria-pressed="false" aria-label="弱点だけの5問を抽出する"><span>弱点だけ<br>5問</span><small id="weakCount"></small></button>
+    </div>
+    <div class="tabs" id="tabs" role="tablist" aria-label="教科"></div>
+  </div>
+
+  <main aria-label="問題">
+    <div class="subject-head">
+      <h2 id="subjectTitle"></h2>
+      <button class="back-btn" id="backToSubjectsBtn" type="button" hidden>教科別に戻る</button>
+      <span class="viewing" id="qViewing"></span>
+    </div>
+    <p class="weak-reason" id="weakReason" hidden></p>
+    <div class="qlist" id="qlist"></div>
+    <button class="reveal-all" id="revealAllBtn" type="button">この教科の解答をすべて見る</button>
+    <p class="score" id="score" hidden aria-live="polite"></p>
+    <div class="nav subject-nav" id="subjectNav" aria-label="教科の移動">
+      <button id="prevSubjectBtn" type="button">← 前の教科</button>
+      <button id="nextSubjectBtn" type="button">次の教科 →</button>
+    </div>
+    <div class="nav">
+      <button id="prevBtn" type="button">← 前の日</button>
+      <button id="todayBtn" type="button">今日へ</button>
+      <button id="nextBtn" type="button">次の日 →</button>
+    </div>
+  </main>
+
+  </div>
+
+  <div class="page" id="pageResults" hidden>
+  <h2 class="page-title">実績</h2>
+  <p class="note-note clamp-text">間違いノートとブックマークからそのまま解き直し、苦手・正解率で弱点を確認できます。カレンダーと週次レポートは、その後に記録として見返せます。</p>
+
+  <section aria-label="間違いノート">
+    <h2 id="notebookTitle">間違いノート</h2>
+    <p class="note-note clamp-text">最後の回答が不正解の問題を、最後に間違えた日の新しい順に並べています。復習で正解すると、ここから消えます。</p>
+    <div class="note-filter" id="notebookFilterBar" hidden>
+      <input class="note-search" id="notebookSearch" type="search" placeholder="キーワードで検索"
+        aria-label="間違いノートをキーワードで検索" autocomplete="off">
+      <select class="note-filter-select" id="notebookFilter" aria-label="間違いノートを教科・分野で絞り込む">
+        <option value="">すべての教科・分野</option>
+      </select>
+    </div>
+    <div class="note-list" id="notebook"></div>
+  </section>
+  <section aria-label="ブックマーク">
+    <h2 id="bookmarkTitle">ブックマーク</h2>
+    <p class="note-note clamp-text">「実施」の問題カードでブックマークを付けた問題が、ここに並びます。</p>
+    <div class="note-list" id="bookmarks"></div>
+  </section>
+  <section aria-label="苦手・正解率">
+    <h2>苦手・正解率</h2>
+    <p class="note-note clamp-text">この端末の回答履歴から集計しています。選択してから解答を見た分だけが対象です。</p>
+    <div class="manage-card"><p class="history-stats manage-stats" id="historyStats"></p></div>
+    <h3 class="weak-head" style="margin-top:20px">教科ごとの正解率（低い順）</h3>
+    <div class="weak-list" id="weakSubjects"></div>
+    <h3 class="weak-head">よく間違える分野（間違えた回数の多い順・上位8件）</h3>
+    <div class="weak-list" id="weakDomains"></div>
+  </section>
+  <section aria-label="カレンダー">
+    <h2>カレンダー</h2>
+    <p class="note-note clamp-text">問題を選択した日が色付きます。日付を押すと、その日の問題を開きます。</p>
+    <div class="manage-card">
+      <div class="cal-head">
+        <button class="cal-nav" id="calPrevBtn" type="button">← 前の月</button>
+        <h3 id="calTitle"></h3>
+        <button class="cal-nav" id="calNextBtn" type="button">次の月 →</button>
+      </div>
+      <div class="cal-grid" id="calGrid"></div>
+      <p class="cal-legend clamp-text">色付き＝実施した日（数字は選択した問題数）／太枠＝今日</p>
+    </div>
+  </section>
+  <section aria-label="週次レポート">
+    <h2>週次レポート</h2>
+    <p class="note-note clamp-text">今週は直近7日間です。前の7日間と比べて、回答数・正解率・教科ごとの様子をまとめています。選択してから解答を見た分だけが対象で、この機能の追加前の復習分は日ごとの記録に残っていないため含まれません。</p>
+    <div class="manage-card">
+      <p class="weekly-range" id="weeklyRange"></p>
+      <div id="weeklyBody"></div>
+    </div>
+  </section>
+  <section aria-label="過去の問題">
+    <h2>過去の問題</h2>
+    <div class="archive" id="archive"></div>
+  </section>
+  <section aria-label="出題テーマ">
+    <h2>出題テーマ</h2>
+    <div class="themes">
+      <div class="theme"><h3>情報</h3><p class="clamp-text">情報社会・情報デザイン・プログラミング・ネットワークとデータ活用の4分野。</p></div>
+      <div class="theme"><h3>英語</h3><p class="clamp-text">リーディングに必要な語彙・文法に加え、短い英文や案内文を読み取る問題と、「聞く」ボタンで英文を読み上げるリスニング風の問題。</p></div>
+      <div class="theme"><h3>数学</h3><p class="clamp-text">数と式・二次関数・三角比・確率・整数・図形の性質など、数学I・Aの範囲から。</p></div>
+      <div class="theme"><h3>数学A</h3><p class="clamp-text">場合の数と確率、図形の性質、整数の性質を中心に、数え上げと証明の考え方を問う問題。</p></div>
+      <div class="theme"><h3>数学Ⅱ</h3><p class="clamp-text">いろいろな式・図形と方程式・三角関数・指数関数と対数関数・微分法と積分法の範囲から。</p></div>
+      <div class="theme"><h3>生物</h3><p class="clamp-text">細胞・遺伝・体内環境・生態系など、生物基礎を中心とした知識と考察。</p></div>
+      <div class="theme"><h3>現代文</h3><p class="clamp-text">評論・小説・実用文の短い文章を読み、主張や心情を捉える問題と、語彙・漢字。</p></div>
+      <div class="theme"><h3>言語文化</h3><p class="clamp-text">古文の単語・文法、漢文の句法、古典文学の基礎知識。</p></div>
+      <div class="theme"><h3>歴史総合</h3><p class="clamp-text">近代化・国際秩序の変化・大衆化・グローバル化を軸に、日本と世界の近現代史。</p></div>
+      <div class="theme"><h3>公共</h3><p class="clamp-text">憲法と政治の仕組み、経済、国際社会、人間と社会の在り方。</p></div>
+    </div>
+  </section>
+
+  </div>
+
+  <div class="page" id="pageSettings" hidden>
+  <h2 class="page-title">設定</h2>
+  <p class="note-note clamp-text">表示の切り替えと、記録の書き出し・読み込み・消去はここで行います。記録はこの端末のブラウザに保存されています。端末を変えるときは、「記録を書き出す」でファイルに保存して、新しい端末で読み込んでください。</p>
+
+  <section aria-label="正解した問題の表示">
+    <h2>正解した問題の表示</h2>
+    <p class="note-note clamp-text">今日分で正解した問題だけが対象です。解説を見たあと次の問題へ移ると消えていきます。不正解の問題や過去の日の問題は消えません。</p>
+    <div class="manage-card">
+      <div class="setting-options" role="group" aria-label="今日正解した問題を次の問題へ移ったときにどうするか">
+        <button class="setting-btn" id="hideCorrectOnBtn" type="button" aria-pressed="true">非表示にする</button>
+        <button class="setting-btn" id="hideCorrectOffBtn" type="button" aria-pressed="false">残したままにする</button>
+      </div>
+    </div>
+  </section>
+
+  <section aria-label="記録の書き出しと読み込み">
+    <h2>記録の書き出し・読み込み</h2>
+    <p class="note-note clamp-text">正解・不正解の履歴、実施した日、ブックマーク、日ごとの選択を1つのファイル（JSON）に書き出します。読み込むと、この端末の記録はファイルの内容に置き換わります。</p>
+    <div class="manage-card">
+      <div class="data-actions">
+        <button class="data-btn" id="exportBtn" type="button">記録を書き出す</button>
+        <button class="data-btn secondary" id="importBtn" type="button">記録を読み込む</button>
+      </div>
+      <input type="file" id="importFile" accept=".json,application/json" hidden>
+      <div class="import-confirm" id="importConfirm" hidden>
+        <p id="importConfirmText"></p>
+        <div class="data-actions">
+          <button class="data-btn" id="importApplyBtn" type="button">読み込む</button>
+          <button class="data-btn secondary" id="importCancelBtn" type="button">やめる</button>
+        </div>
+      </div>
+      <p class="status-line" id="dataStatus" aria-live="polite"></p>
+      <p class="status-line" id="lastExportNote" aria-live="polite"></p>
+      <p class="status-line">記録はこの端末に2か所保存され、片方が消えても復元されます。</p>
+    </div>
+  </section>
+
+  <section aria-label="記録の消去">
+    <h2>記録の消去</h2>
+    <p class="note-note clamp-text">この端末の正解・不正解の履歴、実施した日、ブックマーク、日ごとの選択をすべて消去します。消去した記録は元に戻せません。必要なら、先に上の「記録を書き出す」で保存してください。</p>
+    <div class="manage-card">
+      <div class="data-actions">
+        <button class="data-btn danger" id="clearBtn" type="button">記録を消去する</button>
+      </div>
+      <div class="import-confirm" id="clearConfirm" hidden>
+        <p>この端末の記録をすべて消去します。元に戻せません。よろしいですか？</p>
+        <div class="data-actions">
+          <button class="data-btn danger" id="clearApplyBtn" type="button">消去する</button>
+          <button class="data-btn secondary" id="clearCancelBtn" type="button">やめる</button>
+        </div>
+      </div>
+      <p class="data-status" id="clearStatus" hidden aria-live="polite"></p>
+    </div>
+  </section>
+  </div>
+
+  <footer>
+    <p class="clamp-text">このページの問題は、共通テストの出題形式・範囲に合わせて作成したオリジナル問題です。実際の過去問ではありません。</p>
+  </footer>
+</div>
+
+<nav class="q-rail" id="qRail" aria-label="問題へ移動" hidden>
+  <button type="button" class="q-rail-step q-rail-subjects" id="qRailSubjects" aria-label="教科選択へ戻る">
+    <span id="qRailSubjectsLabel">教科</span><span class="arrow" aria-hidden="true">▴</span>
+  </button>
+  <button type="button" class="q-rail-step" id="qRailPrev" aria-label="前の問題へ">
+    <span class="arrow" aria-hidden="true">↑</span><span>前へ</span>
+  </button>
+  <button type="button" class="q-rail-step q-rail-next" id="qRailNext" aria-label="次の問題へ">
+    <span>次へ</span><span class="arrow" aria-hidden="true">↓</span>
+  </button>
+</nav>
+
+<script>
+"use strict";
+/* 問題データ: d=分野, q=問題文, code=コード(任意), c=選択肢, a=正解の番号(0始まり), e=解説, p=ポイント, audio=読み上げる英文(任意・リスニング) */
+var QUESTIONS = [
+{d:"情報デザイン",q:"2進数 101101 を10進数で表すとどれか。",c:["43","45","47","53"],a:1,
+ e:"各桁の重みは左から32、16、8、4、2、1。1が立っているのは32・8・4・1の桁なので、32+8+4+1=45。",
+ p:"2進→10進は「1の桁の重みの合計」。重みは右端が1で、左へ行くごとに2倍。"},
+{d:"ネットワーク",q:"Webブラウザで「www.example.jp」のようなドメイン名を入力したとき、その名前をIPアドレスに変換する仕組みはどれか。",c:["DHCP","DNS","FTP","SMTP"],a:1,
+ e:"DNS（Domain Name System）は、ドメイン名とIPアドレスを対応付けて変換する仕組み。DHCPはIPアドレスの自動割り当て、FTPはファイル転送、SMTPはメール送信のプロトコル。",
+ p:"DNS＝名前→IPアドレスの変換。「電話帳」のイメージで覚える。"},
+{d:"プログラミング",q:"次のプログラムを実行したとき、表示される値として正しいものはどれか。",
+ code:"x = 0\niを1から5まで1ずつ増やしながら繰り返す:\n    x = x + i * i\nxを表示する",c:["25","45","55","65"],a:2,
+ e:"i=1〜5について i*i を足すので、1+4+9+16+25=55。",
+ p:"繰り返しのトレースは、表を作って i と x の変化を1回ずつ追うのが確実。"},
+{d:"データ活用",q:"あるクラスの小テストの得点が 10、12、13、15、100 であった。極端に大きい値（外れ値）の影響を受けにくい代表値はどれか。",c:["平均値","中央値","合計値","最大値"],a:1,
+ e:"平均値は (10+12+13+15+100)÷5=30 と外れ値に引っ張られる。中央値は並べた真ん中の13で、外れ値の影響を受けにくい。",
+ p:"外れ値があるときは中央値。平均値と中央値の差が大きいと分布が偏っているサイン。"},
+{d:"情報社会",q:"他人の著作物を「引用」として利用できる条件として、適切でないものはどれか。",c:["出典を明示する","引用部分と自分の文章の区別が明確である","自分の文章が主で、引用が従である","出典さえ書けば、著作物の全部をそのまま載せてよい"],a:3,
+ e:"引用には出典明示、主従関係（自分の文章が主）、引用部分の明確な区別などが必要。全部をそのまま載せるのは引用の範囲を超える。",
+ p:"引用の3条件：出典明示・主従関係・区別の明確さ。"},
+{d:"情報デザイン",q:"横2000ピクセル、縦1500ピクセルの画像を、1ピクセルあたり24ビットのカラーで圧縮せずに保存したときのデータ量はおよそどれか。",c:["約0.9MB","約4.5MB","約9MB","約72MB"],a:2,
+ e:"ピクセル数は2000×1500=300万。24ビット=3バイトなので、300万×3=900万バイト≒9MB（1MBを100万バイトとして計算）。",
+ p:"画像容量＝横×縦×1ピクセルのバイト数。ビット→バイトは8で割る。"},
+{d:"プログラミング",q:"A=1、B=0 のとき、論理式 (A OR B) AND (NOT B) の値として正しいものはどれか。",c:["0","1","Aの値による","Bの値による"],a:1,
+ e:"A OR B = 1 OR 0 = 1。NOT B = 1。よって 1 AND 1 = 1。",
+ p:"NOT→AND→ORの順に、かっこの中から計算する。ANDは両方1のときだけ1。"},
+{d:"ネットワーク",q:"HTTPSでWebページを表示するとき、HTTPと比べて追加される主な機能はどれか。",c:["表示速度が必ず速くなる","通信内容の暗号化と接続先の認証","画像が自動で圧縮される","広告が表示されなくなる"],a:1,
+ e:"HTTPSはTLSにより通信を暗号化し、証明書で接続先が本物であることを確認する。盗聴やなりすましを防ぐための仕組み。",
+ p:"HTTPSのSはSecure。鍵マークは「暗号化＋相手の確認」の印。"},
+{d:"情報社会",q:"二要素認証の例として最も適切なものはどれか。",c:["パスワードを2回入力する","パスワードと、スマートフォンに届く確認コードの両方を使う","パスワードを長く複雑にする","IDとパスワードを入力する"],a:1,
+ e:"二要素認証は「知識（パスワード）」「所持（スマホ等）」「生体（指紋等）」のうち異なる2種類を組み合わせる。同じパスワードの再入力やID+パスワードは一要素。",
+ p:"要素は知識・所持・生体の3種。種類が違って初めて「二要素」。"},
+{d:"データ活用",q:"アイスクリームの売上と水の事故の件数には正の相関が見られた。このことから言えることとして正しいものはどれか。",c:["アイスを食べると事故が起きる","事故が増えるとアイスが売れる","気温の高さなど、両方に影響する要因がある可能性がある","相関があれば因果関係も必ずある"],a:2,
+ e:"相関関係があっても因果関係とは限らない。この例では「気温が高い」という共通の要因が両方を増やしていると考えられる。",
+ p:"「相関≠因果」はデータ活用の最重要ポイント。第三の要因を疑う。"},
+{d:"情報デザイン",q:"16進数 2F を10進数で表すとどれか。",c:["31","42","47","215"],a:2,
+ e:"16進数のFは15。2F = 2×16 + 15 = 47。",
+ p:"16進数はA=10、B=11、C=12、D=13、E=14、F=15。色コードでも頻出。"},
+{d:"プログラミング",q:"要素数が1024のソート済み配列に対して二分探索を行うとき、比較回数は最大で何回か。",c:["11回","32回","512回","1024回"],a:0,
+ e:"二分探索は候補を毎回およそ半分にする。候補は最大で1024→512→256→…→2→1と減り、最後の1個との比較まで含めると11回になる。",
+ p:"比較回数はおよそ log2(要素数)+1。要素数が倍になっても回数は約1回増えるだけ。"},
+{d:"ネットワーク",q:"家庭のLANとインターネットなど、異なるネットワーク同士を接続し、パケットの転送先を決める機器はどれか。",c:["ハブ","ルータ","モデム","リピータ"],a:1,
+ e:"ルータはIPアドレスを見て、パケットをどのネットワークへ送るか判断する。異なるネットワークの「玄関口」の役割。",
+ p:"ルータ＝ネットワーク間の案内役。家庭ではWi-Fiルータがその役目。"},
+{d:"情報社会",q:"クリエイティブ・コモンズ・ライセンス「CC BY」が付いた作品の利用として正しいものはどれか。",c:["改変も商用利用もできない","作者名などを表示すれば、改変も商用利用もできる","表示なしで自由に使える","教育目的でのみ使える"],a:1,
+ e:"BYは「表示」を意味し、クレジットを表示すれば改変・商用利用が認められる。NC（非営利）やND（改変禁止）が付くと条件が増える。",
+ p:"CCの記号：BY=表示、NC=非営利、ND=改変禁止、SA=継承。"},
+{d:"データ活用",q:"データベースにおいて、各レコードを一意に特定するために使われる項目はどれか。",c:["主キー","外部キー","インデックス","クエリ"],a:0,
+ e:"主キーはレコードごとに重複しない値を持ち、1件を特定できる。例えば学籍番号や商品コードが主キーになる。",
+ p:"主キー＝重複なし・空欄なし。表同士のつながりには外部キーを使う。"},
+{d:"情報デザイン",q:"圧縮したデータを、元のデータに完全に戻すことができない圧縮方式を使うものはどれか。",c:["PNG形式の画像","ZIP形式のファイル","JPEG形式の画像","FLAC形式の音声"],a:2,
+ e:"通常のJPEGは人間の目に気づきにくい情報を捨てる非可逆圧縮で、元には戻らない。PNG・ZIP・FLACは可逆圧縮。",
+ p:"写真=JPEG（非可逆）、図や文字=PNG（可逆）。用途で使い分ける。"},
+{d:"プログラミング",q:"配列 a = [3, 7, 2, 9] がある。添字が0から始まるとき、a[2] の値はどれか。",c:["7","2","9","3"],a:1,
+ e:"a[0]=3、a[1]=7、a[2]=2、a[3]=9。添字は0から数えるため、a[2]は3番目の要素。",
+ p:"配列の添字は0始まり。「a[2]は3番目」と頭の中で変換する。"},
+{d:"ネットワーク",q:"インターネットで使われるパケット通信の利点として適切なものはどれか。",c:["通信中は回線を占有できる","データを分割して送るため、回線を多くの利用者で共有できる","必ず送信した順序通りに届く","通信相手と直接ケーブルでつながる"],a:1,
+ e:"データをパケットに分割することで、1本の回線を多くの通信で共有でき、混雑や障害の際は別経路を通すこともできる。",
+ p:"パケット＝小包。分割・共有・迂回がキーワード。"},
+{d:"情報社会",q:"フィッシング詐欺への対策として最も適切なものはどれか。",c:["メール内のリンクからすぐにログインする","送信元の表示名が有名企業なら安全と判断する","公式サイトや公式アプリから自分でアクセスして確認する","パスワードをメールで返信して本人確認する"],a:2,
+ e:"メールやSMSのリンクは偽サイトへ誘導する手口が多い。ブックマークや公式アプリから自分で開いて確認するのが安全。",
+ p:"「急がせる文面＋リンク」は危険信号。リンクは踏まず、自分で開く。"},
+{d:"データ活用",q:"ヒストグラムで表すのに最も適しているものはどれか。",c:["時間による気温の変化","得点の分布（各階級の人数）","商品ごとの売上の割合","身長と体重の関係"],a:1,
+ e:"ヒストグラムは、データを階級に分けて度数（人数など）を棒で表し、分布の形を見るグラフ。変化は折れ線、割合は円、関係は散布図が適する。",
+ p:"グラフ選び：分布=ヒストグラム、変化=折れ線、割合=円、関係=散布図。"},
+{d:"情報デザイン",q:"8ビットで表すことができる情報の種類は最大で何通りか。",c:["8通り","64通り","128通り","256通り"],a:3,
+ e:"1ビットで2通り、8ビットでは2の8乗=256通り。1バイト=8ビットで、0〜255の数値を表せる。",
+ p:"nビットで2のn乗通り。8ビット=256、16ビット=65536。"},
+{d:"プログラミング",q:"変数 a=3、b=5 のとき、次の処理の後 a と b の値はどうなるか。",
+ code:"a = a + b\nb = a - b\na = a - b",c:["a=3、b=5","a=5、b=3","a=8、b=3","a=5、b=8"],a:1,
+ e:"a=3+5=8、b=8-5=3、a=8-3=5。結果は a=5、b=3 で、値が入れ替わる。",
+ p:"代入は「右辺を計算して左辺に入れる」。1行ずつ値を書き換えて追う。"},
+{d:"ネットワーク",q:"TCP/IPにおいて、IPの主な役割として正しいものはどれか。",c:["データの誤りを検出して再送する","IPアドレスを使ってパケットを目的地まで届ける","Webページの表示形式を決める","メールを送信する"],a:1,
+ e:"IPはアドレス付けと経路選択（ルーティング）を担う。誤り検出や再送など信頼性の確保はTCPの役割。",
+ p:"IP=届ける、TCP=確実に届ける。役割分担がプロトコルの考え方。"},
+{d:"情報社会",q:"個人情報の取り扱いとして適切でないものはどれか。",c:["利用目的を明らかにして同意を得る","必要最小限の情報だけを集める","集めた情報を、同意なく別の目的に使う","漏えいを防ぐためアクセス制限をかける"],a:2,
+ e:"個人情報は、取得時に示した利用目的の範囲で使うのが原則。目的外利用には本人の同意が必要。",
+ p:"個人情報の原則：目的の明示・最小限の収集・目的外利用の禁止。"},
+{d:"データ活用",q:"全国の高校生の平均身長を調べるため、一部の高校生を無作為に選んで調査する方法はどれか。",c:["全数調査","標本調査","追跡調査","文献調査"],a:1,
+ e:"母集団の一部（標本）を調べて全体を推測するのが標本調査。偏りを避けるため無作為抽出が重要。",
+ p:"全数調査（国勢調査など）と標本調査（世論調査など）の違いを押さえる。"},
+{d:"情報デザイン",q:"ユニバーサルデザインの考え方に沿った情報提示として最も適切なものはどれか。",c:["重要な情報は赤色だけで示す","色に加えて、形や文字でも区別できるようにする","文字はできるだけ小さくして情報を詰め込む","専門用語を多く使って正確に伝える"],a:1,
+ e:"色の見え方は人によって異なるため、色だけに頼らず形・位置・文字も併用すると、誰にでも伝わりやすくなる。",
+ p:"「色だけに頼らない」は情報デザインの頻出ポイント。"},
+{d:"プログラミング",q:"二分探索を使うための前提条件として正しいものはどれか。",c:["データがソート（整列）されている","データの数が偶数である","データがすべて異なる","データが文字列である"],a:0,
+ e:"二分探索は真ん中の値との大小で候補を半分に絞るため、データが昇順または降順に並んでいる必要がある。",
+ p:"線形探索は前提なし、二分探索はソート済みが前提。"},
+{d:"ネットワーク",q:"IoTの例として最も適切なものはどれか。",c:["ネットワークにつながったエアコンを、外出先のスマートフォンから操作する","パソコンで文書を作成する","テレビで録画番組を見る","電卓で計算する"],a:0,
+ e:"IoTは、エアコンなどのモノがネットワークにつながり、遠隔操作やデータのやり取りができる仕組み。温度を測るのがセンサ、調整する側がアクチュエータ。",
+ p:"センサ=測る、アクチュエータ=動かす。モノがネットワークにつながるのがIoT。"},
+{d:"情報社会",q:"AIの学習データに偏りがある場合に起こりうる問題として適切なものはどれか。",c:["処理速度が必ず上がる","特定の属性の人に対して不公平な判定をする可能性がある","データ量が自動で増える","誤りが完全になくなる"],a:1,
+ e:"学習データが偏っていると、AIの判定にも偏り（バイアス）が生じ、不公平な結果を出すことがある。データの質の確認が重要。",
+ p:"AIの判断は学習データ次第。「データの偏り→判定の偏り」。"},
+{d:"データ活用",q:"教師あり学習の説明として正しいものはどれか。",c:["正解ラベル付きのデータで学習し、未知のデータを分類・予測する","正解を与えず、データのグループ分けだけを行う","試行錯誤の報酬で行動を学ぶ","人間がすべてのルールを手作業で書く"],a:0,
+ e:"教師あり学習は「入力と正解」の組で学習し、分類や予測を行う。グループ分けは教師なし学習、報酬による学習は強化学習。",
+ p:"教師あり=正解付き、教師なし=グループ分け、強化学習=報酬。"},
+{d:"情報デザイン",q:"サンプリング周波数44.1kHz、量子化ビット数16ビット、ステレオ（2チャンネル）で1分間録音した音声データの量はおよそどれか。",c:["約1.1MB","約5.3MB","約10.6MB","約21.2MB"],a:2,
+ e:"44100回/秒 × 2バイト × 2チャンネル × 60秒 = 10,584,000バイト ≒ 10.6MB（1MBを100万バイトとして計算）。",
+ p:"音声容量＝周波数×バイト数×チャンネル数×秒数。"},
+{d:"プログラミング",q:"円周率を、乱数を使って点の分布から推定するようなシミュレーションの手法はどれか。",c:["モンテカルロ法","二分探索","線形探索","バブルソート"],a:0,
+ e:"乱数を用いた試行を繰り返して近似解を求める方法がモンテカルロ法。モデル化とシミュレーションの代表例。",
+ p:"乱数で近似＝モンテカルロ法。試行回数を増やすほど精度が上がる。"}
+];
+
+/* 英語・数学・生物は [分野, 問題文, 選択肢, 正解番号, 解説, ポイント, 読み上げる英文(任意)] の形式。
+   英語のリスニング問題は、既存のリーディング問題と同じ位置・選択肢・正解のまま音声形式にしたもの */
+function toQuestions(list){
+  return list.map(function(r){ return {d:r[0],q:r[1],c:r[2],a:r[3],e:r[4],p:r[5],audio:r[6]}; });
+}
+var ENGLISH = toQuestions([
+["リスニング","英文を聞いて、図書館の掲示の内容に合うものはどれか。",["金曜日は図書館が終日閉まる","金曜日期限の本は月曜日に返しても延滞料がかからない","清掃は月曜日に行われる","本の貸出期間が延びる"],1,"金曜は清掃のため17時に閉館し、その日期限の本は月曜返却でも延滞料なしとある。","掲示文は「いつ・何が変わるか・例外」を押さえる。","The school library will close at 5 p.m. on Friday for cleaning. Books due that day can be returned on Monday without a late fee."],
+["語彙","The new bridge will reduce travel time between the two towns. 下線部の意味に最も近いものはどれか。（reduce）",["増やす","減らす","測る","守る"],1,"reduceは「減らす」。新しい橋で移動時間が短くなるという文意。","reduce＝減らす、increase＝増やすは対で覚える。"],
+["文法","空所に入る最も適切なものはどれか。\nShe has lived in Kyoto (　　) 2020.",["for","since","from","until"],1,"2020という時点が続いているのでsince。期間の長さならfor。","since＋時点、for＋期間。"],
+["リスニング","英文を聞いて、空港行きの電車の案内の内容に合うものはどれか。",["空港行きは1時間に1本である","始発は午前5時40分である","終電は午後11時ちょうどである","空港まで20分かかる"],1,"20分間隔で、始発5:40、終電23:20。20分は間隔であって所要時間ではない。","数字が何を表すかを取り違えない。","Trains to the airport leave every 20 minutes. The first train is at 5:40 a.m. and the last at 11:20 p.m."],
+["文法","空所に入る最も適切なものはどれか。\nThis room (　　) every day.",["cleans","is cleaned","cleaning","cleaned yesterday"],1,"部屋は「掃除される」側なので受動態 is cleaned。","主語が動作を受ける側なら be動詞＋過去分詞。"],
+["語彙","Tickets are available online. 下線部の意味に最も近いものはどれか。（available）",["高価な","入手できる","人気のある","無料の"],1,"availableは「利用できる・入手できる」。","available＝手に入る／空いている。"],
+["文法","空所に入る最も適切なものはどれか。\nIf it (　　) tomorrow, we will stay at home.",["rains","will rain","rained yesterday","rain"],0,"未来の条件を表すif節の中では現在形rainsを使う。","時・条件の副詞節では未来でも現在形。"],
+["リスニング","英文を聞いて、メールの内容に合うものはどれか。",["会議は中止になった","会議は金曜日の同じ時刻に変更された","報告書は提出済みである","会議の時刻が早まった"],1,"moved to Friday at the same time＝金曜の同じ時刻へ移動。","moveは「移動する・変更する」。","Our meeting on Thursday has been moved to Friday at the same time. Please bring the report you prepared."],
+["文法","空所に入る最も適切なものはどれか。\nI have a friend (　　) speaks three languages.",["which","who","whom book","what"],1,"先行詞a friend（人）が主語の働きをするのでwho。","人＋主語の関係代名詞はwho。"],
+["文法","空所に入る最も適切なものはどれか。\nThis dictionary is (　　) useful than that one.",["more","most","much","very"],0,"thanがあるので比較級。usefulはmore useful。","長い形容詞の比較級はmore＋原級。"],
+["語彙","The hall can hold approximately 500 people. 下線部の意味に最も近いものはどれか。（approximately）",["ちょうど","およそ","少なくとも","最大で"],1,"approximatelyは「およそ・約」。","about／around／approximatelyは同義。"],
+["文法","空所に入る最も適切なものはどれか。\nHe went to the station (　　) his sister.",["meet","to meet","met","meets"],1,"「会うために」という目的はto不定詞で表す。","目的のto不定詞＝〜するために。"],
+["リスニング","英文を聞いて、売上の変化に合うものはどれか。",["売上は3か月連続で増えた","6月に売上が下がった","7月に売上が下がった","5月に売上が最も低かった"],1,"5月上昇、6月下降、7月再び上昇。","rise／fallの変化の向きを追う。","Sales rose in May, fell in June, and rose again in July."],
+["文法","You (　　) take photos in this museum. It is not allowed. 空所に最も適切なものはどれか。",["must not","don't have to","may","should"],0,"not allowed（禁止）なのでmust not。don't have toは「しなくてよい」。","must not＝禁止、don't have to＝不要。"],
+["語彙","Many students participated in the cleanup activity. 下線部の意味に最も近いものはどれか。（participated in）",["参加した","見学した","企画した","中止した"],0,"participate inは「〜に参加する」。","participate in＝take part in。"],
+["文法","空所に入る最も適切なものはどれか。\n(　　) you ever visited Hokkaido?",["Do","Have","Are","Did yesterday"],1,"経験を尋ねる現在完了 Have you ever 〜? が正しい。","経験の現在完了：Have you ever＋過去分詞？"],
+["リスニング","英文を聞いて、作り方の指示の内容に合うものはどれか。",["卵を最初に入れる","粉と砂糖を混ぜてから卵を加える","焼いてから混ぜる","砂糖は使わない"],1,"first／thenの順序どおり、粉と砂糖の後に卵。","手順文はfirst, then, beforeなどの順序語が鍵。","Mix the flour and sugar first. Then add the eggs and stir well before baking."],
+["文法","空所に入る最も適切なものはどれか。\n(　　) he was tired, he finished his homework.",["Because","Although","So","If"],1,"疲れていた「にもかかわらず」終えたのでAlthough。","although＝〜だけれども（譲歩）。"],
+["語彙","It is necessary to book in advance. 下線部の意味に最も近いものはどれか。（necessary）",["便利な","必要な","難しい","安全な"],1,"necessaryは「必要な」。in advanceは「前もって」。","necessary＝needed。"],
+["文法","空所に入る最も適切なものはどれか。\nDo you know where the station (　　)?",["is","does","it is near","be"],0,"間接疑問では語順が疑問文でなくなる：where the station is。","間接疑問は「疑問詞＋主語＋動詞」の語順。"],
+["リスニング","英文を聞いて、ポスターの内容に合うものはどれか。",["手袋は各自で買う必要がある","昼食は無料で提供される","活動は日曜の夜である","参加には料金がかかる"],1,"手袋は提供され、昼食は無料とある。","provided＝提供される。","Volunteers wanted! Help clean the park on Sunday morning. Gloves will be provided, and lunch is free."],
+["文法","空所に入る最も適切なものはどれか。\nMt. Fuji is the (　　) mountain in Japan.",["high","higher","highest","highly"],2,"the＋最上級＋in Japanで「日本で最も高い」。","最上級には原則theを付ける。"],
+["文法","空所に入る最も適切なものはどれか。\nI (　　) play soccer when I was a child, but now I don't.",["used to","am used to","use to yesterday","was use"],0,"used to＋原形で「以前は〜していた」。","used to＝昔は〜だった（今は違う）。"],
+["語彙","The price of rice has increased this year. 下線部の意味に最も近いものはどれか。（increased）",["下がった","上がった","安定した","決まった"],1,"increaseは「増える・上がる」。","increase⇔decrease（減る）。"],
+["リスニング","英文を聞いて、Tomが遅れた理由はどれか。",["道に迷った","バスに乗り遅れて歩いた","学校が遠くへ移った","時計が壊れていた"],1,"missed the bus＝バスに乗り遅れ、歩いたため10分遅刻。","soの前が原因、後が結果。","Tom missed the bus, so he walked to school and arrived ten minutes late."],
+["文法","空所に入る最も適切なものはどれか。\nI'm looking forward to (　　) you again.",["see","seeing","saw","seen"],1,"look forward toのtoは前置詞なので動名詞seeing。","look forward to＋動名詞。"],
+["文法","空所に入る最も適切なものはどれか。\nNeither of the answers (　　) correct.",["are","is","were","be"],1,"neither of〜は単数扱いでis。","neither／either ofは単数扱い。"],
+["語彙","We must protect the environment for future generations. 下線部の意味に最も近いものはどれか。（environment）",["経済","環境","文化","技術"],1,"environmentは「環境」。","environment＝周りの自然や条件。"],
+["リスニング","英文を聞いて、天気予報の内容に合うものはどれか。",["一日中晴れる","午後は雨の見込みである","傘は不要である","午前中から雨である"],1,"午前は晴れ、午後は雨の見込みで傘を持っていくよう勧めている。","butの後が重要な変化。","It will be sunny in the morning, but rain is expected in the afternoon. Take an umbrella with you."],
+["文法","空所に入る最も適切なものはどれか。\nHe is old (　　) to drive a car.",["enough","too","very","so"],0,"形容詞＋enough＋to不定詞で「〜するのに十分なほど」。","enoughは形容詞の後ろに置く。"],
+["文法","空所に入る最も適切なものはどれか。\nIt was raining heavily. (　　), the game continued.",["Therefore","However","For example","Finally"],1,"大雨でも試合が続いた、という逆接なのでHowever。","however＝しかし、therefore＝そのため。"]
+]);
+
+var MATH = toQuestions([
+["数と式","x² − 5x + 6 を因数分解するとどれか。",["(x−1)(x−6)","(x−2)(x−3)","(x+2)(x+3)","(x−5)(x+1)"],1,"かけて6、足して−5になるのは−2と−3。","因数分解は「かけて定数項、足してxの係数」。"],
+["数と式","方程式 2x + 3 = 11 の解はどれか。",["x=3","x=4","x=5","x=7"],1,"2x=8 より x=4。","移項して係数で割る。"],
+["数と式","√50 を簡単にするとどれか。",["5√2","2√5","25√2","√25"],0,"√50=√(25×2)=5√2。","平方数を取り出す。"],
+["二次関数","y = x² − 4x + 1 の頂点の座標はどれか。",["(2, −3)","(−2, 13)","(4, 1)","(2, 1)"],0,"y=(x−2)²−3 より頂点は(2,−3)。","平方完成で頂点が読める。"],
+["三角比","sin 30° の値はどれか。",["1/2","√3/2","1/√2","√3"],0,"30°-60°-90°の三角形の辺の比は1:2:√3。","sin30°=cos60°=1/2。"],
+["確率","大小2つのさいころを投げて、目の和が7になる確率はどれか。",["1/12","1/6","7/36","1/4"],1,"和が7の組は6通り、全36通りなので6/36=1/6。","さいころ2個は36通りを数える。"],
+["図形の性質","円Oにおいて、弧ABに対する中心角∠AOBが100°のとき、同じ弧ABに対する円周角の大きさはどれか。",["25°","50°","100°","200°"],1,"円周角は同じ弧に対する中心角の半分なので、100°÷2=50°。","円周角＝中心角の半分。"],
+["三角比","三角形ABCで、A=30°、外接円の半径が4のとき、辺BCの長さはどれか。",["2","4","4√3","8"],1,"正弦定理 BC/sinA=2R より BC=2×4×sin30°=8×(1/2)=4。","正弦定理：a/sinA=2R。"],
+["数と式","不等式 3x − 5 > 7 の解はどれか。",["x>2","x>4","x<4","x>12"],1,"3x>12 より x>4。","負の数で割るときだけ不等号が逆転。"],
+["数と式","2³ × 2⁴ の値はどれか。",["2⁷=128","2¹²=4096","64","2⁷=64"],0,"指数法則で2の(3+4)乗=2⁷=128。","かけ算では指数を足す。"],
+["三角比","cos 120° の値はどれか。",["1/2","−1/2","√3/2","−√3/2"],1,"120°は第2象限で、cos120°=−cos60°=−1/2。","鈍角のcosは負になる。"],
+["場合の数","5人から2人の委員を選ぶ選び方は何通りか。",["10通り","20通り","25通り","5通り"],0,"5C2=5×4÷2=10通り。","順序を区別しない＝組合せ。"],
+["場合の数","4人から委員長と副委員長を1人ずつ選ぶ選び方は何通りか。",["6通り","12通り","16通り","24通り"],1,"4P2=4×3=12通り。","役割で区別する＝順列。"],
+["データの分析","データ 4, 6, 9, 11, 10 の平均値はどれか。",["7","8","9","10"],1,"合計40÷5=8。","平均＝合計÷個数。"],
+["データの分析","データ 3, 8, 5, 12, 7 の中央値はどれか。",["5","7","8","12"],1,"並べると3,5,7,8,12で真ん中は7。","中央値は必ず小さい順に並べてから。"],
+["データの分析","データ 2, 4, 6 の分散はどれか。",["2","8/3","4/3","4"],1,"平均4、偏差の2乗は4,0,4。その平均は8/3。","分散＝偏差の2乗の平均。"],
+["二次関数","方程式 x² − 3x − 10 = 0 の解はどれか。",["x=5, −2","x=−5, 2","x=5, 2","x=10, −1"],0,"(x−5)(x+2)=0 より x=5, −2。","因数分解できれば解がすぐ読める。"],
+["数と式","|x − 2| = 3 を満たす x はどれか。",["x=5のみ","x=5, −1","x=−5, 1","x=3, −3"],1,"x−2=3 または x−2=−3 より x=5, −1。","絶対値は±の2通りに分ける。"],
+["三角比","tan 45° の値はどれか。",["0","1","√3","1/√3"],1,"45°の直角二等辺三角形では対辺と隣辺が等しい。","tan45°=1。"],
+["図形の計量","3辺の長さが3, 4, 5の三角形の面積はどれか。",["6","7.5","10","12"],0,"3²+4²=5²で直角三角形。面積=3×4÷2=6。","3:4:5は直角三角形。"],
+["三角比","2辺の長さが3と4で、その間の角が60°の三角形において、残りの1辺の長さはどれか。",["√13","5","√37","7"],0,"余弦定理より、求める辺の2乗=3²+4²−2×3×4×cos60°=9+16−12=13。よって√13。","余弦定理：c²=a²+b²−2ab cosC。"],
+["二次関数","f(x) = 2x² − 3 のとき、f(−2) の値はどれか。",["−11","5","1","13"],1,"2×(−2)²−3=8−3=5。","負の数の2乗は正。"],
+["数と式","80円の品物が92円になった。値上がり率は何%か。",["12%","15%","20%","8%"],1,"増加分12÷もとの80=0.15で15%。","割合は「もとの量」で割る。"],
+["整数の性質","100 を 7 で割った余りはどれか。",["1","2","3","4"],1,"7×14=98、100−98=2。","余りは割る数より小さい。"],
+["整数の性質","36 と 60 の最大公約数はどれか。",["6","12","18","180"],1,"36=2²×3²、60=2²×3×5。共通部分は2²×3=12。","素因数分解の共通部分が最大公約数。"],
+["整数の性質","12 と 18 の最小公倍数はどれか。",["6","24","36","216"],2,"12=2²×3、18=2×3²。最小公倍数は2²×3²=36。","最小公倍数は指数の大きい方を取る。"],
+["確率","硬貨を3回投げて、3回とも表が出る確率はどれか。",["1/3","1/6","1/8","3/8"],2,"(1/2)³=1/8。","独立な試行は確率をかける。"],
+["確率","赤玉3個、白玉2個の袋から玉を1個ずつ2回取り出す（戻さない）。2回とも赤玉の確率はどれか。",["9/25","3/10","3/5","1/2"],1,"3/5×2/4=6/20=3/10。","戻さないときは分母も分子も1減る。"],
+["二次関数","y = −x² + 6x の最大値はどれか。",["3","6","9","12"],2,"y=−(x−3)²+9 より最大値は9。","上に凸なら頂点が最大。"],
+["三角比","θが鋭角で sinθ = 3/5 のとき、cosθ の値はどれか。",["2/5","4/5","3/4","5/4"],1,"sin²θ+cos²θ=1 より cos²θ=16/25、cosθ=4/5。","sin²+cos²=1は最重要公式。"],
+["データの分析","相関係数の値としてあり得ないものはどれか。",["−0.8","0","0.95","1.2"],3,"相関係数は−1以上1以下の値をとる。1.2はあり得ない。","相関係数が±1に近いほど直線的な関係が強い。"],
+["集合","全体集合U={1,2,3,4,5,6}、A={1,2,3,4}、B={3,4,5} のとき、A∩B はどれか。",["{3,4}","{1,2,5}","{1,2,3,4,5}","{6}"],0,"両方に共通する要素は3と4。","∩は共通部分、∪は和集合。"],
+["集合と命題","命題「x>2 ならば x²>4」の対偶はどれか。",["x²>4 ならば x>2","x≦2 ならば x²≦4","x²≦4 ならば x≦2","x>2 ならば x²≦4"],2,"対偶は、仮定と結論を入れ替えて両方を否定する。「x²≦4 ならば x≦2」。","対偶は元の命題と真偽が一致する。"]
+]);
+
+var BIOLOGY = toQuestions([
+["細胞","細胞の中で、呼吸によりATPを多くつくる細胞小器官はどれか。",["葉緑体","ミトコンドリア","液胞","ゴルジ体"],1,"ミトコンドリアで有機物を分解し、ATPを合成する。","ミトコンドリア＝呼吸とATP、葉緑体＝光合成。"],
+["植物の働き","光合成でつくられる物質の組み合わせとして正しいものはどれか。",["水と二酸化炭素","有機物と酸素","酸素と二酸化炭素","有機物と窒素"],1,"二酸化炭素と水から有機物と酸素がつくられる。","光合成は呼吸のほぼ逆の反応。"],
+["遺伝情報","DNAの塩基の相補性として正しい組み合わせはどれか。",["AとC","AとT","GとT","AとG"],1,"AはTと、GはCと水素結合で対をつくる。","A-T、G-Cの2組だけ。"],
+["生殖と発生","減数分裂によって生じる生殖細胞の染色体数は、体細胞と比べてどうなるか。",["2倍になる","同じである","半分になる","4分の1になる"],2,"減数分裂で染色体数が半減し、受精で元に戻る。","半減→受精で回復、が有性生殖の要点。"],
+["代謝","酵素を高温にさらすと働きを失う主な理由はどれか。",["基質が増えるため","タンパク質の立体構造が壊れるため","pHが下がるため","水が増えるため"],1,"多くの酵素はタンパク質で、熱で変性して立体構造が崩れる。","酵素には最適温度・最適pHがある。"],
+["体内環境","血糖値を下げる働きをもつホルモンはどれか。",["グルカゴン","アドレナリン","インスリン","チロキシン"],2,"すい臓のランゲルハンス島B細胞から分泌されるインスリンが血糖値を下げる。","血糖値を下げるホルモンはインスリン、上げるのはグルカゴンなど。"],
+["体内環境","体内の環境を一定に保とうとする性質を何というか。",["恒常性（ホメオスタシス）","適応","進化","変異"],0,"体温や血糖値などを一定範囲に保つ性質が恒常性。","ホメオスタシス＝体内環境の維持。"],
+["生態系","生態系において、光合成で有機物をつくる生物を何というか。",["消費者","分解者","生産者","捕食者"],2,"植物などの生産者が有機物の出発点になる。","生産者→消費者→分解者の流れ。"],
+["生態系","食物連鎖の上位の生物ほど、利用できるエネルギーが少なくなる主な理由はどれか。",["呼吸などでエネルギーが失われるため","太陽光が届かないため","水が不足するため","個体数が増えるため"],0,"各段階で呼吸や排泄などによりエネルギーが失われる。","エネルギーは一方向に流れ、循環しない。"],
+["進化","自然選択の説明として正しいものはどれか。",["生物が意志で形質を変える","環境に適した形質をもつ個体が残りやすい","すべての個体が同じように子を残す","獲得した形質がそのまま遺伝する"],1,"環境に適した変異をもつ個体が生存・繁殖しやすい。","変異＋選択が進化の仕組み。"],
+["遺伝","遺伝子型Aaどうしを交配したとき、劣性形質（aa）が現れる割合はどれか。",["1/2","1/4","3/4","1/8"],1,"Aa×AaではAA:Aa:aa=1:2:1で、aaは1/4。","分離の法則で表を描くと確実。"],
+["神経","シナプスで情報を伝える物質はどれか。",["ホルモン","神経伝達物質","酵素","抗体"],1,"シナプス間隙では神経伝達物質が情報を伝える。","軸索内は電気信号、シナプスでは化学物質。"],
+["免疫","ワクチン接種で得られる免疫の仕組みとして正しいものはどれか。",["病原体を直接殺す薬が体内に残る","記憶細胞ができ、再感染時にすばやく抗体をつくる","体温が上がって病原体を防ぐ","白血球が減って反応しなくなる"],1,"抗原を記憶した細胞が残り、次回すばやく大量の抗体をつくる。","二次応答は速くて強い。"],
+["植物の働き","葉の気孔の開閉を調節する細胞はどれか。",["表皮細胞","孔辺細胞","柵状組織","道管"],1,"孔辺細胞の膨圧の変化で気孔が開閉する。","蒸散とガス交換は気孔が窓口。"],
+["代謝","好気呼吸の主な反応の場はどこか。",["細胞質基質のみ","ミトコンドリア","核","液胞"],1,"解糖系の後にミトコンドリアで多くのATPがつくられる。","好気呼吸は嫌気呼吸よりATPが多い。"],
+["遺伝情報","タンパク質の合成（翻訳）が行われる場所はどれか。",["核","リボソーム","ゴルジ体","細胞壁"],1,"mRNAの情報に基づきリボソームでアミノ酸がつながる。","転写は核、翻訳はリボソーム。"],
+["細胞","細胞膜の性質として正しいものはどれか。",["すべての物質を自由に通す","物質によって通しやすさが異なる（選択的透過性）","水だけを通す","タンパク質を含まない"],1,"細胞膜はリン脂質とタンパク質からなり、物質の出入りを選別する。","選択的透過性が細胞膜のキーワード。"],
+["細胞","濃度の高い食塩水に植物細胞を入れると起こる現象はどれか。",["膨圧で破裂する","原形質分離が起こる","光合成が速くなる","細胞分裂が始まる"],1,"水が細胞外へ出て、細胞膜が細胞壁から離れる原形質分離が起こる。","水は溶質の濃度が低い方から高い方へ移動する。"],
+["細胞分裂","体細胞分裂の前にDNAが複製される時期はどれか。",["前期","中期","間期のS期","終期"],2,"間期のS期にDNAが複製され、その後分裂期に入る。","細胞周期：G1→S→G2→M期。"],
+["植物の働き","植物が光の方向へ曲がる屈光性に主に関わる植物ホルモンはどれか。",["エチレン","オーキシン","アブシシン酸","ジベレリン"],1,"オーキシンが光と反対側に集まり、伸長を促して曲がる。","オーキシン＝成長促進。"],
+["体内環境","腎臓で、血液から尿素などの老廃物をこし取る構造はどれか。",["ぼうこう","糸球体（腎小体）","肝臓","肺胞"],1,"糸球体で血液がろ過され、原尿がつくられる。","ろ過は糸球体、再吸収は細尿管。"],
+["体内環境","肝臓の働きとして当てはまらないものはどれか。",["グリコーゲンの貯蔵","有害物質の解毒","尿素の合成","インスリンの分泌"],3,"インスリンはすい臓から分泌される。肝臓は貯蔵・解毒・尿素合成などを担う。","肝臓は「化学工場」。"],
+["生態系","外来生物が生態系に与える影響として問題になるものはどれか。",["在来種を捕食したり競合したりして減らす","必ず生物多様性を高める","食物連鎖を安定させる","土壌を必ず豊かにする"],0,"天敵がいない場合などに増え、在来種を圧迫することがある。","外来生物問題は生物多様性の保全とセット。"],
+["生態系","炭素循環において、生物の遺骸を分解して二酸化炭素を大気へ戻すのは主にどれか。",["生産者","分解者（菌類・細菌）","捕食者","植物の根"],1,"分解者の呼吸により炭素が二酸化炭素として戻る。","物質は循環し、エネルギーは流れる。"],
+["消化","だ液に含まれるアミラーゼが分解する物質はどれか。",["タンパク質","脂肪","デンプン","DNA"],2,"アミラーゼはデンプンをマルトースなどに分解する。","酵素ごとに基質が決まっている（基質特異性）。"],
+["循環","肺動脈を流れる血液の特徴として正しいものはどれか。",["酸素を多く含む動脈血","二酸化炭素を多く含む静脈血","栄養分を含まない","白血球を含まない"],1,"肺動脈は心臓から肺へ静脈血を運ぶ例外的な血管。","血管の名前は流れる向きで決まる。"],
+["呼吸","肺胞でガス交換が行われる仕組みとして正しいものはどれか。",["能動輸送","拡散","浸透","ろ過"],1,"濃度差による拡散で酸素と二酸化炭素が移動する。","肺胞は表面積が大きく壁が薄い。"],
+["遺伝情報","ヒトの体細胞に含まれる染色体の数は通常いくつか。",["23本","46本","44本","92本"],1,"常染色体44本＋性染色体2本の計46本。","生殖細胞では半分の23本。"],
+["生態系","遷移の初期に現れる、岩場などでも生育できる生物を何というか。",["極相種","先駆種（パイオニア種）","外来種","絶滅危惧種"],1,"地衣類やコケなどの先駆種が土壌形成のきっかけになる。","一次遷移は先駆種から始まる。"],
+["生態系","マメ科植物の根に共生し、窒素固定を行う細菌はどれか。",["乳酸菌","根粒菌","大腸菌","酵母"],1,"根粒菌が大気中の窒素をアンモニウムイオンなどに変える。","窒素固定は植物にできない働き。"],
+["免疫","抗体をつくる細胞はどれか。",["赤血球","B細胞から分化した形質細胞","血小板","神経細胞"],1,"B細胞が形質細胞に分化して抗体を分泌する。","体液性免疫＝抗体、細胞性免疫＝キラーT細胞。"]
+]);
+
+var MODERN = toQuestions([
+["評論読解","次の文章で筆者が述べていることとして最も適切なものはどれか。\n「私たちは考えがまとまってから言葉にするのではない。むしろ言葉にしようとする過程で、考えそのものが形をとっていく。だから書くことは、考えを記録する作業であると同時に、考える作業そのものである。」",["書くことは考えることと切り離せない","考えは言葉がなくても完成している","書く目的は記録することだけである","話すことより書くことの方が常に優れている"],0,"言葉にする過程で考えが形をとるので、書くことは考える作業そのものだと述べている。","「〜ではなく、むしろ〜」は筆者の主張が後半に来る合図。"],
+["小説読解","次の場面から読み取れる彼の心情として最も適切なものはどれか。\n「彼は謝罪の手紙を何度も読み返した。返事は書かなかったが、手紙を捨てることもできず、引き出しの奥にしまった。」",["すっかり許して、もう気にしていない","許しきれない一方で、関係を断ち切ることもできない","手紙の内容にまったく関心がない","すぐに返事を書くつもりでいる"],1,"返事を書かないことと捨てられないことの両方から、複雑な心情が読み取れる。","小説では行動の矛盾に心情が表れる。"],
+["実用文","次の案内の内容に合うものはどれか。\n「市立図書館は、蔵書点検のため6月3日から6月7日まで休館します。返却期限がこの期間に当たる本は、6月10日まで返却できます。」",["図書館は6月10日まで休館する","6月5日が返却期限の本は、6月10日まで返却できる","休館中も本を借りることができる","返却期限はすべての本について延びる"],1,"休館期間に期限が当たる本だけ、6月10日まで返却できるとある。","実用文は「対象」と「条件」の範囲を正確に読む。"],
+["語彙","「彼はしばらく逡巡した末に、申し出を断った。」下線部「逡巡」の意味として最も適切なものはどれか。",["ためらうこと","怒ること","急ぐこと","喜ぶこと"],0,"逡巡は、決めかねてためらうこと。","逡巡＝ためらい。文脈の「末に」も手がかり。"],
+["漢字","「将来を憂慮する」の「憂慮」の読みとして正しいものはどれか。",["ゆうりょう","ゆうりょ","うれりょ","ゆうろ"],1,"憂慮は「ゆうりょ」と読む。心配すること。","慮は「りょ」。配慮・考慮も同じ読み。"],
+["評論読解","次の文章の主張として最も適切なものはどれか。\n「情報が増えるほど判断が正確になるとは限らない。重要なのは量ではなく、目的に照らして必要な情報を選び取ることである。」",["情報は多ければ多いほどよい","判断には情報の量より選び方が重要である","情報は集めない方が判断を誤らない","目的は判断に影響しない"],1,"量ではなく、目的に合った情報を選ぶことが重要だと述べている。","「AではなくB」の形ではBが主張。"],
+["表現","擬人法が使われている文はどれか。",["風が木々を揺らして、楽しそうに笑った","彼は風のように速く走った","心臓がどきどきと音を立てた","雨が静かに降り出した"],0,"風が「笑う」という人間の動作で表されている。","擬人法＝人間でないものを人間のように表す。"],
+["小説読解","「私はその知らせを聞いて、しばらく言葉を失った。母の顔を見るのが怖かった。」この文章の語り手について正しいものはどれか。",["語り手は主人公とは別の人物である","語り手は主人公自身である","語り手はすべての登場人物の心を知っている","語り手は登場しない"],1,"「私」が自分の体験と心情を語る一人称の語りである。","一人称では語り手の見た範囲しか分からない。"],
+["評論読解","次の文章の主張として最も適切なものはどれか。\n「伝統は、変わらないことによって守られるのではない。時代ごとに受け継ぐ人々がその意味を捉え直すことで、生き続けるのである。」",["伝統は一切変えてはならない","伝統は意味を捉え直しながら受け継がれる","伝統は古いほど価値が高い","伝統は新しい世代には不要である"],1,"不変であることではなく、意味の捉え直しによって伝統が生き続けると述べている。","常識的な見方を否定して新しい見方を示す形に注意。"],
+["実用文","ある催しの来場者は、2022年が800人、2023年が1000人、2024年が900人であった。内容に合うものはどれか。",["来場者は毎年増え続けている","2024年の来場者は前年より減ったが、2022年よりは多い","2023年の来場者が最も少ない","2024年の来場者は2022年より少ない"],1,"2024年は1000人から900人に減ったが、2022年の800人よりは多い。","数値の比較は「何と比べてか」を確認する。"],
+["語彙","「努力の帰結として、彼は目標を達成した。」下線部「帰結」の意味として最も適切なものはどれか。",["原因","過程","結果として生じる結末","目標"],2,"帰結は、物事の終わりに生じる結果・結末。","帰結＝結末。原因とは逆向きの言葉。"],
+["漢字","「危険をかいひする」の「かいひ」を漢字で書いたものとして正しいものはどれか。",["開避","回避","戒避","快避"],1,"避けることは「回避」と書く。","回は「まわる・さける」、避は「さける」。"],
+["評論読解","次の文章の主張として最も適切なものはどれか。\n「小説を読むとき、私たちは描かれていない表情や声を想像で補う。その働きは、現実の他者の立場を考える力にもつながっていく。」",["小説は現実と無関係である","想像で補う読みが、他者を理解する力を育てる","小説はすべてを詳しく描くべきである","想像は読書の妨げになる"],1,"描かれていない部分を想像で補うことが、他者の立場を考える力につながると述べている。","「〜にもつながる」で主張が広がる形。"],
+["小説読解","「駅を出ると雨が強くなっていた。彼は傘を開かず、しばらく空を見上げた。」この描写から読み取れる彼の様子として最も適切なものはどれか。",["雨を楽しんで遊んでいる","何かを考え込み、ためらっている","急いで帰ろうとしている","傘を忘れたことに気づいていない"],1,"傘を開かずに立ち止まって空を見上げる様子に、考え込む様子が表れている。","情景描写は登場人物の心情と結びつけて読む。"],
+["接続語","空欄に入る最も適切な接続語はどれか。\n「この方法は手間がかかる。（　　）、正確さでは他に代えがたい。」",["だから","しかし","たとえば","つまり"],1,"前半の欠点と後半の長所が対立するので逆接の「しかし」が入る。","接続語は前後の論理関係で決める。"],
+["指示語","「彼は新しい計画を提案した。それは費用を半分に抑えるものだった。」下線部「それ」が指すものはどれか。",["彼","新しい計画","費用","提案する行為"],1,"「それ」は直前に出た「新しい計画」を指している。","指示語は原則として直前の内容を受ける。"],
+["評論読解","次の文章の主張として最も適切なものはどれか。\n「技術的に可能であることは、それを実行してよい理由にはならない。影響を受ける人々への配慮が欠かせない。」",["技術は常に進歩させるべきである","できることと、してよいことは別である","配慮よりも技術の発展が優先される","影響を受ける人は考えなくてよい"],1,"可能であることと許されることは別だと述べている。","「できる」と「すべき」の区別は評論の定番テーマ。"],
+["実用文","次の案内の内容に合うものはどれか。\n「割引は、平日に限り、会員証を提示した人に適用されます。」",["土曜日でも会員証があれば割引される","平日でも会員証がなければ割引されない","会員証があればいつでも割引される","平日は誰でも割引される"],1,"割引の条件は「平日」と「会員証の提示」の両方である。","「〜に限り」は条件を限定する表現。"],
+["語彙","「その変化は顕著であった。」下線部「顕著」の意味として最も適切なものはどれか。",["わずかであること","はっきりと目立つこと","急であること","好ましいこと"],1,"顕著は、はっきり目立つさま。","顕著＝目立ってはっきりしている。"],
+["漢字","「不公平を是正する」の「是正」の読みとして正しいものはどれか。",["ぜせい","しせい","ぜしょう","ていせい"],0,"是正は「ぜせい」と読む。悪いところを正すこと。","是は「ぜ」。是非（ぜひ）も同じ。"],
+["評論読解","次の文章の主張として最も適切なものはどれか。\n「他言語に訳しにくい言葉があるのは、その言葉が、その土地の生活や自然と結びついた独自の見方を含んでいるからである。」",["翻訳は不可能である","言葉には文化に根ざした見方が含まれている","すべての言葉は一対一で訳せる","生活や自然は言葉に影響しない"],1,"訳しにくさの理由として、言葉に含まれる独自の見方を挙げている。","「〜のは、〜からである」は理由を述べる形。"],
+["小説読解","「『大丈夫』と笑って、彼女は重い荷物を一人で抱え直した。助けを求める声は、最後までなかった。」彼女の人物像として最も適切なものはどれか。",["人に頼ることを好む","つらくても人に頼らず抱え込む傾向がある","荷物を持つことが得意である","笑うことが好きである"],1,"重い荷物を一人で抱え、助けを求めない様子から読み取れる。","会話と行動の両方から人物像を捉える。"],
+["表現","倒置法が使われている文はどれか。",["帰ってきた、彼はようやく。","彼はようやく帰ってきた。","彼は速く走った。","彼は何度も振り返った。"],0,"通常の語順を入れ替え、「彼は」が後ろに置かれている。","倒置法＝語順を入れ替えて強調する。"],
+["評論読解","次の文章の主張として最も適切なものはどれか。\n「多数決は決定の方法であって、少数意見が無価値だという意味ではない。異なる意見を聞くことが、決定の質を高める。」",["多数決で決めれば議論は不要である","少数意見を聞くことも決定の質を高める","少数意見が常に正しい","決定は全員一致でなければならない"],1,"多数決の意味を限定し、少数意見を聞く重要性を述べている。","「Aであって、Bではない」は誤解を正す形。"],
+["実用文","部活動への参加率は、1年生が70%、2年生が65%、3年生が40%であった。内容に合うものはどれか。",["2年生の参加率が最も高い","3年生の参加率が最も低い","1年生と3年生の参加率は同じである","参加率は学年が上がるほど高くなる"],1,"70%、65%、40%のうち最も低いのは3年生の40%である。","表や数値は大小関係をそのまま読む。"],
+["語彙","「その結果は、計画の見直しを示唆している。」下線部「示唆」の意味として最も適切なものはどれか。",["強く命令すること","それとなく示すこと","はっきり証明すること","否定すること"],1,"示唆は、それとなく示すこと。","示唆＝ほのめかす。断定ではない。"],
+["漢字","「脆弱な基盤」の「脆弱」の読みとして正しいものはどれか。",["ぜいじゃく","きじゃく","ぜいきょう","さいじゃく"],0,"脆弱は「ぜいじゃく」と読む。もろくて弱いこと。","脆は「ぜい」。脆弱は頻出の読み。"],
+["評論読解","次の文章の主張として最も適切なものはどれか。\n「ごみを減らす個人の工夫は大切だが、製品の設計や回収の仕組みが変わらなければ、その効果には限界がある。」",["個人の工夫だけで十分である","個人の工夫に加え、社会の仕組みの変化も必要である","仕組みが変われば個人の工夫は不要である","ごみを減らす必要はない"],1,"個人の努力を認めつつ、仕組みの変化の必要性を述べている。","「〜は大切だが」は譲歩で、主張は後半にある。"],
+["小説読解","「初めは失敗を人のせいにしていた彼が、最後には自分の準備不足を認めて謝った。」彼の変化として最も適切なものはどれか。",["失敗を恐れるようになった","自分の責任を引き受けるようになった","人に謝ることが得意になった","準備をしなくなった"],1,"人のせいにすることから、自分の責任を認めることへ変わっている。","物語の前後で人物の何が変わったかを比べる。"],
+["評論読解","次の文章の要約として最も適切なものはどれか。\n「速く読む技術は便利だが、文章の前提や根拠を確かめる読み方がなければ、誤った情報にも流されやすい。」",["速読は身につけるべきでない","速さだけでなく、根拠を確かめる読み方が必要である","情報はすべて誤っている","根拠を確かめれば速く読める"],1,"速読の便利さを認めつつ、根拠を確かめる読み方の必要性を述べている。","要約は譲歩と主張の両方を含むものを選ぶ。"],
+["語彙","「その技術は一朝一夕には身につかない。」下線部「一朝一夕」の意味として最も適切なものはどれか。",["朝と夕方","短い期間","長い年月","毎日"],1,"一朝一夕は、ごく短い期間のこと。","一朝一夕＝わずかな時間。"],
+["評論読解","次の文章の主張として最も適切なものはどれか。\n「学ぶことは、答えを増やすことだけではない。何を問うべきかを見つけることで、見える世界そのものが変わっていく。」",["学ぶとは答えを覚えることである","問いを見つけることも学びの重要な働きである","答えは必要ない","世界は学んでも変わらない"],1,"答えを増やすだけでなく、問いを見つけることの重要性を述べている。","「〜だけではない」は範囲を広げる表現。"]
+]);
+
+var LANGUAGE_CULTURE = toQuestions([
+["古文単語","古語「あはれ」の意味として最も適切なものはどれか。",["しみじみとした感動","怒り","おかしさ","恐ろしさ"],0,"あはれは、しみじみと心にしみる感動を表す。","あはれ＝しみじみ、をかし＝趣がある。"],
+["古文単語","古語「をかし」の意味として最も適切なものはどれか。",["悲しい","趣がある・美しい","うるさい","珍しくない"],1,"をかしは、趣がある、美しい、興味深いという意味。","枕草子の「をかし」は明るい美しさ。"],
+["古文文法","「昔、男ありけり。」の「けり」の働きとして正しいものはどれか。",["推量","過去","打消","使役"],1,"けりは過去や詠嘆を表す助動詞で、ここでは物語の過去を表す。","けり＝過去・詠嘆、き＝直接体験の過去。"],
+["古文文法","係助詞「こそ」を受けた文の結びの活用形はどれか。",["終止形","連体形","已然形","未然形"],2,"「こそ」は已然形で結ぶ。これを係り結びという。","ぞ・なむ・や・か→連体形、こそ→已然形。"],
+["漢文句法","漢文「不見山」の読みとして正しいものはどれか。",["山を見ず","見ざる山","山は見えず","見ない山"],0,"不は否定を表し、「山を見ず」と返って読む。","否定の「不」は「〜ず」と読む。"],
+["漢文句法","再読文字「未」の読み方として正しいものはどれか。",["いまだ〜ず","すでに〜す","まさに〜べし","あに〜や"],0,"未は「いまだ」と読んでから「〜ず」と再読する。","未＝いまだ〜ず、将＝まさに〜べし。"],
+["古文単語","古語「いと」の意味として最も適切なものはどれか。",["少し","たいへん・とても","決して","すぐに"],1,"いとは程度が甚だしいことを表し、「たいへん」の意味。","いと＝とても。いとをかし＝たいへん趣がある。"],
+["古文単語","古語「やうやう」の意味として最も適切なものはどれか。",["だんだん","突然","やっと","しきりに"],0,"やうやうは、次第に、だんだんという意味。","やうやう白くなりゆく山際（枕草子）。"],
+["古文文法","「いざ、行かむ。」の「む」の意味として最も適切なものはどれか。",["意志","過去","受身","尊敬"],0,"自分の行動について述べる「む」は意志を表す。","む＝意志・推量・勧誘など。主語で見分ける。"],
+["古文文法","「給ふ」が表す敬意の種類として正しいものはどれか。",["謙譲","尊敬","丁寧","受身"],1,"給ふは、動作主を高める尊敬語である。","給ふ＝尊敬、奉る＝謙譲。"],
+["漢文句法","漢文「使人学」の読みとして正しいものはどれか。",["人をして学ばしむ","人は学ぶを使う","人に学ぶを使ふ","学ぶ人を使ふ"],0,"使は使役を表し、「〜をして〜しむ」と読む。","使役の句形：使＋人＋動詞。"],
+["漢文句法","漢文「見笑於人」の意味として正しいものはどれか。",["人に笑われる","人を見て笑う","人を笑わせる","人に笑いかける"],0,"見は受身を表し、「人に笑われる」の意味になる。","見＋動詞＝〜される（受身）。"],
+["古文単語","古語「つとめて」の意味として最も適切なものはどれか。",["夕方","早朝","真夜中","昼過ぎ"],1,"つとめては早朝、翌朝の意味。","つとめて＝早朝。現代語の「努めて」とは別。"],
+["古文単語","古語「おどろく」の意味として最も適切なものはどれか。",["驚く","目を覚ます","起き上がって走る","怒る"],1,"古語のおどろくは、目を覚ますという意味で使われる。","おどろく＝目覚める。現代語とのずれに注意。"],
+["古文文法","助動詞「らむ」が表す意味として正しいものはどれか。",["過去の推量","現在の推量","未来の推量","打消の推量"],1,"らむは、目に見えない現在の様子を推量する。","らむ＝現在の推量、けむ＝過去の推量。"],
+["古文文法","係助詞「ぞ」「なむ」「や」「か」を受けた文の結びの活用形はどれか。",["已然形","連体形","終止形","命令形"],1,"ぞ・なむ・や・かは連体形で結ぶ。","こそだけが已然形、他は連体形。"],
+["漢文句法","漢文「無人」の読みとして正しいものはどれか。",["人なし","人を無くす","無き人","人無かるべし"],0,"無は「なし」と読み、存在しないことを表す。","無＝なし、有＝あり。"],
+["漢文句法","疑問を表す漢字「何」の読みとして適切なものはどれか。",["なんぞ・なに","いまだ","すでに","まさに"],0,"何は疑問を表し、「なんぞ」「なに」と読む。","何＝なに・なんぞ。疑問の句形で頻出。"],
+["文学史","『源氏物語』の作者は誰か。",["清少納言","紫式部","和泉式部","小野小町"],1,"源氏物語は平安時代に紫式部が書いた長編物語。","源氏物語＝紫式部、枕草子＝清少納言。"],
+["文学史","『枕草子』の作者とジャンルの組み合わせとして正しいものはどれか。",["紫式部・物語","清少納言・随筆","吉田兼好・随筆","鴨長明・日記"],1,"枕草子は清少納言の随筆で、春はあけぼので始まる。","三大随筆：枕草子・方丈記・徒然草。"],
+["文学史","『平家物語』について正しいものはどれか。",["平安貴族の恋愛を描いた物語である","平家の盛衰を描いた軍記物語である","江戸時代の俳諧紀行である","漢文で書かれた歴史書である"],1,"平家物語は平家の栄華と没落を描いた軍記物語で、琵琶法師によって語られた。","諸行無常の響きあり、で始まる。"],
+["文学史","『徒然草』の作者は誰か。",["鴨長明","吉田兼好","松尾芭蕉","紀貫之"],1,"徒然草は鎌倉時代末期に吉田兼好が書いた随筆。","徒然草＝吉田兼好、方丈記＝鴨長明。"],
+["古文単語","古語「あさまし」の意味として最も適切なものはどれか。",["うれしい","驚きあきれる・情けない","美しい","静かである"],1,"あさましは、驚きあきれる、情けないという意味。","あさまし＝あきれるほど情けない。"],
+["古文単語","「子をかなしと思ふ。」の「かなし」の意味として最も適切なものはどれか。",["悲しい","いとしい・かわいい","憎らしい","心配である"],1,"古語のかなしは、いとしい、かわいいという意味でも使われる。","かなし＝いとしい。文脈で見分ける。"],
+["古文文法","「明日は雨なるべし。」の「べし」の意味として最も適切なものはどれか。",["命令","推量","過去","願望"],1,"天気についての予測なので、べしは推量を表す。","べし＝推量・当然・命令など。文脈で判断。"],
+["古文文法","動詞「思ふ」の活用の種類として正しいものはどれか。",["四段活用","上一段活用","下二段活用","カ行変格活用"],0,"思ふはハ行四段活用で、未然形は「思は」となる。","思は・思ひ・思ふ・思ふ・思へ・思へ。"],
+["漢文句法","漢文「雖貧」の読みとして正しいものはどれか。",["貧しといへども","貧しきを雖ふ","貧しかるべし","貧しからず"],0,"雖は逆接を表し、「〜といへども」と読む。","雖＝いへども（〜であるけれども）。"],
+["漢文句法","漢文の「於」について正しいものはどれか。",["常に「おいて」と読む","置き字として読まないことが多い","否定を表す","疑問を表す"],1,"於は置き字で、読まないことが多い。場所や対象を示す。","置き字の代表は於・于・乎など。"],
+["古文単語","古語「心もとなし」の意味として最も適切なものはどれか。",["心が強い","不安だ・待ち遠しい","心が広い","気持ちがよい"],1,"心もとなしは、不安である、待ち遠しいという意味。","心もとなし＝落ち着かない・待ち遠しい。"],
+["漢詩","五言絶句の形式として正しいものはどれか。",["五字の句が四句","七字の句が四句","五字の句が八句","七字の句が八句"],0,"五言絶句は、一句五字で四句からなる漢詩。","絶句＝四句、律詩＝八句。"],
+["和歌","枕詞「たらちねの」がかかる言葉として正しいものはどれか。",["山","母","海","月"],1,"たらちねのは「母」にかかる枕詞である。","たらちねの母、あしひきの山。"],
+["文学史","『おくのほそ道』の作者は誰か。",["小林一茶","松尾芭蕉","与謝蕪村","正岡子規"],1,"おくのほそ道は松尾芭蕉の俳諧紀行文である。","芭蕉＝おくのほそ道。夏草や兵どもが夢の跡。"]
+]);
+
+var HISTORY = toQuestions([
+["近代化","18世紀後半にイギリスで始まった産業革命を支えた動力として最も適切なものはどれか。",["蒸気機関","原子力","石油エンジン","電動モーター"],0,"蒸気機関の改良により、工場制機械工業が発展した。","産業革命＝蒸気機関と工場制機械工業。"],
+["近代化","アメリカ独立宣言が出された年はどれか。",["1688年","1776年","1789年","1861年"],1,"1776年にアメリカ独立宣言が発表された。","1776年アメリカ独立、1789年フランス革命。"],
+["近代化","1789年にフランスで出された、人間の自由と平等をうたった宣言はどれか。",["独立宣言","人権宣言","ポツダム宣言","世界人権宣言"],1,"フランス革命の中で人権宣言が出され、自由・平等・国民主権がうたわれた。","人権宣言＝1789年フランス。"],
+["近代化","1871年に日本で行われ、藩を廃止して県を置いた改革はどれか。",["版籍奉還","廃藩置県","地租改正","徴兵令"],1,"廃藩置県により中央集権体制が整えられた。","1869年版籍奉還、1871年廃藩置県。"],
+["国際秩序","日清戦争の講和条約である下関条約（1895年）で、日本に割譲された地域はどれか。",["朝鮮半島","台湾","樺太の南部","満洲"],1,"下関条約で台湾などが日本に割譲された。","日清戦争＝下関条約、台湾割譲。"],
+["国際秩序","第一次世界大戦が始まった年はどれか。",["1904年","1914年","1929年","1939年"],1,"1914年にサラエボ事件をきっかけとして第一次世界大戦が始まった。","第一次世界大戦は1914〜1918年。"],
+["国際秩序","1917年のロシア革命で政権を握った勢力はどれか。",["皇帝を支持する白軍","ボリシェヴィキ","ナチス","自由主義政党連合"],1,"十月革命でボリシェヴィキが政権を握り、ソヴィエト政権が成立した。","1917年ロシア革命、1922年ソ連成立。"],
+["大衆化","1929年にニューヨークの株価が暴落して始まった世界的な不況を何というか。",["石油危機","世界恐慌","バブル崩壊","リーマン・ショック"],1,"1929年の株価暴落から世界恐慌が広がった。","1929年世界恐慌、各国はブロック経済へ。"],
+["国際秩序","第二次世界大戦が終結した年はどれか。",["1939年","1941年","1945年","1951年"],2,"1945年にドイツと日本が降伏し、第二次世界大戦が終わった。","1939年開戦、1945年終結。"],
+["国際秩序","国際連合が設立された年はどれか。",["1919年","1945年","1951年","1960年"],1,"1945年に国際連合憲章が発効し、国際連合が設立された。","国際連盟は1919年、国際連合は1945年。"],
+["現代の日本","日本国憲法が施行されたのはいつか。",["1945年8月15日","1946年11月3日","1947年5月3日","1952年4月28日"],2,"日本国憲法は1946年11月3日に公布され、1947年5月3日に施行された。","公布は11月3日、施行は5月3日。"],
+["冷戦","冷戦期の軍事同盟の組み合わせとして正しいものはどれか。",["NATOはソ連中心、ワルシャワ条約機構はアメリカ中心","NATOはアメリカ中心、ワルシャワ条約機構はソ連中心","両方ともアメリカ中心","両方ともソ連中心"],1,"1949年にアメリカ中心のNATO、1955年にソ連中心のワルシャワ条約機構が結成された。","NATO＝西側、ワルシャワ条約機構＝東側。"],
+["冷戦","1950年に始まり、1953年に休戦協定が結ばれた戦争はどれか。",["ベトナム戦争","朝鮮戦争","中東戦争","湾岸戦争"],1,"朝鮮戦争は1950年に始まり、1953年に休戦協定が結ばれた。","朝鮮戦争＝1950〜1953年（休戦）。"],
+["現代の日本","日本の高度経済成長が終わるきっかけとなった出来事はどれか。",["世界恐慌","1973年の石油危機","バブル崩壊","リーマン・ショック"],1,"1973年の石油危機をきっかけに、日本の高度経済成長は終わった。","高度経済成長は1950年代後半から1973年まで。"],
+["グローバル化","1973年に石油価格が急騰した出来事を何というか。",["石油危機","世界恐慌","プラザ合意","ニクソン・ショック"],0,"第四次中東戦争をきっかけに石油価格が急騰し、石油危機が起こった。","石油危機は1973年と1979年の二度。"],
+["冷戦の終結","1989年にベルリンの壁が崩壊したことの意味として最も適切なものはどれか。",["冷戦の始まり","冷戦終結への大きな転機","第二次世界大戦の終結","EUの発足"],1,"ベルリンの壁崩壊は東西対立の緩和を示し、冷戦終結への転機となった。","1989年壁崩壊、1990年ドイツ統一。"],
+["冷戦の終結","ソ連が解体した年はどれか。",["1985年","1989年","1991年","1993年"],2,"1991年にソ連が解体し、冷戦は終わった。","1991年ソ連解体、ロシア連邦などが独立。"],
+["近代化","大日本帝国憲法が発布された年はどれか。",["1868年","1871年","1889年","1912年"],2,"大日本帝国憲法は1889年に発布され、翌1890年に施行された。","1889年発布、1890年帝国議会開設。"],
+["国際秩序","日露戦争の講和条約はどれか。",["下関条約","ポーツマス条約","サンフランシスコ平和条約","ベルサイユ条約"],1,"1905年にアメリカのポーツマスで講和条約が結ばれた。","日露戦争＝ポーツマス条約（1905年）。"],
+["大衆化","1925年の普通選挙法で選挙権が与えられたのは誰か。",["20歳以上のすべての国民","25歳以上の男性","納税額の多い男性のみ","25歳以上の女性"],1,"普通選挙法により、納税要件がなくなり25歳以上の男性に選挙権が与えられた。","女性の参政権は1945年に認められた。"],
+["国際秩序","1931年に日本軍が満洲で起こした事件はどれか。",["盧溝橋事件","満洲事変","二・二六事件","真珠湾攻撃"],1,"1931年の柳条湖事件をきっかけに満洲事変が始まった。","1931年満洲事変、1932年満洲国建国。"],
+["国際秩序","1937年の盧溝橋事件をきっかけに始まった戦争はどれか。",["日清戦争","日露戦争","日中戦争","太平洋戦争"],2,"盧溝橋事件をきっかけに日中戦争が本格化した。","1937年日中戦争、1941年太平洋戦争。"],
+["国際秩序","1941年に日本がハワイの真珠湾を攻撃して始まった戦争はどれか。",["日中戦争","太平洋戦争","朝鮮戦争","ベトナム戦争"],1,"真珠湾攻撃により太平洋戦争が始まった。","1941年12月8日、真珠湾攻撃。"],
+["現代の日本","1951年に調印され、日本が主権を回復する基礎となった条約はどれか。",["日米安全保障条約","サンフランシスコ平和条約","日韓基本条約","日中平和友好条約"],1,"サンフランシスコ平和条約は1951年に調印され、1952年に発効して日本は主権を回復した。","1951年調印、1952年発効。"],
+["冷戦","1951年に日本とアメリカの間で結ばれ、アメリカ軍の日本駐留を認めた条約はどれか。",["日米安全保障条約","日米和親条約","日米修好通商条約","日米地位協定のみ"],0,"サンフランシスコ平和条約と同年に日米安全保障条約が結ばれた。","安保条約は1960年に改定された。"],
+["国際秩序","1955年にインドネシアのバンドンで開かれた会議はどれか。",["アジア・アフリカ会議","サミット","国連総会","パリ講和会議"],0,"アジア・アフリカ会議では平和十原則が採択され、第三世界の結束が示された。","バンドン会議＝1955年、平和十原則。"],
+["冷戦","1962年にソ連がキューバにミサイル基地を建設しようとして米ソが対立した出来事はどれか。",["キューバ危機","ベルリン危機","朝鮮戦争","スエズ危機"],0,"キューバ危機では核戦争の危機が高まり、ソ連がミサイルを撤去して収まった。","キューバ危機＝1962年。"],
+["冷戦","ベトナム戦争について正しいものはどれか。",["アメリカは1973年のパリ協定で撤退した","ソ連と中国の直接の戦争であった","1950年に休戦協定が結ばれた","日本が参戦した"],0,"1973年のパリ協定でアメリカ軍はベトナムから撤退した。","1975年にサイゴンが陥落し戦争が終わった。"],
+["グローバル化","1978年から中国で鄧小平が進めた、市場経済を取り入れる政策を何というか。",["文化大革命","改革開放","大躍進","一人っ子政策のみ"],1,"改革開放により中国は市場経済を導入し、経済成長を遂げた。","改革開放＝1978年から、鄧小平。"],
+["グローバル化","ヨーロッパ連合（EU）が発足した年はどれか。",["1951年","1973年","1993年","2002年"],2,"1993年にマーストリヒト条約が発効し、EUが発足した。","EU発足は1993年、ユーロ導入は1999年から。"],
+["近代化","1872年に群馬県に設立された官営の模範工場はどれか。",["八幡製鉄所","富岡製糸場","造幣局","横須賀造船所"],1,"富岡製糸場は生糸の生産を目的とした官営模範工場である。","富岡製糸場＝1872年、殖産興業。"],
+["グローバル化","2015年に国連で採択された、17の目標からなる持続可能な開発目標を何というか。",["MDGs","SDGs","COP","TPP"],1,"SDGsは2030年までに達成を目指す17の目標からなる。","SDGs＝2015年採択、17目標。"]
+]);
+
+var PUBLIC = toQuestions([
+["憲法","日本国憲法の三大原理として正しい組み合わせはどれか。",["国民主権・基本的人権の尊重・平和主義","天皇主権・富国強兵・殖産興業","三権分立・地方自治・政党政治","自由主義・資本主義・民主主義"],0,"日本国憲法は国民主権、基本的人権の尊重、平和主義を三大原理とする。","三大原理は憲法の土台。"],
+["政治","日本国憲法で「国権の最高機関」とされているのはどれか。",["内閣","国会","最高裁判所","天皇"],1,"国会は国権の最高機関であり、国の唯一の立法機関である。","国会＝最高機関・唯一の立法機関。"],
+["政治","内閣総理大臣の指名と任命について正しいものはどれか。",["天皇が指名し、国会が任命する","国会が指名し、天皇が任命する","国民が直接選挙で選ぶ","最高裁判所が指名する"],1,"内閣総理大臣は国会の議決で指名され、天皇が任命する。","指名は国会、任命は天皇。"],
+["政治","予算について衆議院に認められている権限はどれか。",["予算を先に審議する先議権","予算を単独で決める権限","予算を拒否する権限のみ","予算を執行する権限"],0,"予算は先に衆議院に提出され、衆議院に先議権がある。","衆議院の優越：予算先議、法律案の再議決など。"],
+["司法","法律が憲法に違反していないかを審査する権限を何というか。",["弾劾裁判","違憲立法審査権","国民審査","行政指導"],1,"裁判所には違憲立法審査権があり、最高裁判所は終審裁判所である。","違憲立法審査権＝憲法の番人。"],
+["地方自治","地方自治の本旨を構成する二つの要素はどれか。",["住民自治と団体自治","中央集権と地方分権","直接民主制と間接民主制","首長制と議会制"],0,"地方自治の本旨は、住民自治と団体自治からなる。","住民自治＝住民が決める、団体自治＝国から独立。"],
+["選挙","衆議院議員選挙の制度として正しいものはどれか。",["小選挙区比例代表並立制","大選挙区制のみ","比例代表制のみ","間接選挙制"],0,"衆議院は小選挙区制と比例代表制を組み合わせた並立制である。","参議院は選挙区制と比例代表制。"],
+["政治","議院内閣制の説明として正しいものはどれか。",["内閣は国会の信任に基づいて成立する","大統領が内閣を組織する","内閣は国会から独立している","裁判所が内閣を任命する"],0,"日本では内閣が国会の信任に基づいて成立し、国会に対して責任を負う。","議院内閣制＝内閣は国会の信任が基礎。"],
+["人権","日本国憲法第25条に定められた、健康で文化的な最低限度の生活を営む権利を何というか。",["自由権","生存権","参政権","請求権"],1,"第25条は生存権を定め、社会保障の基礎となっている。","生存権＝25条、社会権の中心。"],
+["人権","日本国憲法第21条で保障され、検閲が禁止されている自由はどれか。",["信教の自由","表現の自由","居住移転の自由","職業選択の自由"],1,"第21条は集会・結社・言論・出版などの表現の自由を保障し、検閲を禁止する。","表現の自由＝21条。"],
+["憲法","日本国憲法第9条の内容として正しいものはどれか。",["戦争の放棄と戦力の不保持","徴兵制の導入","天皇の統帥権","非常事態の宣言"],0,"第9条は戦争の放棄、戦力の不保持、交戦権の否認を定める。","9条＝平和主義の中心。"],
+["経済","一般に、価格が上がると需要量はどうなるか。",["増える","減る","変わらない","必ずゼロになる"],1,"一般に価格が上がると需要量は減り、供給量は増える。","需要曲線は右下がり、供給曲線は右上がり。"],
+["経済","独占禁止法の運用を担う機関はどれか。",["日本銀行","公正取引委員会","財務省","消費者庁のみ"],1,"公正取引委員会が独占禁止法を運用し、公正な競争を守る。","独占禁止法＝公正取引委員会。"],
+["財政","所得税のように、所得が多い人ほど税率が高くなる仕組みを何というか。",["逆進課税","累進課税","比例課税のみ","間接税"],1,"累進課税は所得に応じて税率が高くなり、所得の再分配の働きをもつ。","累進課税＝所得再分配。"],
+["金融","日本の中央銀行であり、金融政策を行う機関はどれか。",["財務省","日本銀行","都市銀行","信用金庫"],1,"日本銀行は発券銀行、政府の銀行、銀行の銀行としての役割をもつ。","日本銀行＝中央銀行。"],
+["経済","物価が持続的に上昇し、貨幣の価値が下がる現象を何というか。",["デフレーション","インフレーション","スタグフレーションのみ","円高"],1,"インフレーションは物価の持続的な上昇を指す。","インフレ＝物価上昇、デフレ＝物価下落。"],
+["経済","GDPの説明として正しいものはどれか。",["国内で一定期間に生産された付加価値の合計","政府の予算の合計","輸出額の合計","国民の貯蓄の合計"],0,"GDPは国内総生産で、国内で生み出された付加価値の合計である。","GDP＝国内総生産。"],
+["経済","一般に円安になると、日本の輸出と輸入への影響として適切なものはどれか。",["輸出に不利、輸入に有利","輸出に有利、輸入に不利","どちらにも影響しない","輸出入とも必ず増える"],1,"円安では日本製品が海外で安くなり輸出に有利だが、輸入品は高くなる。","円安＝輸出有利・輸入不利が原則。"],
+["労働","憲法で保障される労働三権に含まれないものはどれか。",["団結権","団体交渉権","団体行動権","経営権"],3,"労働三権は団結権、団体交渉権、団体行動権である。","労働三権＝団結・交渉・行動。"],
+["社会保障","日本の社会保障の柱に含まれないものはどれか。",["社会保険","公的扶助","社会福祉","軍事援助"],3,"社会保障は社会保険、公的扶助、社会福祉、公衆衛生などからなる。","年金・医療・介護は社会保険。"],
+["消費者","訪問販売などで、一定期間内であれば無条件に契約を解除できる制度を何というか。",["クーリング・オフ","リコール","PL法","消費者契約法のみ"],0,"クーリング・オフは、訪問販売などで原則8日間、契約を解除できる制度である。","クーリング・オフ＝頭を冷やす期間。"],
+["国際社会","国際連合の安全保障理事会で、常任理事国に認められている権利はどれか。",["拒否権","予算の単独決定権","事務総長の任命権","加盟国の除名権のみ"],0,"安全保障理事会の常任理事国には拒否権がある。","常任理事国は米・英・仏・露・中の5か国。"],
+["国際社会","条約の締結について、日本国憲法で必要とされているのはどれか。",["最高裁判所の承認","国会の承認","国民投票","地方議会の承認"],1,"条約は内閣が締結し、国会の承認を必要とする。","条約締結＝内閣、国会の承認が必要。"],
+["人権","1948年に国連総会で採択された、人権保障の国際的な基準を示した宣言はどれか。",["人権宣言","世界人権宣言","独立宣言","ポツダム宣言"],1,"世界人権宣言は1948年に採択され、国際的な人権保障の出発点となった。","世界人権宣言＝1948年。"],
+["人間と社会","ベンサムの功利主義の考え方を表す言葉はどれか。",["最大多数の最大幸福","定言命法","無知のヴェール","一般意志"],0,"功利主義は、社会全体の幸福の総量を最大にすることを目指す。","ベンサム＝最大多数の最大幸福。"],
+["人間と社会","ルソーが唱え、人民の共通の利益を目指す意志を何というか。",["特殊意志","一般意志","全体意志のみ","自由意志"],1,"ルソーは一般意志に基づく政治を主張し、国民主権の思想に影響を与えた。","ルソー＝社会契約論、一般意志。"],
+["人間と社会","ロックが主張し、政府が人々の権利を侵害した場合に認められるとした権利はどれか。",["抵抗権","拒否権","参政権のみ","所有権のみ"],0,"ロックは、政府が信託に反した場合の抵抗権を主張した。","ロック＝抵抗権、モンテスキュー＝三権分立。"],
+["人間と社会","『法の精神』で三権分立を唱えた思想家は誰か。",["ルソー","モンテスキュー","ホッブズ","カント"],1,"モンテスキューは立法・行政・司法の三権分立を唱えた。","三権分立＝モンテスキュー。"],
+["国際社会","2015年に採択され、温室効果ガスの削減を目指す国際的な枠組みはどれか。",["京都議定書","パリ協定","モントリオール議定書","ラムサール条約"],1,"パリ協定は2015年に採択され、世界の平均気温の上昇を抑えることを目指す。","パリ協定＝2015年採択。"],
+["情報社会","自分の個人情報がどのように扱われるかをコントロールする権利と関係が深いものはどれか。",["プライバシー権","知る権利のみ","著作権のみ","財産権のみ"],0,"プライバシー権は、私生活をみだりに公開されない権利として発展してきた。","情報社会では自己情報コントロール権が重要。"],
+["選挙","日本の選挙権が認められる年齢はどれか。",["16歳以上","18歳以上","20歳以上","25歳以上"],1,"2015年の法改正により、選挙権年齢は18歳以上となった。","選挙権は18歳、被選挙権は衆議院25歳・参議院30歳。"],
+["司法","2009年に始まり、国民が刑事裁判に参加する制度はどれか。",["裁判員制度","検察審査会のみ","国民審査","陪審制のみ"],0,"裁判員制度では、国民から選ばれた裁判員が裁判官とともに判決を決める。","裁判員制度＝2009年開始。"]
+]);
+
+var MATH_A = toQuestions([
+["場合の数","1から5までの数字を重複なく使って3桁の整数を作るとき、できる整数は何通りか。",["20通り","60通り","75通り","125通り"],1,"百の位は5通り、十の位は残りの4通り、一の位は残りの3通り。5×4×3=60通り。","重複なしの並びは、選ぶたびに候補が1つずつ減る。"],
+["図形の性質","円の接線と、その接点を通る弦のなす角が40°のとき、その角の内部にある弧に対する円周角の大きさはどれか。",["20°","40°","80°","140°"],1,"接弦定理により、接線と弦のなす角は、その角の内部にある弧に対する円周角に等しい。","接弦定理：接線と弦の角＝反対側の円周角。"],
+["整数の性質","84と126の最大公約数はどれか。",["21","28","42","252"],2,"84=2²×3×7、126=2×3²×7。共通部分は2×3×7=42。","素因数分解の共通部分が最大公約数。"],
+["確率","大小2つのさいころを投げて、目の和が8になる確率はどれか。",["5/36","1/6","7/36","2/9"],0,"和が8になる組は(2,6),(3,5),(4,4),(5,3),(6,2)の5通り。全36通りなので5/36。","さいころ2個は、大小を区別して36通りを数える。"],
+["場合の数","8人の中から3人の委員を選ぶ選び方は何通りか。",["24通り","56通り","112通り","336通り"],1,"8C3=8×7×6÷(3×2×1)=56通り。","役割の区別がなければ組合せ。"],
+["図形の性質","円に内接する四角形ABCDで、∠A=85°のとき、∠Cの大きさはどれか。",["85°","95°","105°","170°"],1,"円に内接する四角形では、向かい合う角の和が180°になる。180°−85°=95°。","内接四角形の対角の和は180°。"],
+["整数の性質","3進数で表された数 210 を10進数で表すとどれか。",["7","14","21","63"],2,"2×3²+1×3+0=18+3=21。","n進数は、各桁にnの累乗の重みをかけて足す。"],
+["確率","硬貨を3回投げて、表がちょうど2回出る確率はどれか。",["1/4","3/8","1/2","5/8"],1,"表の出る回が3回中2回で3通り、全8通りなので3/8。","ちょうどk回は、組合せで位置の選び方を数える。"],
+["場合の数","5人が円形のテーブルに座るとき、座り方は何通りか。ただし回転して重なるものは同じとみなす。",["12通り","20通り","24通り","120通り"],2,"1人の位置を固定して残り4人を並べるので4!=24通り。","円順列は(n−1)!。1人を固定して考える。"],
+["図形の性質","半径5の円において、長さ8の弦と円の中心との距離はどれか。",["2","3","4","√41"],1,"中心から弦へ垂線を引くと弦を二等分する。直角三角形の辺は5、4、距離なので、距離は3。","中心から弦への垂線は弦を二等分する。3・4・5の三角形。"],
+["整数の性質","72の正の約数の個数はどれか。",["6個","9個","12個","18個"],2,"72=2³×3²。約数の個数は(3+1)×(2+1)=12個。","約数の個数は、素因数の指数に1を足してかける。"],
+["確率","大小2つのさいころを投げて、少なくとも1つは6の目が出たとき、2つとも6である確率はどれか。",["1/36","1/11","1/6","6/11"],1,"少なくとも1つが6の場合は11通り、そのうち2つとも6は1通りなので1/11。","条件付き確率は、分母を「条件を満たす場合」に絞る。"],
+["場合の数","A、B、Cの3文字を重複を許して3つ並べるとき、並べ方は何通りか。",["6通り","9通り","18通り","27通り"],3,"各位置とも3通りずつあるので3³=27通り。","重複順列は、位置ごとに候補の数をかける。"],
+["図形の性質","円の外部の点Pから引いた割線が円と近い方からA、Bの順に交わり、PA=4、PB=9である。Pから引いた接線の接点をTとするとき、PTの長さはどれか。",["5","6","6.5","36"],1,"方べきの定理よりPT²=PA×PB=4×9=36。PT>0なのでPT=6。","方べきの定理：接線の長さの2乗＝割線の2つの長さの積。"],
+["整数の性質","2¹⁰を7で割った余りはどれか。",["1","2","4","6"],1,"2³=8は7で割ると1余る。2¹⁰=(2³)³×2なので、余りは1³×2=2。","合同式では、余りが1になる累乗を見つけると速い。"],
+["確率","さいころを3回投げて、少なくとも1回1の目が出る確率はどれか。",["1/6","1/2","91/216","125/216"],2,"1回も1が出ない確率は(5/6)³=125/216。余事象を考えて1−125/216=91/216。","「少なくとも1回」は余事象で考える。"],
+["場合の数","男子4人と女子3人が1列に並ぶとき、女子3人がすべて隣り合う並び方は何通りか。",["144通り","360通り","720通り","5040通り"],2,"女子3人を1つのまとまりとみなすと並び方は5!通り、女子同士の並び方は3!通り。120×6=720通り。","隣り合う条件は、まとめて1つとみなす。"],
+["図形の性質","三角形ABCの中線AMの長さが12で、重心をGとするとき、AGの長さはどれか。",["4","6","8","9"],2,"重心は中線を頂点側から2:1に分けるので、AG=12×2/3=8。","重心は中線を2:1に分ける。"],
+["整数の性質","1から100までの整数のうち、3の倍数または5の倍数であるものは何個か。",["33個","40個","47個","53個"],2,"3の倍数は33個、5の倍数は20個、両方（15の倍数）は6個。33+20−6=47個。","「または」は、重なった分を引く。"],
+["確率","当たる確率が1/3のくじを3回引くとき、ちょうど1回当たる確率はどれか。",["2/9","1/3","4/9","8/27"],2,"当たる回が3回中1回で3通り。3×(1/3)×(2/3)²=4/9。","反復試行の確率は、組合せ×成功の確率×失敗の確率。"],
+["場合の数","文字A、A、B、B、Cの5文字をすべて使って1列に並べるとき、並べ方は何通りか。",["10通り","20通り","30通り","60通り"],2,"5!÷(2!×2!)=120÷4=30通り。","同じものを含む順列は、重複するものの階乗で割る。"],
+["図形の性質","三角形の内心について正しいものはどれか。",["3つの中線の交点である","3つの角の二等分線の交点で、内接円の中心である","3辺の垂直二等分線の交点である","3つの高さの交点である"],1,"内心は角の二等分線の交点で、3辺から等しい距離にあり、内接円の中心になる。","内心＝角の二等分線、外心＝垂直二等分線、重心＝中線、垂心＝高さ。"],
+["整数の性質","ユークリッドの互除法を用いると、1071と1029の最大公約数はどれか。",["7","14","21","42"],2,"1071−1029=42、1029=42×24+21、42=21×2。よって最大公約数は21。","互除法は、割り算の余りで置き換えていく。"],
+["確率","10本のくじの中に当たりが3本ある。2本引くとき、少なくとも1本が当たる確率はどれか。",["3/10","7/15","8/15","3/5"],2,"2本とも外れる確率は7C2÷10C2=21/45=7/15。余事象より1−7/15=8/15。","「少なくとも1本」は、全部外れる場合を引く。"],
+["場合の数","右に3区画、上に2区画進む格子状の道を、最短経路で進む方法は何通りか。",["6通り","10通り","12通り","20通り"],1,"右3回と上2回の計5回のうち、上に進む2回を選ぶので5C2=10通り。","最短経路は、同じものを含む順列で数える。"],
+["図形の性質","三角形ABCの辺BC、CA、AB上にそれぞれ点D、E、Fがあり、3直線AD、BE、CFが1点で交わる。BD/DC=2、CE/EA=3/2のとき、AF/FBの値はどれか。",["1/3","2/3","3","1"],0,"チェバの定理より(BD/DC)×(CE/EA)×(AF/FB)=1。2×(3/2)×(AF/FB)=1よりAF/FB=1/3。","チェバの定理：3つの比の積は1。"],
+["整数の性質","不定方程式 3x+5y=1 の整数解の1つはどれか。",["x=1、y=0","x=2、y=−1","x=−1、y=1","x=3、y=−2"],1,"3×2+5×(−1)=6−5=1を満たす。","不定方程式は、まず1つの解を見つけることが出発点。"],
+["確率","赤玉3個と白玉2個が入った袋から玉を1個ずつ2回取り出す（戻さない）。2回目が赤玉であったとき、1回目も赤玉であった確率はどれか。",["3/10","2/5","1/2","3/5"],2,"2回とも赤玉の確率は(3/5)×(2/4)=3/10、2回目が赤玉の確率は3/5。条件付き確率は(3/10)÷(3/5)=1/2。","条件付き確率＝(両方起こる確率)÷(条件の確率)。"],
+["場合の数","6人を、区別のない3人ずつの2組に分ける分け方は何通りか。",["10通り","20通り","30通り","60通り"],0,"6人から3人を選ぶ方法は20通りだが、組に区別がないので同じ分け方を2回数えている。20÷2=10通り。","組に名前がなければ、重複分で割る。"],
+["図形の性質","正八面体の頂点の数が6、辺の数が12のとき、面の数はどれか。",["6","8","10","12"],1,"オイラーの多面体定理より頂点−辺+面=2。6−12+面=2より面=8。","オイラーの定理：V−E+F=2。"],
+["図形の性質","円の中心をO、半径を5とし、円の外部の点PについてOP=13である。Pから引いた接線の長さはどれか。",["8","10","12","√194"],2,"接点TではOT⊥PT。直角三角形OTPでPT=√(13²−5²)=√144=12。","半径は接点で接線と垂直に交わる。"],
+["図形の性質","三角形ABCでAB=6、AC=4、BC=10である。∠Aの二等分線と辺BCの交点をDとするとき、BDの長さはどれか。",["4","5","6","7.5"],2,"角の二等分線の定理よりBD:DC=AB:AC=6:4=3:2。BC=10なのでBD=6。","角の二等分線は、対辺を隣り合う2辺の比に分ける。"]
+]);
+
+var MATH_II = toQuestions([
+["いろいろな式","x+1/x=3のとき、x²+1/x²の値はどれか。",["5","7","9","11"],1,"(x+1/x)²=x²+2+1/x²=9より、x²+1/x²=7。","対称式は、和を2乗してつくる。"],
+["図形と方程式","2点(1, 2)と(4, 6)の間の距離はどれか。",["4","5","6","7"],1,"√{(4−1)²+(6−2)²}=√(9+16)=5。","距離は、xの差とyの差の2乗の和の平方根。"],
+["三角関数","150°を弧度法で表すとどれか。",["2π/3","3π/4","5π/6","5π/3"],2,"180°=πなので、150°=150/180×π=5π/6。","度からラジアンは、π/180をかける。"],
+["指数関数と対数関数","8の2/3乗の値はどれか。",["2","4","16","64"],1,"8^(2/3)=(2³)^(2/3)=2²=4。","分数の指数は、累乗根と累乗の組み合わせ。"],
+["微分法と積分法","f(x)=x³−3xのとき、f′(2)の値はどれか。",["3","6","9","12"],2,"f′(x)=3x²−3。f′(2)=3×4−3=9。","xのn乗の微分はn x^(n−1)。"],
+["いろいろな式","(x+2)⁵の展開式におけるx³の係数はどれか。",["10","20","40","80"],2,"x³の項は5C3×x³×2²=10×4x³=40x³。係数は40。","二項定理では、組合せの数と累乗をかけ合わせる。"],
+["図形と方程式","傾きが2で点(1, 3)を通る直線の方程式はどれか。",["y=2x+1","y=2x+3","y=2x−1","y=(1/2)x+3"],0,"y−3=2(x−1)よりy=2x+1。","直線は y−y₁=m(x−x₁) の形でつくる。"],
+["三角関数","0≦θ<2πのとき、sinθ=1/2を満たすθはどれか。",["θ=π/6のみ","θ=π/6、5π/6","θ=π/3、2π/3","θ=5π/6、7π/6"],1,"単位円上でy座標が1/2になるのはθ=π/6と5π/6。","三角方程式は単位円で解の位置を確認する。"],
+["指数関数と対数関数","log₂8+log₃9の値はどれか。",["4","5","6","17"],1,"log₂8=3、log₃9=2。合計は5。","logₐbは「aを何乗するとbになるか」。"],
+["微分法と積分法","曲線y=x²上の点(1, 1)における接線の方程式はどれか。",["y=x","y=2x−1","y=2x+1","y=−2x+3"],1,"y′=2xより接線の傾きは2。y−1=2(x−1)よりy=2x−1。","接線の傾きは、その点での微分係数。"],
+["いろいろな式","複素数(2+3i)(1−i)を計算するとどれか。",["−1+5i","5+i","5−i","−1−i"],1,"(2+3i)(1−i)=2−2i+3i−3i²=2+i+3=5+i。","i²=−1に注意して展開する。"],
+["図形と方程式","直線2x+3y=6に垂直な直線の傾きはどれか。",["2/3","−2/3","3/2","−3/2"],2,"元の直線の傾きは−2/3。垂直な直線の傾きは、積が−1になる3/2。","垂直な2直線は、傾きの積が−1。"],
+["三角関数","sin75°の値はどれか。",["(√6−√2)/4","(√6+√2)/4","√3/2","(1+√3)/2"],1,"sin75°=sin(45°+30°)=sin45°cos30°+cos45°sin30°=(√6+√2)/4。","75°は45°+30°と分けて加法定理を使う。"],
+["指数関数と対数関数","方程式log₂(x−1)=3の解はどれか。",["x=4","x=7","x=8","x=9"],3,"x−1=2³=8よりx=9。真数条件x−1>0も満たす。","対数方程式は、指数の形に戻して真数条件を確認する。"],
+["微分法と積分法","f(x)=x³−3x²の極大値はどれか。",["−4","0","2","4"],1,"f′(x)=3x²−6x=3x(x−2)。x=0で極大となり、f(0)=0。","極値は、導関数が0になる点の前後で符号が変わるかを見る。"],
+["いろいろな式","i²⁰²⁶の値はどれか。ただしiは虚数単位である。",["1","−1","i","−i"],1,"iの累乗は4周期。2026÷4の余りは2なので、i²⁰²⁶=i²=−1。","iの累乗は、指数を4で割った余りで決まる。"],
+["図形と方程式","円(x−2)²+(y+1)²=9の中心と半径はどれか。",["中心(2, −1)、半径3","中心(−2, 1)、半径3","中心(2, −1)、半径9","中心(−2, 1)、半径9"],0,"(x−a)²+(y−b)²=r²の形より、中心(2, −1)、半径3。","円の方程式は、中心の符号と半径の2乗に注意。"],
+["三角関数","θが鋭角でsinθ=3/5のとき、sin2θの値はどれか。",["6/5","12/25","24/25","9/25"],2,"cosθ=4/5。sin2θ=2sinθcosθ=2×(3/5)×(4/5)=24/25。","2倍角の公式：sin2θ=2sinθcosθ。"],
+["指数関数と対数関数","log₁₀3=0.4771とするとき、3²⁰は何桁の整数か。",["9桁","10桁","11桁","20桁"],1,"log₁₀(3²⁰)=20×0.4771=9.542。10⁹以上10¹⁰未満なので10桁。","桁数は、常用対数の値の整数部分に1を足す。"],
+["微分法と積分法","定積分 ∫₀²3x²dx の値はどれか。",["4","6","8","12"],2,"∫3x²dx=x³。0から2まで代入して2³−0³=8。","定積分は、不定積分に上限と下限を代入して引く。"],
+["いろいろな式","方程式x²+2x+5=0の解はどれか。",["x=−1±2i","x=1±2i","x=−1±√6","x=−2±i"],0,"解の公式よりx={−2±√(4−20)}/2={−2±4i}/2=−1±2i。","判別式が負のとき、解は共役な複素数になる。"],
+["図形と方程式","2点A(−1, 0)、B(3, 0)から等しい距離にある点Pの軌跡はどれか。",["直線x=1","直線y=1","直線x=2","円x²+y²=1"],0,"PA=PBを満たす点は、線分ABの垂直二等分線上にある。中点は(1, 0)で、ABは水平なのでx=1。","2点から等距離の点の軌跡は垂直二等分線。"],
+["三角関数","√3 sinθ+cosθの最大値はどれか。",["1","√3","2","4"],2,"√3 sinθ+cosθ=2sin(θ+π/6)と合成できるので、最大値は2。","a sinθ+b cosθの最大値は√(a²+b²)。"],
+["指数関数と対数関数","方程式4ˣ=8の解はどれか。",["x=1/2","x=3/2","x=2","x=3"],1,"4ˣ=2²ˣ、8=2³。2x=3よりx=3/2。","指数方程式は、底をそろえて指数を比べる。"],
+["微分法と積分法","曲線y=x(2−x)とx軸で囲まれた部分の面積はどれか。",["2/3","1","4/3","2"],2,"交点はx=0とx=2。面積は∫₀²(2x−x²)dx=[x²−x³/3]₀²=4−8/3=4/3。","面積は、上の曲線から下の曲線を引いて積分する。"],
+["いろいろな式","2次方程式x²−5x+6=0の2つの解をα、βとするとき、α²+β²の値はどれか。",["11","13","25","36"],1,"解と係数の関係よりα+β=5、αβ=6。α²+β²=(α+β)²−2αβ=25−12=13。","対称式は、和と積で表す。"],
+["図形と方程式","連立不等式x≧0、y≧0、x+y≦4の表す領域に含まれる点はどれか。",["(3, 2)","(1, 2)","(−1, 2)","(0, 5)"],1,"(1, 2)はx≧0、y≧0、x+y=3≦4をすべて満たす。","領域の問題は、各不等式を1つずつ確認する。"],
+["三角関数","関数y=sin2xの周期はどれか。",["π/2","π","2π","4π"],1,"sinxの周期2πが、xを2倍することで半分になり、周期はπ。","y=sin kxの周期は2π/|k|。"],
+["指数関数と対数関数","不等式log₂x<3を満たすxの範囲はどれか。",["x<8","0<x<8","x>8","0<x<3"],1,"真数条件x>0と、底2>1よりx<2³=8。合わせて0<x<8。","対数不等式は、真数条件を忘れない。"],
+["微分法と積分法","f(x)=x³−6x²+9xが減少するxの範囲はどれか。",["x<1","1<x<3","x>3","すべてのx"],1,"f′(x)=3x²−12x+9=3(x−1)(x−3)。f′(x)<0となるのは1<x<3。","導関数が負の区間で、関数は減少する。"],
+["いろいろな式","多項式x³−2x+1をx−2で割った余りはどれか。",["1","3","5","9"],2,"剰余の定理より、余りはx=2を代入した値。8−4+1=5。","x−aで割った余りはf(a)。"],
+["図形と方程式","円x²+y²=25上の点(3, 4)における接線の方程式はどれか。",["3x+4y=25","4x+3y=25","3x−4y=25","x+y=7"],0,"円x²+y²=r²上の点(x₁, y₁)における接線はx₁x+y₁y=r²。よって3x+4y=25。","接線の公式は、x²をx₁xに、y²をy₁yに置き換える。"]
+]);
+
+var SUBJECTS = [
+  {name:"情報", short:"情報", questions:QUESTIONS},
+  {name:"英語", short:"英語", questions:ENGLISH},
+  {name:"数学", short:"数学", questions:MATH},
+  {name:"数学A", short:"数A", questions:MATH_A},
+  {name:"数学Ⅱ", short:"数Ⅱ", questions:MATH_II},
+  {name:"生物", short:"生物", questions:BIOLOGY},
+  {name:"現代文", short:"現文", questions:MODERN},
+  {name:"言語文化", short:"言語", questions:LANGUAGE_CULTURE},
+  {name:"歴史総合", short:"歴史", questions:HISTORY},
+  {name:"公共", short:"公共", questions:PUBLIC}
+];
+/* 正解の位置が偏らないよう、選択肢の並びを問題ごとに決定的に入れ替える */
+SUBJECTS.forEach(function(subject, s){
+  subject.questions.forEach(function(q, i){
+    var seed = ((s + 1) * 2654435761 + i * 40503 + 12345) >>> 0;
+    var order = [0, 1, 2, 3];
+    for (var k = 3; k > 0; k--){
+      seed ^= seed << 13; seed ^= seed >>> 17; seed ^= seed << 5; seed = seed >>> 0;
+      var j = Math.floor(seed / 4294967296 * (k + 1));
+      var tmp = order[k]; order[k] = order[j]; order[j] = tmp;
+    }
+    q.c = order.map(function(idx){ return q.c[idx]; });
+    q.a = order.indexOf(q.a);
+  });
+});
+
+/* 開始日（この日が第1問）。毎朝6時（日本時間）に日付が切り替わる。 */
+var START = {y:2026, m:12, d:16};
+
+function jstEffectiveDate(){
+  var now = new Date();
+  var jst = new Date(now.getTime() + (now.getTimezoneOffset() + 540) * 60000);
+  if (jst.getHours() < 6) jst.setDate(jst.getDate() - 1);
+  return {y:jst.getFullYear(), m:jst.getMonth()+1, d:jst.getDate()};
+}
+function dayNumber(date){ /* STARTからの経過日数（START当日=0） */
+  var a = Date.UTC(START.y, START.m-1, START.d);
+  var b = Date.UTC(date.y, date.m-1, date.d);
+  return Math.round((b - a) / 86400000);
+}
+function dateOfDay(n){
+  var t = new Date(Date.UTC(START.y, START.m-1, START.d) + n * 86400000);
+  return {y:t.getUTCFullYear(), m:t.getUTCMonth()+1, d:t.getUTCDate()};
+}
+var WEEK = ["日","月","火","水","木","金","土"];
+function fmtDate(date){
+  var w = new Date(Date.UTC(date.y, date.m-1, date.d)).getUTCDay();
+  return date.y + "年" + date.m + "月" + date.d + "日（" + WEEK[w] + "）";
+}
+var PER_DAY = 5;
+function questionsForDay(subject, n){
+  var list = subject.questions;
+  var len = list.length;
+  var start = ((n * PER_DAY) % len + len) % len;
+  var out = [];
+  for (var i = 0; i < PER_DAY; i++) out.push(list[(start + i) % len]);
+  return out;
+}
+
+var todayN = Math.max(0, dayNumber(jstEffectiveDate()));
+var viewN = todayN;
+var viewSubject = 0;
+var answers = {}; /* "教科番号-問題番号" -> {selected, revealed, selectedAfterReveal} */
+var randomMode = false;
+var randomSet = []; /* [{s:教科番号, i:その日の問題番号}] */
+var reviewKind = null; /* null | "today" | "ever" | "due" | "bookmark" | "weak"（弱点だけ5問。その場の抽出なので記録には保存しない） */
+var weakReason = ""; /* 弱点セットの対象分野と理由（抽出結果の上部に1行で表示） */
+var reviewSet = []; /* [{s:教科番号, q:教科内の問題番号}] */
+var reviewStates = {}; /* "教科番号-問題番号" -> {selected, revealed, selectedAfterReveal} */
+var historyItems = {}; /* "教科番号-問題番号" -> {attempts, correct, everWrong, lastCorrect, lastDay, stage, dueDay} */
+var attemptEvents = []; /* 回答ごとの履歴 [日, 教科番号, 問題番号, 正解なら1]。週次レポートの集計に使う */
+var activeDays = {}; /* 実施した日（第n日目）-> true。連続実施日数の計算に使う */
+var bookmarks = {}; /* "教科番号-問題番号" -> true */
+var viewPage = "practice"; /* practice（実施） | results（実績） | settings（設定） */
+var notebookQuery = ""; /* 間違いノートのキーワード検索 */
+var notebookFilter = ""; /* 間違いノートの絞り込み（"" | "s:教科番号" | "d:教科番号|分野"） */
+var calCursor = dateOfDay(todayN); /* カレンダーで表示中の年月 */
+var pendingImport = null; /* 読み込み確認待ちのデータ */
+var hideCorrectToday = true; /* 設定：今日正解した問題を、次の問題へ移ったら非表示にするか */
+var hiddenCorrect = {}; /* 今日分で、次へ移って非表示にした正解問題のキー -> true */
+var pendingCorrect = {}; /* 今日分で正解し、解説表示中（次へ移るまでは残す）問題のキー -> true */
+var focusKey = null; /* いま解いている問題のキー。別の問題へ移ると、正解済みなら非表示にする */
+
+var $ = function(id){ return document.getElementById(id); };
+var MARKS = ["ア","イ","ウ","エ"];
+
+function stateFor(s, i){
+  var key = s + "-" + i;
+  if (!answers[key]) answers[key] = {selected:-1, revealed:false, selectedAfterReveal:false};
+  return answers[key];
+}
+/* 選択した問題を実施済みとして、この端末に日付ごとに記録する */
+function storageKey(n){ return "kyotsu-asatore-10-v1-day-" + n; }
+/* ---- 記録の二重保存（localStorage + IndexedDB） ----
+   記録は localStorage と IndexedDB の両方に同じ内容を保存し、起動時に
+   片方が空・壊れていればもう片方から復元する。両方ある場合は更新日時
+   （meta）の新しい方を使う。初期化・移行の途中では、空の記録で既存の
+   記録を上書きしない。書き出しJSONの形式は従来どおり。 */
+var STORAGE_PREFIX = "kyotsu-asatore-10-v1-";
+var META_KEY = STORAGE_PREFIX + "meta";
+var memoryEntries = {}; /* 記録キー -> 文字列。両方の保存先と同期する */
+var storageReady = false;
+var initializingRecords = false;
+var allowEmptyOverwrite = false; /* 読み込み・消去など、明示的な置き換えのときだけ true */
+var lastKnownUpdatedAt = 0;
+var idbDbPromise = null;
+var idbWriteChain = null;
+function isRecordKey(key){
+  return typeof key === "string" && key.indexOf(STORAGE_PREFIX) === 0 && key !== META_KEY;
+}
+function safeLsGet(key){
+  try { return localStorage.getItem(key); } catch (e) { return null; }
+}
+function safeLsSet(key, value){
+  try { localStorage.setItem(key, value); } catch (e) { /* 保存できない環境では IndexedDB 側だけに残す */ }
+}
+function safeLsRemove(key){
+  try { localStorage.removeItem(key); } catch (e) { /* 同上 */ }
+}
+function lsRecordEntries(){
+  var entries = {};
+  try {
+    for (var k = 0; k < localStorage.length; k++){
+      var key = localStorage.key(k) || "";
+      if (isRecordKey(key)) entries[key] = localStorage.getItem(key);
+    }
+  } catch (e) { /* 読めなければ空として扱い、IndexedDB 側を見る */ }
+  return entries;
+}
+/* その値に守るべき記録が入っているか。壊れた文字列も「記録があった」ものとして守る */
+function valueHasData(key, raw){
+  if (raw == null || raw === "") return false;
+  var data = null;
+  try { data = JSON.parse(raw); } catch (e) { return true; }
+  if (/-history$/.test(key)){
+    if (!data || typeof data !== "object") return false;
+    if (data.items && Object.keys(data.items).length) return true;
+    if (Array.isArray(data.events) && data.events.length) return true;
+    if (Array.isArray(data.days) && data.days.length) return true;
+    if (Array.isArray(data.bookmarks) && data.bookmarks.length) return true;
+    if (data.review) return true;
+    /* 古い形式：履歴そのもの（"教科-問題" -> 記録）が直接入っている場合 */
+    return Object.keys(data).some(function(k){ return /^\d+-\d+$/.test(k); });
+  }
+  if (/-day-\d+$/.test(key)){
+    if (!data || typeof data !== "object") return false;
+    if (Array.isArray(data.randomSet) && data.randomSet.length) return true;
+    var answers = (data.answers && typeof data.answers === "object") ? data.answers : data;
+    return Object.keys(answers).some(function(k){
+      var v = answers[k];
+      return v && typeof v === "object" && (v.selected >= 0 || v.revealed);
+    });
+  }
+  if (/-settings$/.test(key)){
+    return !!data && (typeof data === "boolean"
+      || typeof data.hideCorrectToday === "boolean"
+      || typeof data.hideCorrect === "boolean");
+  }
+  if (/-last-export$/.test(key)) return +raw > 0;
+  return raw.length > 2;
+}
+function entriesHaveData(entries){
+  if (!entries || typeof entries !== "object") return false;
+  return Object.keys(entries).some(function(key){
+    return isRecordKey(key) && valueHasData(key, entries[key]);
+  });
+}
+function touchMeta(){
+  lastKnownUpdatedAt = Math.max(Date.now(), lastKnownUpdatedAt + 1);
+  safeLsSet(META_KEY, JSON.stringify({updatedAt: lastKnownUpdatedAt}));
+}
+function lsUpdatedAt(){
+  try {
+    var meta = JSON.parse(safeLsGet(META_KEY) || "null");
+    return (meta && typeof meta.updatedAt === "number") ? meta.updatedAt : 0;
+  } catch (e) { return 0; }
+}
+function storeGet(key){
+  if (Object.prototype.hasOwnProperty.call(memoryEntries, key)) return memoryEntries[key];
+  var raw = safeLsGet(key);
+  if (raw != null) memoryEntries[key] = raw;
+  return raw;
+}
+function storeKeys(){
+  var seen = {}, keys = [];
+  Object.keys(memoryEntries).forEach(function(key){
+    if (isRecordKey(key) && !seen[key]){ seen[key] = true; keys.push(key); }
+  });
+  Object.keys(lsRecordEntries()).forEach(function(key){
+    if (!seen[key]){ seen[key] = true; keys.push(key); }
+  });
+  return keys;
+}
+function storeSet(key, value){
+  if (!allowEmptyOverwrite && (initializingRecords || !storageReady)){
+    var existing = Object.prototype.hasOwnProperty.call(memoryEntries, key)
+      ? memoryEntries[key] : safeLsGet(key);
+    if (existing != null && valueHasData(key, existing) && !valueHasData(key, value)){
+      return false; /* 初期化・移行で空の記録に上書きしない */
+    }
+  }
+  memoryEntries[key] = value;
+  safeLsSet(key, value);
+  touchMeta();
+  mirrorToIdb();
+  return true;
+}
+function storeRemove(key){
+  if (!allowEmptyOverwrite && (initializingRecords || !storageReady)){
+    var existing = Object.prototype.hasOwnProperty.call(memoryEntries, key)
+      ? memoryEntries[key] : safeLsGet(key);
+    if (existing != null && valueHasData(key, existing)) return false;
+  }
+  delete memoryEntries[key];
+  safeLsRemove(key);
+  touchMeta();
+  mirrorToIdb();
+  return true;
+}
+/* 古い保存キーが残っていたら、現在のキーが空の場合だけ読み直して移行する（古いキーは消さない） */
+function legacyTargetKey(key){
+  if (!/kyotsu|asatore/i.test(key) || isRecordKey(key) || key === META_KEY) return null;
+  if (/history/i.test(key)) return STORAGE_PREFIX + "history";
+  var m = /day[-_]?(\d+)/i.exec(key);
+  if (m) return storageKey(+m[1]);
+  if (/settings/i.test(key)) return STORAGE_PREFIX + "settings";
+  if (/export/i.test(key)) return STORAGE_PREFIX + "last-export";
+  return null;
+}
+function adoptLegacyEntries(entries){
+  try {
+    for (var k = 0; k < localStorage.length; k++){
+      var key = localStorage.key(k) || "";
+      var target = legacyTargetKey(key);
+      if (!target) continue;
+      var raw = safeLsGet(key);
+      if (raw != null && !valueHasData(target, entries[target]) && valueHasData(target, raw)){
+        entries[target] = raw;
+        safeLsSet(target, raw);
+      }
+    }
+  } catch (e) { /* 移行できなくても現在の記録で動く */ }
+}
+function removeLegacyKeys(){
+  /* 読み込み・消去のあとに古いキーから記録が復活しないようにする */
+  try {
+    var keys = [];
+    for (var k = 0; k < localStorage.length; k++){
+      var key = localStorage.key(k) || "";
+      if (legacyTargetKey(key)) keys.push(key);
+    }
+    keys.forEach(safeLsRemove);
+  } catch (e) { /* 消せなくても現在の記録の置き換えは済んでいる */ }
+}
+function idbOpen(){
+  if (!window.indexedDB || typeof Promise === "undefined") return null;
+  if (!idbDbPromise){
+    idbDbPromise = new Promise(function(resolve, reject){
+      var req;
+      try { req = indexedDB.open("kyotsu-asatore-10", 1); }
+      catch (e) { reject(e); return; }
+      req.onupgradeneeded = function(){
+        if (!req.result.objectStoreNames.contains("records")){
+          req.result.createObjectStore("records");
+        }
+      };
+      req.onsuccess = function(){ resolve(req.result); };
+      req.onerror = function(){ reject(req.error); };
+      req.onblocked = function(){ reject(new Error("blocked")); };
+    });
+    idbDbPromise.catch(function(){ idbDbPromise = null; });
+  }
+  return idbDbPromise;
+}
+function idbGetSnapshot(cb){
+  var p = idbOpen();
+  if (!p){ cb(null, false); return; }
+  p.then(function(db){
+    return new Promise(function(resolve, reject){
+      var req = db.transaction("records", "readonly").objectStore("records").get("snapshot");
+      req.onsuccess = function(){ resolve(req.result || null); };
+      req.onerror = function(){ reject(req.error); };
+    });
+  }).then(function(snap){ cb(snap, false); }, function(){ cb(null, true); });
+}
+function mirrorToIdb(){
+  if (!storageReady) return; /* 起動時の照合が終わるまでは上書きしない */
+  var p = idbOpen();
+  if (!p) return;
+  var entries = {};
+  Object.keys(memoryEntries).forEach(function(key){
+    if (isRecordKey(key)) entries[key] = memoryEntries[key];
+  });
+  var snapshot = {updatedAt: lastKnownUpdatedAt, entries: entries};
+  if (!idbWriteChain) idbWriteChain = Promise.resolve();
+  idbWriteChain = idbWriteChain.then(function(){
+    return p.then(function(db){
+      return new Promise(function(resolve){
+        try {
+          var tx = db.transaction("records", "readwrite");
+          tx.objectStore("records").put(snapshot, "snapshot");
+          tx.oncomplete = function(){ resolve(); };
+          tx.onerror = tx.onabort = function(){ resolve(); };
+        } catch (e) { resolve(); }
+      });
+    });
+  }).catch(function(){ /* IndexedDB に書けなくても localStorage 側は残る */ });
+}
+/* 起動時の照合：新しい方を正として、もう片方へ書き戻す */
+function reconcileStorage(done){
+  if (navigator.storage && navigator.storage.persist){
+    try { navigator.storage.persist().catch(function(){}); } catch (e) { /* 任意 */ }
+  }
+  var finished = false;
+  function finish(adoptIdb, snapshot, lsEntries, lsTs, mirrorAfter){
+    if (finished) return;
+    finished = true;
+    if (adoptIdb && snapshot){
+      memoryEntries = {};
+      Object.keys(snapshot.entries || {}).forEach(function(key){
+        if (isRecordKey(key) && typeof snapshot.entries[key] === "string"){
+          memoryEntries[key] = snapshot.entries[key];
+        }
+      });
+      Object.keys(lsRecordEntries()).forEach(function(key){
+        if (!Object.prototype.hasOwnProperty.call(memoryEntries, key)) safeLsRemove(key);
+      });
+      Object.keys(memoryEntries).forEach(function(key){ safeLsSet(key, memoryEntries[key]); });
+      lastKnownUpdatedAt = snapshot.updatedAt || Date.now();
+      safeLsSet(META_KEY, JSON.stringify({updatedAt: lastKnownUpdatedAt}));
+    } else {
+      memoryEntries = lsEntries;
+      lastKnownUpdatedAt = lsTs;
+      if (entriesHaveData(memoryEntries) && !lastKnownUpdatedAt) touchMeta();
+    }
+    storageReady = true;
+    if (mirrorAfter) mirrorToIdb();
+    done();
+  }
+  var lsEntries = lsRecordEntries();
+  adoptLegacyEntries(lsEntries);
+  var lsTs = lsUpdatedAt();
+  var lsHas = entriesHaveData(lsEntries);
+  var timer = setTimeout(function(){
+    /* IndexedDB が応答しない場合は localStorage で始める（空なら上書きはしない） */
+    finish(false, null, lsEntries, lsTs, lsHas);
+  }, 1500);
+  function attempt(retried){
+    idbGetSnapshot(function(snapshot, failed){
+      if (finished) return;
+      if (failed && !retried){
+        setTimeout(function(){ attempt(true); }, 300);
+        return;
+      }
+      clearTimeout(timer);
+      var idbHas = !failed && snapshot && entriesHaveData(snapshot.entries);
+      var idbTs = (snapshot && typeof snapshot.updatedAt === "number") ? snapshot.updatedAt : 0;
+      if (idbHas && (!lsHas || idbTs > lsTs)){
+        finish(true, snapshot, lsEntries, lsTs, false);
+      } else {
+        /* localStorage が新しい・同等、または IndexedDB が空。読めなかった場合に
+           空の内容で IndexedDB を上書きしないよう、そのときだけ書き戻しを控える */
+        finish(false, null, lsEntries, lsTs, !(failed && !lsHas));
+      }
+    });
+  }
+  attempt(false);
+}
+window.addEventListener("pagehide", mirrorToIdb);
+document.addEventListener("visibilitychange", function(){
+  if (document.visibilityState === "hidden") mirrorToIdb();
+});
+
+function saveDay(){
+  storeSet(storageKey(viewN), JSON.stringify({
+    answers: answers, randomSet: randomSet, randomMode: randomMode
+  }));
+}
+function loadDay(n){
+  answers = {}; randomSet = []; randomMode = false;
+  try {
+    var raw = storeGet(storageKey(n));
+    if (!raw) return;
+    var data = JSON.parse(raw);
+    if (!data || typeof data !== "object") return;
+    if (!data.answers && Object.keys(data).some(function(k){ return /^\d+-\d+$/.test(k); })){
+      data = {answers: data}; /* 古い形式：回答そのものが直接入っている場合 */
+    }
+    if (data.answers && typeof data.answers === "object"){
+      Object.keys(data.answers).forEach(function(key){
+        var m = /^(\d+)-(\d+)$/.exec(key);
+        var v = data.answers[key];
+        if (!m || !v || typeof v !== "object") return;
+        if (+m[1] >= SUBJECTS.length || +m[2] >= PER_DAY) return;
+        var sel = (typeof v.selected === "number" && v.selected >= 0 && v.selected <= 3)
+          ? Math.floor(v.selected) : -1;
+        answers[key] = {
+          selected: sel,
+          revealed: !!v.revealed,
+          selectedAfterReveal: !!v.selectedAfterReveal && sel >= 0 && !!v.revealed
+        };
+      });
+    }
+    if (Array.isArray(data.randomSet)){
+      var seen = {};
+      data.randomSet.forEach(function(r){
+        if (!r || typeof r.s !== "number" || typeof r.i !== "number") return;
+        var s = Math.floor(r.s), i = Math.floor(r.i);
+        if (s < 0 || s >= SUBJECTS.length || i < 0 || i >= PER_DAY) return;
+        if (seen[s + "-" + i]) return;
+        seen[s + "-" + i] = true;
+        randomSet.push({s: s, i: i});
+      });
+      randomSet = randomSet.slice(0, PER_DAY);
+    }
+    randomMode = !!data.randomMode && randomSet.length > 0;
+  } catch (e) { /* 壊れた記録は無視して最初から */ }
+}
+/* その日の i 番目が、教科内の何番目の問題か（履歴は問題そのものに紐づける） */
+function qIndexForDay(s, n, i){
+  var len = SUBJECTS[s].questions.length;
+  var start = ((n * PER_DAY) % len + len) % len;
+  return (start + i) % len;
+}
+/* 正解・不正解の履歴。選択してから解答を見た時点で1回分を記録する。
+   解答を見た後の選択は数えないので、復習で正解するまで対象に残る。 */
+var HISTORY_KEY = "kyotsu-asatore-10-v1-history";
+/* 間隔反復：間違えたら1日後、正解するたび3日後→1週間後→2週間後→1か月後と空け、
+   最後まで正解したら卒業（再出題なし）。途中で間違えたら1日後に戻る。 */
+var SRS_INTERVALS = [1, 3, 7, 14, 30];
+function applyAttempt(s, q, correct, day){
+  var key = s + "-" + q;
+  var rec = historyItems[key] || {attempts:0, correct:0, everWrong:false,
+    lastCorrect:null, lastDay:-1, stage:null, dueDay:null};
+  rec.attempts++;
+  if (correct){
+    rec.correct++;
+    if (rec.stage != null && rec.stage < SRS_INTERVALS.length){
+      rec.stage++;
+      rec.dueDay = (rec.stage < SRS_INTERVALS.length)
+        ? day + SRS_INTERVALS[rec.stage] : null;
+    }
+  } else {
+    rec.everWrong = true;
+    rec.stage = 0;
+    rec.dueDay = day + SRS_INTERVALS[0];
+  }
+  rec.lastCorrect = correct;
+  rec.lastDay = day;
+  historyItems[key] = rec;
+  attemptEvents.push([day, s, q, correct ? 1 : 0]);
+}
+function recordAttempt(s, q, correct){
+  activeDays[todayN] = true;
+  applyAttempt(s, q, correct, todayN);
+  saveHistory();
+}
+/* 選択した日を実施日として記録する（連続実施日数用） */
+function markActiveDay(){
+  if (!activeDays[todayN]){
+    activeDays[todayN] = true;
+    saveHistory();
+  }
+}
+function currentStreak(){
+  var start = activeDays[todayN] ? todayN
+    : (activeDays[todayN - 1] ? todayN - 1 : null);
+  if (start === null) return 0;
+  var n = 0;
+  for (var d = start; activeDays[d]; d--) n++;
+  return n;
+}
+/* 弱点セットはその場の抽出なので、記録・書き出しには含めない（形式を変えないため） */
+function persistedReview(){
+  return (reviewKind && reviewKind !== "weak")
+    ? {kind: reviewKind, day: todayN, set: reviewSet, states: reviewStates}
+    : null;
+}
+function saveHistory(){
+  storeSet(HISTORY_KEY, JSON.stringify({
+    v: 1,
+    items: historyItems,
+    events: attemptEvents,
+    days: Object.keys(activeDays).map(Number).sort(function(a, b){ return a - b; }),
+    bookmarks: Object.keys(bookmarks),
+    hiddenCorrect: hiddenCorrectData(),
+    review: persistedReview()
+  }));
+}
+function validState(v){
+  if (!v || typeof v !== "object") return null;
+  var sel = (typeof v.selected === "number" && v.selected >= 0 && v.selected <= 3)
+    ? Math.floor(v.selected) : -1;
+  return {
+    selected: sel,
+    revealed: !!v.revealed,
+    selectedAfterReveal: !!v.selectedAfterReveal && sel >= 0 && !!v.revealed
+  };
+}
+/* 回答ごとの履歴がない古い記録では、日ごとの記録（選択して解答を見た分）から復元する。
+   復習で解いた分は日ごとの記録に残っていないため、復元には含まれない。 */
+function backfillEventsFromDayRecords(){
+  attemptEvents = [];
+  try {
+    var days = [];
+    storeKeys().forEach(function(key){
+      var m = /^kyotsu-asatore-10-v1-day-(\d+)$/.exec(key);
+      if (m) days.push(+m[1]);
+    });
+    days.sort(function(a, b){ return a - b; });
+    days.forEach(function(n){
+      var dayData = null;
+      try { dayData = JSON.parse(storeGet(storageKey(n))); } catch (e) { return; }
+      if (!dayData || !dayData.answers || typeof dayData.answers !== "object") return;
+      Object.keys(dayData.answers).sort().forEach(function(key){
+        var mm = /^(\d+)-(\d+)$/.exec(key);
+        var st = validState(dayData.answers[key]);
+        if (!mm || !st) return;
+        var s = +mm[1], i = +mm[2];
+        if (s >= SUBJECTS.length || i >= PER_DAY) return;
+        if (!st.revealed || st.selected < 0 || st.selectedAfterReveal) return;
+        var q = qIndexForDay(s, n, i);
+        attemptEvents.push([n, s, q, st.selected === SUBJECTS[s].questions[q].a ? 1 : 0]);
+      });
+    });
+  } catch (e) { /* 復元できなくても、今日からの記録で集計する */ }
+}
+function loadHistory(){
+  historyItems = {}; attemptEvents = []; activeDays = {}; bookmarks = {}; reviewKind = null; reviewSet = []; reviewStates = {}; weakReason = "";
+  hiddenCorrect = {}; pendingCorrect = {}; focusKey = null;
+  var raw = null;
+  raw = storeGet(HISTORY_KEY);
+  if (raw){
+    try {
+      var data = JSON.parse(raw);
+      if (data && typeof data === "object" && !data.items){
+        var bareItems = {};
+        Object.keys(data).forEach(function(key){
+          if (/^\d+-\d+$/.test(key)) bareItems[key] = data[key];
+        });
+        if (Object.keys(bareItems).length) data = {items: bareItems};
+      }
+      var hasHistoryData = data && data.items && typeof data.items === "object"
+        && (Object.keys(data.items).length
+          || (Array.isArray(data.events) && data.events.length)
+          || (Array.isArray(data.bookmarks) && data.bookmarks.length)
+          || (Array.isArray(data.days) && data.days.length)
+          || data.review
+          || (data.hiddenCorrect
+            && ((Array.isArray(data.hiddenCorrect.keys) && data.hiddenCorrect.keys.length)
+              || (Array.isArray(data.hiddenCorrect.pending) && data.hiddenCorrect.pending.length))));
+      if (hasHistoryData){
+        Object.keys(data.items).forEach(function(key){
+          var m = /^(\d+)-(\d+)$/.exec(key);
+          var v = data.items[key];
+          if (!m || !v || typeof v !== "object") return;
+          var s = +m[1], q = +m[2];
+          if (s >= SUBJECTS.length || q >= SUBJECTS[s].questions.length) return;
+          var attempts = Math.floor(+v.attempts) || 0;
+          var correct = Math.floor(+v.correct) || 0;
+          if (attempts < 1 || correct < 0 || correct > attempts) return;
+          if (typeof v.lastCorrect !== "boolean") return;
+          var lastDay = (typeof v.lastDay === "number") ? Math.floor(v.lastDay) : -1;
+          var everWrong = !!v.everWrong || correct < attempts;
+          var stage = (typeof v.stage === "number" && v.stage >= 0
+            && v.stage <= SRS_INTERVALS.length) ? Math.floor(v.stage) : null;
+          var dueDay = (typeof v.dueDay === "number" && v.dueDay >= 0)
+            ? Math.floor(v.dueDay) : null;
+          if (stage === null && dueDay === null && everWrong && lastDay >= 0){
+            /* 期限を持たない古い記録は、最後の結果から復元する */
+            stage = v.lastCorrect ? 1 : 0;
+            dueDay = lastDay + SRS_INTERVALS[stage];
+          }
+          if (stage === null && dueDay !== null) stage = 0;
+          if (stage !== null && stage < SRS_INTERVALS.length && dueDay === null && lastDay >= 0){
+            dueDay = lastDay + SRS_INTERVALS[stage];
+          }
+          historyItems[key] = {
+            attempts: attempts,
+            correct: correct,
+            everWrong: everWrong,
+            lastCorrect: v.lastCorrect,
+            lastDay: lastDay,
+            stage: stage,
+            dueDay: dueDay
+          };
+        });
+        if (Array.isArray(data.days)){
+          data.days.forEach(function(d){
+            if (typeof d === "number" && d >= 0 && d <= todayN) activeDays[Math.floor(d)] = true;
+          });
+        }
+        if (Array.isArray(data.bookmarks)){
+          data.bookmarks.forEach(function(key){
+            var m = /^(\d+)-(\d+)$/.exec(key);
+            if (!m) return;
+            var s = +m[1], q = +m[2];
+            if (s < SUBJECTS.length && q < SUBJECTS[s].questions.length) bookmarks[key] = true;
+          });
+        }
+        var hc = data.hiddenCorrect;
+        if (hc && hc.day === todayN){
+          if (Array.isArray(hc.keys)){
+            hc.keys.forEach(function(key){ if (validHideKey(key)) hiddenCorrect[key] = true; });
+          }
+          if (Array.isArray(hc.pending)){
+            hc.pending.forEach(function(key){
+              if (validHideKey(key) && !hiddenCorrect[key]) pendingCorrect[key] = true;
+            });
+          }
+          if (validHideKey(hc.focus)) focusKey = hc.focus;
+        }
+        var rv = data.review;
+        if (rv && (rv.kind === "today" || rv.kind === "ever" || rv.kind === "due" || rv.kind === "bookmark") && rv.day === todayN
+            && Array.isArray(rv.set)){
+          var seen = {};
+          rv.set.forEach(function(r){
+            if (!r || typeof r.s !== "number" || typeof r.q !== "number") return;
+            var s = Math.floor(r.s), q = Math.floor(r.q);
+            if (s < 0 || s >= SUBJECTS.length || q < 0 || q >= SUBJECTS[s].questions.length) return;
+            if (seen[s + "-" + q]) return;
+            seen[s + "-" + q] = true;
+            reviewSet.push({s: s, q: q});
+          });
+          reviewSet = reviewSet.slice(0, PER_DAY);
+          if (reviewSet.length){
+            reviewKind = rv.kind;
+            if (rv.states && typeof rv.states === "object"){
+              reviewSet.forEach(function(r){
+                var st = validState(rv.states[r.s + "-" + r.q]);
+                if (st) reviewStates[r.s + "-" + r.q] = st;
+              });
+            }
+          }
+        }
+        if (Array.isArray(data.events)){
+          data.events.forEach(function(ev){
+            if (!Array.isArray(ev) || ev.length < 4) return;
+            var day = Math.floor(+ev[0]), s = Math.floor(+ev[1]), q = Math.floor(+ev[2]);
+            if (!(day >= 0) || s < 0 || s >= SUBJECTS.length
+                || q < 0 || q >= SUBJECTS[s].questions.length) return;
+            attemptEvents.push([day, s, q, ev[3] ? 1 : 0]);
+          });
+          attemptEvents.sort(function(a, b){ return a[0] - b[0]; });
+        } else {
+          /* 回答ごとの履歴がない古い記録は、日ごとの記録から復元して保存し直す */
+          backfillEventsFromDayRecords();
+          saveHistory();
+        }
+        return;
+      }
+    } catch (e) { /* 壊れた記録は、日別記録から作り直す */ }
+  }
+  /* 初回だけ：これまでの日別記録（選択して解答を見た分）から履歴を作る */
+  try {
+    var days = [];
+    storeKeys().forEach(function(key){
+      var m = /^kyotsu-asatore-10-v1-day-(\d+)$/.exec(key);
+      if (m) days.push(+m[1]);
+    });
+    days.sort(function(a, b){ return a - b; });
+    days.forEach(function(n){
+      var dayData = null;
+      try { dayData = JSON.parse(storeGet(storageKey(n))); } catch (e) { return; }
+      if (!dayData || !dayData.answers || typeof dayData.answers !== "object") return;
+      Object.keys(dayData.answers).sort().forEach(function(key){
+        var mm = /^(\d+)-(\d+)$/.exec(key);
+        var st = validState(dayData.answers[key]);
+        if (!mm || !st) return;
+        var s = +mm[1], i = +mm[2];
+        if (s >= SUBJECTS.length || i >= PER_DAY) return;
+        if (st.selected >= 0) activeDays[n] = true; /* 選択した日は実施日 */
+        if (!st.revealed || st.selected < 0 || st.selectedAfterReveal) return;
+        var q = qIndexForDay(s, n, i);
+        applyAttempt(s, q, st.selected === SUBJECTS[s].questions[q].a, n);
+      });
+    });
+  } catch (e) { /* 移行できなくても、今日からの記録で動く */ }
+  saveHistory();
+}
+/* 復習の対象：間違えたことがあり、最後の回答も不正解の問題。
+   kind="today" は、最後に間違えたのが本日（朝6時切り替え）のものだけ。 */
+function wrongPool(kind){
+  var out = [];
+  Object.keys(historyItems).forEach(function(key){
+    var rec = historyItems[key];
+    if (!rec.everWrong || rec.lastCorrect !== false) return;
+    if (kind === "today" && rec.lastDay !== todayN) return;
+    var parts = key.split("-");
+    out.push({s: +parts[0], q: +parts[1]});
+  });
+  return out;
+}
+/* 間隔反復の対象：再出題の期限が来た問題（期限の古い順） */
+function duePool(){
+  var out = [];
+  Object.keys(historyItems).forEach(function(key){
+    var rec = historyItems[key];
+    if (rec.dueDay == null || rec.dueDay > todayN) return;
+    var parts = key.split("-");
+    out.push({s: +parts[0], q: +parts[1], dueDay: rec.dueDay});
+  });
+  out.sort(function(a, b){
+    return (a.dueDay - b.dueDay) || (a.s - b.s) || (a.q - b.q);
+  });
+  return out;
+}
+/* 次に期限が来る日と、その日の対象数（なければ null） */
+function nextDue(){
+  var best = null, count = 0;
+  Object.keys(historyItems).forEach(function(key){
+    var due = historyItems[key].dueDay;
+    if (due == null || due <= todayN) return;
+    if (best === null || due < best){ best = due; count = 1; }
+    else if (due === best) count++;
+  });
+  return (best === null) ? null : {day: best, count: count};
+}
+function clearReview(){
+  reviewKind = null; reviewSet = []; reviewStates = {}; weakReason = "";
+}
+/* 分野ごとの間違い回数（多い順）。同数なら、教科全体の間違いが多い方、間違いの割合が高い方を先にする */
+function weakDomainStats(){
+  var bySubjectWrong = {}, byDomain = {};
+  Object.keys(historyItems).forEach(function(key){
+    var parts = key.split("-");
+    var s = +parts[0], q = +parts[1];
+    var rec = historyItems[key];
+    var wrong = rec.attempts - rec.correct;
+    bySubjectWrong[s] = (bySubjectWrong[s] || 0) + wrong;
+    var domainKey = s + "|" + SUBJECTS[s].questions[q].d;
+    if (!byDomain[domainKey]){
+      byDomain[domainKey] = {s: s, domain: SUBJECTS[s].questions[q].d,
+        label: SUBJECTS[s].name + "・" + SUBJECTS[s].questions[q].d,
+        attempts: 0, correct: 0, wrong: 0};
+    }
+    byDomain[domainKey].attempts += rec.attempts;
+    byDomain[domainKey].correct += rec.correct;
+    byDomain[domainKey].wrong += wrong;
+  });
+  return Object.keys(byDomain).map(function(k){ return byDomain[k]; })
+    .filter(function(r){ return r.wrong > 0; })
+    .map(function(r){ r.subjectWrong = bySubjectWrong[r.s] || 0; return r; })
+    .sort(function(a, b){
+      return (b.wrong - a.wrong)
+        || (b.subjectWrong - a.subjectWrong)
+        || (b.wrong / b.attempts - a.wrong / a.attempts)
+        || (b.attempts - a.attempts)
+        || (a.s - b.s)
+        || (a.domain < b.domain ? -1 : a.domain > b.domain ? 1 : 0);
+    });
+}
+/* 弱点だけ5問：間違いが多い分野を優先し、分野内では間違えた問題そのもの、
+   同分野の未回答、以前間違えた問題の順に出す。足りなければ未実施から補う。
+   抽出や解答表示だけでは実施済みにせず、選択した分だけを記録する（既存仕様どおり）。 */
+function pickWeak(){
+  stopSpeech();
+  var domains = weakDomainStats();
+  var domainInfo = {};
+  domains.forEach(function(r, idx){
+    domainInfo[r.s + "|" + r.domain] = {rank: idx, label: r.label, wrong: r.wrong};
+  });
+  var current = {};
+  if (reviewKind === "weak"){
+    reviewSet.forEach(function(r){ current[r.s + "-" + r.q] = true; });
+  }
+  var candidates = [];
+  SUBJECTS.forEach(function(subject, s){
+    subject.questions.forEach(function(q, qi){
+      var info = domainInfo[s + "|" + q.d];
+      if (!info) return;
+      var rec = historyItems[s + "-" + qi];
+      var subgroup = (rec && rec.everWrong && rec.lastCorrect === false) ? 0
+        : !rec ? 1
+        : rec.everWrong ? 2 : 3;
+      candidates.push({s: s, q: qi, rank: info.rank, subgroup: subgroup,
+        current: !!current[s + "-" + qi],
+        ownWrong: rec ? rec.attempts - rec.correct : 0,
+        lastDay: rec ? rec.lastDay : -1, rand: Math.random()});
+    });
+  });
+  candidates.sort(function(a, b){
+    return (a.rank - b.rank)
+      || (a.subgroup - b.subgroup)
+      || ((a.current ? 1 : 0) - (b.current ? 1 : 0))
+      || (b.ownWrong - a.ownWrong)
+      || (b.lastDay - a.lastDay)
+      || (a.rand - b.rand);
+  });
+  var picked = candidates.slice(0, PER_DAY)
+    .map(function(r){ return {s: r.s, q: r.q}; });
+  var weakPicked = picked.length;
+  var supplemented = false;
+  if (picked.length < PER_DAY){
+    var seen = {};
+    picked.forEach(function(r){ seen[r.s + "-" + r.q] = true; });
+    var supplement = shuffle(unimplementedList().map(function(r){
+      return {s: r.s, q: qIndexForDay(r.s, viewN, r.i)};
+    })).filter(function(r){ return !seen[r.s + "-" + r.q]; });
+    /* いま表示中の分は後回しにして、新しい分を先に出す */
+    supplement.sort(function(a, b){
+      return (current[a.s + "-" + a.q] ? 1 : 0) - (current[b.s + "-" + b.q] ? 1 : 0);
+    });
+    var added = supplement.slice(0, PER_DAY - picked.length);
+    supplemented = added.length > 0;
+    picked = picked.concat(added);
+  }
+  if (!picked.length) return;
+  var labels = [];
+  picked.slice(0, weakPicked).forEach(function(r){
+    var label = SUBJECTS[r.s].name + "・" + SUBJECTS[r.s].questions[r.q].d;
+    if (labels.indexOf(label) < 0) labels.push(label);
+  });
+  var reason;
+  if (labels.length){
+    var head = (labels.length > 1 && (labels[0] + labels[1]).length <= 16)
+      ? labels[0] + "、" + labels[1]
+      : labels[0] + (labels.length > 1 ? "など" : "");
+    reason = head + "が弱点のため" + (supplemented ? "・不足分は未実施から" : "");
+  } else {
+    reason = "まだ間違いの記録がないため、未実施から抽出";
+  }
+  leaveFocus();
+  if (randomMode){ randomMode = false; saveDay(); }
+  reviewKind = "weak";
+  reviewSet = picked;
+  reviewStates = {};
+  weakReason = reason;
+  saveHistory();
+  render();
+  document.querySelector("main").scrollIntoView({behavior: "auto", block: "start"});
+}
+function pickReview(kind){
+  stopSpeech();
+  /* 期限が来た復習は期限の古い順、それ以外はランダム */
+  var pool = (kind === "due") ? duePool() : shuffle(wrongPool(kind));
+  if (!pool.length) return;
+  var picked;
+  if (reviewSet.length){
+    /* いま表示中の分は、他に対象が残っている間は後回しにして新しい5問を出す */
+    var current = {};
+    reviewSet.forEach(function(r){ current[r.s + "-" + r.q] = true; });
+    var others = pool.filter(function(r){ return !current[r.s + "-" + r.q]; });
+    picked = others.slice(0, PER_DAY);
+    if (picked.length < PER_DAY){
+      var rest = pool.filter(function(r){ return current[r.s + "-" + r.q]; });
+      picked = picked.concat(rest.slice(0, PER_DAY - picked.length));
+    }
+  } else {
+    picked = pool.slice(0, PER_DAY);
+  }
+  picked = picked.map(function(r){ return {s: r.s, q: r.q}; });
+  leaveFocus();
+  if (randomMode){ randomMode = false; saveDay(); }
+  weakReason = "";
+  reviewKind = kind;
+  reviewSet = picked;
+  reviewStates = {};
+  saveHistory();
+  render();
+  document.querySelector("main").scrollIntoView({behavior: "auto", block: "start"});
+}
+/* 表示中の1問（教科別・ランダムは {s,i}、復習は {s,q}）の共通処理 */
+function itemQuestion(item){
+  return (item.q != null)
+    ? SUBJECTS[item.s].questions[item.q]
+    : questionsForDay(SUBJECTS[item.s], viewN)[item.i];
+}
+function itemQIndex(item){
+  return (item.q != null) ? item.q : qIndexForDay(item.s, viewN, item.i);
+}
+function itemState(item){
+  if (item.q != null){
+    var key = item.s + "-" + item.q;
+    if (!reviewStates[key]) reviewStates[key] = {selected:-1, revealed:false, selectedAfterReveal:false};
+    return reviewStates[key];
+  }
+  return stateFor(item.s, item.i);
+}
+function saveItemState(item){
+  if (item.q != null) saveHistory(); else saveDay();
+}
+/* リスニング：ブラウザ標準の音声合成で英文を読み上げる。
+   聞いたかどうかはその場だけの表示用で、記録・書き出しには含めない */
+var listenedAudio = {}; /* "教科番号-問題番号" -> true */
+var speakingAudioKey = null;
+var speakingUtterance = null;
+function speechAvailable(){
+  return "speechSynthesis" in window
+    && typeof SpeechSynthesisUtterance !== "undefined";
+}
+function stopSpeech(){
+  speakingAudioKey = null;
+  speakingUtterance = null;
+  if (speechAvailable()){
+    try { speechSynthesis.cancel(); } catch (e) { /* 止められなくても表示は続ける */ }
+  }
+}
+function speakEnglish(text, key, btn){
+  if (speakingAudioKey === key && speechSynthesis.speaking){
+    stopSpeech();
+    btn.textContent = "▶ もう一度聞く";
+    return;
+  }
+  stopSpeech();
+  var utterance = new SpeechSynthesisUtterance(text);
+  utterance.lang = "en-US";
+  utterance.rate = 0.95;
+  try {
+    var voices = speechSynthesis.getVoices() || [];
+    var voice = voices.filter(function(v){ return /^en[-_]US/i.test(v.lang); })[0]
+      || voices.filter(function(v){ return /^en/i.test(v.lang); })[0];
+    if (voice) utterance.voice = voice;
+  } catch (e) { /* 声を選べなくても既定の声で読み上げる */ }
+  listenedAudio[key] = true;
+  speakingAudioKey = key;
+  speakingUtterance = utterance;
+  btn.textContent = "■ 止める";
+  utterance.onend = utterance.onerror = function(){
+    if (speakingUtterance !== utterance) return;
+    speakingAudioKey = null;
+    speakingUtterance = null;
+    if (btn.isConnected) btn.textContent = "▶ もう一度聞く";
+  };
+  try {
+    speechSynthesis.speak(utterance);
+  } catch (e) {
+    speakingAudioKey = null;
+    speakingUtterance = null;
+    btn.textContent = "▶ もう一度聞く";
+  }
+}
+function scriptBlock(q){
+  var script = document.createElement("p");
+  script.className = "script";
+  script.innerHTML = "<b>英文：</b>";
+  script.appendChild(document.createTextNode(q.audio));
+  script.setAttribute("lang", "en");
+  return script;
+}
+/* 解答前は英文を伏せて「聞く」ボタンだけ出す。音声合成が使えない環境では英文を表示する */
+function audioBlock(item, q, st){
+  var wrap = document.createElement("div");
+  if (!speechAvailable()){
+    wrap.appendChild(scriptBlock(q));
+    var fallbackNote = document.createElement("p");
+    fallbackNote.className = "listen-note";
+    fallbackNote.textContent = "音声合成が使えない環境のため、英文を表示しています。";
+    wrap.appendChild(fallbackNote);
+    return wrap;
+  }
+  wrap.className = "listen-row";
+  var key = item.s + "-" + itemQIndex(item);
+  var btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "listen-btn";
+  btn.setAttribute("aria-label", "英文を読み上げる");
+  btn.textContent = (speakingAudioKey === key && speechSynthesis.speaking)
+    ? "■ 止める"
+    : listenedAudio[key] ? "▶ もう一度聞く" : "▶ 聞く";
+  btn.addEventListener("click", function(){ speakEnglish(q.audio, key, btn); });
+  var note = document.createElement("span");
+  note.className = "listen-note";
+  note.textContent = st.revealed
+    ? "英文は下の解答に表示しています"
+    : "英文は解答・解説を見ると表示されます";
+  wrap.appendChild(btn);
+  wrap.appendChild(note);
+  return wrap;
+}
+
+/* 解答を開く瞬間に、正解・不正解を履歴へ記録する（解答を見た後の選択は数えない） */
+function gradeItem(item, st){
+  if (st.selected >= 0 && !st.selectedAfterReveal){
+    recordAttempt(item.s, itemQIndex(item), st.selected === itemQuestion(item).a);
+  }
+}
+
+/* ---- 今日正解した問題を、次の問題へ移ったら非表示にする設定 ---- */
+var SETTINGS_KEY = "kyotsu-asatore-10-v1-settings";
+function loadSettings(){
+  try {
+    var data = JSON.parse(storeGet(SETTINGS_KEY) || "null");
+    if (typeof data === "boolean"){
+      hideCorrectToday = data; /* 古い形式 */
+    } else if (data && typeof data.hideCorrectToday === "boolean"){
+      hideCorrectToday = data.hideCorrectToday;
+    } else if (data && typeof data.hideCorrect === "boolean"){
+      hideCorrectToday = data.hideCorrect; /* 古い形式 */
+    }
+  } catch (e) { /* 読めなければ初期値（非表示にする）のまま */ }
+}
+function saveSettings(){
+  storeSet(SETTINGS_KEY, JSON.stringify({hideCorrectToday: hideCorrectToday}));
+}
+function hiddenCorrectData(){
+  return {day: todayN, keys: Object.keys(hiddenCorrect),
+    pending: Object.keys(pendingCorrect), focus: focusKey};
+}
+function validHideKey(key){
+  var m = /^([dr]):(\d+)-(\d+)$/.exec(key || "");
+  if (!m) return false;
+  var s = +m[2], n = +m[3];
+  if (s >= SUBJECTS.length) return false;
+  return (m[1] === "d") ? n < PER_DAY : n < SUBJECTS[s].questions.length;
+}
+/* 教科別・ランダムはその日の位置、復習は問題そのもので識別する */
+function itemHideKey(item){
+  return (item.q != null) ? "r:" + item.s + "-" + item.q : "d:" + item.s + "-" + item.i;
+}
+function isCorrectState(item, st){
+  return st.revealed && !st.selectedAfterReveal && st.selected === itemQuestion(item).a;
+}
+function isHiddenCorrect(item){
+  return hideCorrectToday && viewN === todayN && reviewKind !== "bookmark"
+    && !!hiddenCorrect[itemHideKey(item)] && isCorrectState(item, itemState(item));
+}
+/* 解答を開いて正解だったら、次へ移るまで残す対象にする（今日分だけ） */
+function noteRevealed(item, st){
+  if (viewN !== todayN || reviewKind === "bookmark") return;
+  var key = itemHideKey(item);
+  if (isCorrectState(item, st) && !hiddenCorrect[key]) pendingCorrect[key] = true;
+}
+/* すでに正解している今日分（設定の追加前・読み込み直後など）も、次へ移るまで残す対象にする */
+function scanPendingCorrect(){
+  if (viewN !== todayN) return;
+  SUBJECTS.forEach(function(_, s){
+    for (var i = 0; i < PER_DAY; i++){
+      var item = {s: s, i: i};
+      noteRevealed(item, itemState(item));
+    }
+  });
+  if (reviewKind && reviewKind !== "bookmark"){
+    reviewSet.forEach(function(item){ noteRevealed(item, itemState(item)); });
+  }
+}
+function commitPending(key){
+  if (key && pendingCorrect[key]){
+    delete pendingCorrect[key];
+    hiddenCorrect[key] = true;
+  }
+}
+/* 別の問題へ移る：いまの問題が正解済みなら非表示にし、移り先を現在の問題にする */
+function moveFocusTo(key){
+  if (focusKey && focusKey !== key) commitPending(focusKey);
+  focusKey = key;
+  saveHistory();
+}
+/* 教科・表示・日を離れるときは、正解済みをすべて非表示にする
+   （同じリスト内を1問ずつ進むときは、離れる1問だけを消して残りの解説を読めるようにする） */
+function leaveFocus(){
+  Object.keys(pendingCorrect).forEach(function(key){ commitPending(key); });
+  focusKey = null;
+  saveHistory();
+}
+/* 上の問題が消えても、いま操作しているカードの画面上の位置がずれないように描き直す */
+function renderPreservingCard(key, oldTop){
+  render();
+  var cards = document.querySelectorAll("#qlist .qcard");
+  for (var i = 0; i < cards.length; i++){
+    if (cards[i].dataset.hideKey === key){
+      window.scrollBy(0, cards[i].getBoundingClientRect().top - oldTop);
+      return;
+    }
+  }
+}
+
+/* 未実施 = まだ選択していない問題。解答・解説を見ただけでは実施済みにならない */
+function unimplementedList(){
+  var out = [];
+  SUBJECTS.forEach(function(_, s){
+    for (var i = 0; i < PER_DAY; i++){
+      var st = stateFor(s, i);
+      if (st.selected < 0) out.push({s: s, i: i});
+    }
+  });
+  return out;
+}
+function shuffle(list){
+  for (var k = list.length - 1; k > 0; k--){
+    var j = Math.floor(Math.random() * (k + 1));
+    var tmp = list[k]; list[k] = list[j]; list[j] = tmp;
+  }
+  return list;
+}
+function pickRandom(){
+  stopSpeech();
+  var pool = unimplementedList();
+  var picked;
+  if (randomMode && randomSet.length){
+    /* いま表示中の未選択分は、他に残りがある間は後回しにして新しい5問を出す */
+    var current = {};
+    randomSet.forEach(function(r){ current[r.s + "-" + r.i] = true; });
+    var others = shuffle(pool.filter(function(r){ return !current[r.s + "-" + r.i]; }));
+    picked = others.slice(0, PER_DAY);
+    if (picked.length < PER_DAY){
+      var rest = shuffle(pool.filter(function(r){ return current[r.s + "-" + r.i]; }));
+      picked = picked.concat(rest.slice(0, PER_DAY - picked.length));
+    }
+  } else {
+    picked = shuffle(pool).slice(0, PER_DAY);
+  }
+  leaveFocus();
+  if (reviewKind){ clearReview(); saveHistory(); }
+  randomSet = picked;
+  randomMode = true;
+  saveDay();
+  render();
+  document.querySelector("main").scrollIntoView({behavior: "auto", block: "start"});
+}
+function subjectCounts(s){
+  var qs = questionsForDay(SUBJECTS[s], viewN);
+  var answered = 0, revealed = 0, correct = 0;
+  for (var i = 0; i < PER_DAY; i++){
+    var st = stateFor(s, i);
+    if (st.selected >= 0) answered++;
+    if (st.revealed){
+      revealed++;
+      if (st.selected === qs[i].a && !st.selectedAfterReveal) correct++;
+    }
+  }
+  return {answered:answered, revealed:revealed, correct:correct};
+}
+
+/* 説明文は1行だけ見せ、続きはタップ（Enter／Spaceでも可）で開閉する */
+function refreshClampText(el){
+  if (el.classList.contains("expanded")){
+    el.classList.add("has-more");
+    el.setAttribute("aria-expanded", "true");
+    return;
+  }
+  var hasMore = el.clientHeight > 0 && el.scrollHeight > el.clientHeight + 1;
+  el.classList.toggle("has-more", hasMore);
+  if (hasMore){
+    el.setAttribute("tabindex", "0");
+    el.setAttribute("role", "button");
+    el.setAttribute("aria-expanded", "false");
+  } else {
+    el.removeAttribute("tabindex");
+    el.removeAttribute("role");
+    el.removeAttribute("aria-expanded");
+  }
+}
+function setupClampTexts(){
+  /* 枠の余白の中で2行目が見えないよう、空状態の説明は内側の要素で切り詰める */
+  var empties = document.querySelectorAll(".empty.clamp-text");
+  for (var e = 0; e < empties.length; e++){
+    var span = document.createElement("span");
+    span.className = "clamp-text";
+    span.textContent = empties[e].textContent;
+    empties[e].textContent = "";
+    empties[e].appendChild(span);
+    empties[e].classList.remove("clamp-text");
+  }
+  var els = document.querySelectorAll(".clamp-text");
+  for (var i = 0; i < els.length; i++){
+    (function(el){
+      if (!el.dataset.clampReady){
+        el.dataset.clampReady = "1";
+        el.addEventListener("click", function(){
+          if (!el.classList.contains("has-more")) return;
+          el.classList.toggle("expanded");
+          refreshClampText(el);
+        });
+        el.addEventListener("keydown", function(ev){
+          if ((ev.key === "Enter" || ev.key === " ") && el.classList.contains("has-more")){
+            ev.preventDefault();
+            el.classList.toggle("expanded");
+            refreshClampText(el);
+          }
+        });
+      }
+      refreshClampText(el);
+    })(els[i]);
+  }
+}
+window.addEventListener("resize", setupClampTexts);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(setupClampTexts);
+
+function render(){
+  var date = dateOfDay(viewN);
+  $("todayLabel").innerHTML = "<b>" + fmtDate(dateOfDay(todayN)) + "</b> の問題";
+  $("qViewing").textContent = (viewN === todayN)
+    ? "第" + (viewN + 1) + "日目"
+    : fmtDate(date) + "（第" + (viewN + 1) + "日目）の問題を表示中";
+
+  /* 正解した問題の表示設定を、案内文と設定ボタンに反映する */
+  $("practiceNote").textContent = "選択した問題だけが実施済みとしてこの端末に記録されます。"
+    + "解答・解説を見ただけでは実施済みになりません。"
+    + (hideCorrectToday
+      ? "正解した今日の問題は、解説を見たあと次の問題へ移ると非表示になります（「設定」で残したままにもできます）。"
+      : "正解した今日の問題も残したまま表示します（「設定」で次の問題へ移ったら非表示にもできます）。")
+    + "気になる問題はブックマークを付けて、「実績」から見返せます。"
+    + "下へスクロールすると教科選択は1行に縮み、右端の「教科」で元の選択に戻れます。";
+  $("hideCorrectOnBtn").setAttribute("aria-pressed", hideCorrectToday ? "true" : "false");
+  $("hideCorrectOffBtn").setAttribute("aria-pressed", hideCorrectToday ? "false" : "true");
+
+  /* 進捗 */
+  var totalAnswered = 0, totalRevealed = 0, totalCorrect = 0;
+  SUBJECTS.forEach(function(_, s){
+    var c = subjectCounts(s);
+    totalAnswered += c.answered; totalRevealed += c.revealed; totalCorrect += c.correct;
+  });
+  $("progressBar").style.width = (totalAnswered / (PER_DAY * SUBJECTS.length) * 100) + "%";
+  $("progressLabel").textContent = "選択済み " + totalAnswered + " / " + (PER_DAY * SUBJECTS.length) + "問"
+    + (totalRevealed ? "・正解 " + totalCorrect + "/" + totalRevealed : "");
+
+  /* ランダム抽出ボタン */
+  var remaining = unimplementedList().length;
+  $("randomBtn").disabled = remaining === 0;
+  $("randomBtnLabel").textContent = remaining === 0
+    ? "未実施\nありません"
+    : (randomMode ? "次の未実施\nランダム5問" : "未実施\nランダム5問");
+  $("randomBtn").setAttribute("aria-label", remaining === 0
+    ? "未実施の問題はありません"
+    : (randomMode ? "次の未実施5問を抽出する" : "未実施からランダムに5問"));
+  $("randomBtnCount").textContent = "残り " + remaining + "問";
+  $("backToSubjectsBtn").hidden = !randomMode && !reviewKind;
+
+  /* 復習ボタンと通算記録 */
+  var todayWrong = wrongPool("today").length;
+  var everWrong = wrongPool("ever").length;
+  $("reviewTodayBtn").disabled = todayWrong === 0;
+  $("reviewTodayBtn").setAttribute("aria-pressed", reviewKind === "today" ? "true" : "false");
+  $("reviewTodayCount").textContent = "対象 " + todayWrong + "問";
+  $("reviewEverBtn").disabled = everWrong === 0;
+  $("reviewEverBtn").setAttribute("aria-pressed", reviewKind === "ever" ? "true" : "false");
+  $("reviewEverCount").textContent = "対象 " + everWrong + "問";
+  var dueCount = duePool().length;
+  $("reviewDueBtn").disabled = dueCount === 0;
+  $("reviewDueBtn").setAttribute("aria-pressed", reviewKind === "due" ? "true" : "false");
+  $("reviewDueCount").textContent = "期限 " + dueCount + "問";
+  var totalWrong = weakDomainStats().reduce(function(sum, r){ return sum + r.wrong; }, 0);
+  $("weakBtn").disabled = totalWrong === 0 && remaining === 0;
+  $("weakBtn").setAttribute("aria-pressed", reviewKind === "weak" ? "true" : "false");
+  $("weakCount").textContent = totalWrong ? "間違い" + totalWrong + "回" : "記録なし";
+  $("weakBtn").setAttribute("aria-label", totalWrong
+    ? "弱点だけの5問を抽出する（間違い" + totalWrong + "回）"
+    : remaining
+      ? "弱点だけの5問を抽出する（まだ間違いの記録がないため未実施から）"
+      : "弱点だけの5問は抽出できません");
+  var histAttempts = 0, histCorrect = 0;
+  Object.keys(historyItems).forEach(function(key){
+    histAttempts += historyItems[key].attempts;
+    histCorrect += historyItems[key].correct;
+  });
+  var streak = currentStreak();
+  var statsParts = [];
+  if (histAttempts > 0){
+    statsParts.push("通算 " + histAttempts + "問中 " + histCorrect + "問正解（正解率"
+      + Math.round(histCorrect / histAttempts * 100) + "%）");
+    statsParts.push(everWrong
+      ? "間違いが残っている問題 " + everWrong + "問"
+      : "間違いが残っている問題はありません");
+  }
+  if (streak > 0){
+    statsParts.push("連続実施 " + streak + "日"
+      + (activeDays[todayN] ? "" : "（今日はまだ）"));
+  }
+  var nd = nextDue();
+  if (nd){
+    var ndDate = dateOfDay(nd.day);
+    statsParts.push("次の復習期限は"
+      + (nd.day === todayN + 1 ? "明日" : ndDate.m + "月" + ndDate.d + "日")
+      + "（" + nd.count + "問）");
+  }
+  var stats = $("historyStats");
+  stats.classList.toggle("clamp-text", !statsParts.length);
+  if (statsParts.length){
+    stats.classList.remove("expanded", "has-more");
+    stats.hidden = false;
+    stats.textContent = "この端末の記録：" + statsParts.join("・");
+  } else {
+    stats.hidden = false;
+    stats.textContent = "まだ記録がありません。「実施」で選択してから解答を見ると、通算の正解率や連続実施日数がここに表示されます。";
+  }
+
+  /* 教科タブ */
+  var tabs = $("tabs");
+  tabs.innerHTML = "";
+  SUBJECTS.forEach(function(subject, s){
+    var c = subjectCounts(s);
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "tab";
+    btn.setAttribute("role", "tab");
+    btn.setAttribute("aria-selected", (!randomMode && !reviewKind && s === viewSubject) ? "true" : "false");
+    btn.innerHTML = '<span class="tab-full"></span><span class="tab-short" aria-hidden="true"></span><small></small>';
+    btn.children[0].textContent = subject.name;
+    btn.children[1].textContent = subject.short || subject.name;
+    btn.children[2].textContent = (c.answered === PER_DAY && c.revealed === PER_DAY)
+      ? c.correct + " / " + PER_DAY + "正解"
+      : c.answered + " / " + PER_DAY + "問";
+    btn.setAttribute("aria-label", subject.name + " " + btn.children[2].textContent);
+    btn.addEventListener("click", function(){
+      goSubject(s);
+    });
+    tabs.appendChild(btn);
+  });
+
+  /* 問題リスト（教科別／ランダム抽出のどちらも同じカードで表示） */
+  var subject = SUBJECTS[viewSubject];
+  var list = $("qlist");
+  list.innerHTML = "";
+  var items;
+  if (reviewKind){
+    $("subjectTitle").textContent = (reviewKind === "today"
+      ? "復習：本日間違えた問題 "
+      : reviewKind === "due"
+        ? "復習：忘れた頃の復習（期限が来た問題）"
+        : reviewKind === "bookmark"
+          ? "ブックマークの問題 "
+          : reviewKind === "weak"
+            ? "弱点だけの"
+            : "復習：最後も間違えた問題 ") + reviewSet.length + "問";
+    $("qViewing").textContent = (reviewKind === "weak")
+      ? ""
+      : "正解すると間隔を空けて再出題され、間違えると明日また出ます";
+    items = reviewSet;
+    if (!items.length){
+      var reviewDoneMsg = document.createElement("p");
+      reviewDoneMsg.className = "empty clamp-text";
+      reviewDoneMsg.textContent = "復習の対象になる問題はありません。";
+      list.appendChild(reviewDoneMsg);
+    }
+  } else if (randomMode){
+    $("subjectTitle").textContent = randomSet.length
+      ? "ランダム " + randomSet.length + "問" : "ランダム抽出";
+    $("qViewing").textContent += "・未実施から抽出中（選択で実施済み）";
+    items = randomSet;
+    if (!items.length){
+      var doneMsg = document.createElement("p");
+      doneMsg.className = "empty clamp-text";
+      doneMsg.textContent = "未実施の問題はすべて終わりました。おつかれさまでした！";
+      list.appendChild(doneMsg);
+    }
+  } else {
+    $("subjectTitle").textContent = subject.name + "　" + PER_DAY + "問";
+    items = [];
+    for (var n = 0; n < PER_DAY; n++) items.push({s: viewSubject, i: n});
+  }
+  var weakReasonEl = $("weakReason");
+  weakReasonEl.hidden = !(reviewKind === "weak" && weakReason);
+  weakReasonEl.textContent = weakReasonEl.hidden ? "" : weakReason;
+  var visibleItems = [], hiddenCount = 0;
+  items.forEach(function(item, idx){
+    if (isHiddenCorrect(item)) hiddenCount++;
+    else visibleItems.push({item: item, idx: idx});
+  });
+  if (hiddenCount){
+    $("qViewing").textContent += "・正解済み" + hiddenCount + "問は非表示中";
+  }
+  if (items.length && !visibleItems.length){
+    var hiddenMsg = document.createElement("p");
+    hiddenMsg.className = "empty clamp-text";
+    hiddenMsg.textContent = "正解済みの問題は非表示中です。「設定」で「残したままにする」に変えると再表示されます。";
+    list.appendChild(hiddenMsg);
+  }
+  visibleItems.forEach(function(entry){
+    var item = entry.item, idx = entry.idx;
+    var q = itemQuestion(item);
+    var st = itemState(item);
+    var card = document.createElement("article");
+    card.className = "card qcard";
+    card.dataset.hideKey = itemHideKey(item);
+    card.dataset.qLabel = "第" + (idx + 1) + "問";
+
+    var meta = document.createElement("div");
+    meta.className = "meta";
+    if (randomMode || reviewKind){
+      meta.innerHTML = '<span class="qno"></span><span class="domain"></span><span class="domain"></span>';
+      meta.children[1].textContent = SUBJECTS[item.s].name;
+      meta.children[2].textContent = q.d;
+    } else {
+      meta.innerHTML = '<span class="qno"></span><span class="domain"></span>';
+      meta.children[1].textContent = q.d;
+    }
+    meta.children[0].textContent = "第" + (idx + 1) + "問";
+    var rec = historyItems[item.s + "-" + itemQIndex(item)];
+    if (rec && rec.attempts > 0){
+      var recSpan = document.createElement("span");
+      recSpan.className = "viewing";
+      recSpan.textContent = "記録 " + rec.attempts + "回中" + rec.correct + "回正解・前回"
+        + (rec.lastCorrect ? "正解" : "不正解");
+      meta.appendChild(recSpan);
+    }
+    meta.appendChild(bookmarkButton(item.s, itemQIndex(item)));
+    card.appendChild(meta);
+
+    var qText = document.createElement("p");
+    qText.className = "question";
+    qText.textContent = q.q;
+    card.appendChild(qText);
+
+    if (q.code){
+      var code = document.createElement("pre");
+      code.className = "code";
+      code.textContent = q.code;
+      card.appendChild(code);
+    }
+    if (q.audio) card.appendChild(audioBlock(item, q, st));
+
+    var box = document.createElement("div");
+    box.className = "choices";
+    box.setAttribute("role", "group");
+    box.setAttribute("aria-label", SUBJECTS[item.s].name + " 第" + (idx + 1) + "問の選択肢");
+    q.c.forEach(function(text, ci){
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "choice";
+      btn.innerHTML = '<span class="mark"></span><span></span>';
+      btn.children[0].textContent = MARKS[ci];
+      btn.children[1].textContent = text;
+      if (st.revealed){
+        /* 解答を見ただけでは未実施のまま。未選択なら、見た後でも選択して実施済みにできる */
+        btn.disabled = st.selected >= 0;
+        if (ci === q.a) btn.classList.add("correct");
+        else if (ci === st.selected) btn.classList.add("wrong");
+      } else if (ci === st.selected){
+        btn.classList.add("selected");
+      }
+      btn.addEventListener("click", function(){
+        if (st.revealed && st.selected >= 0) return;
+        var oldTop = card.getBoundingClientRect().top;
+        moveFocusTo(itemHideKey(item)); /* 別の問題へ移ったら、正解済みの前の問題を非表示にする */
+        if (st.revealed) st.selectedAfterReveal = true;
+        st.selected = ci; /* 選択した時点で実施済みとして記録 */
+        markActiveDay();
+        saveItemState(item);
+        renderPreservingCard(itemHideKey(item), oldTop);
+      });
+      box.appendChild(btn);
+    });
+    card.appendChild(box);
+
+    if (!st.revealed){
+      var reveal = document.createElement("button");
+      reveal.type = "button";
+      reveal.className = "reveal-btn";
+      reveal.textContent = "解答・解説を見る";
+      reveal.addEventListener("click", function(){
+        var oldTop = card.getBoundingClientRect().top;
+        moveFocusTo(itemHideKey(item));
+        if (!st.revealed){
+          st.revealed = true;
+          gradeItem(item, st); /* 選択済みなら正解・不正解を履歴に記録 */
+          noteRevealed(item, st); /* 正解なら、次へ移るまで残してから非表示にする */
+        }
+        saveItemState(item);
+        saveHistory();
+        renderPreservingCard(itemHideKey(item), oldTop);
+      });
+      card.appendChild(reveal);
+    } else {
+      var ans = document.createElement("div");
+      ans.className = "answer";
+      ans.setAttribute("aria-live", "polite");
+      var verdict = document.createElement("p");
+      if (st.selectedAfterReveal){ verdict.textContent = "解答を見た後の選択です。正解は「" + MARKS[q.a] + "」"; verdict.className = "verdict neutral"; }
+      else if (st.selected === q.a){ verdict.textContent = "正解！ 答えは「" + MARKS[q.a] + "」"; verdict.className = "verdict good"; }
+      else if (st.selected >= 0){ verdict.textContent = "残念… 正解は「" + MARKS[q.a] + "」"; verdict.className = "verdict bad"; }
+      else { verdict.textContent = "正解は「" + MARKS[q.a] + "」"; verdict.className = "verdict neutral"; }
+      var explain = document.createElement("p");
+      explain.className = "explain";
+      explain.textContent = q.e;
+      var point = document.createElement("p");
+      point.className = "point";
+      point.innerHTML = "<b>ポイント：</b>";
+      point.appendChild(document.createTextNode(q.p));
+      ans.appendChild(verdict);
+      if (q.audio) ans.appendChild(scriptBlock(q));
+      ans.appendChild(explain);
+      ans.appendChild(point);
+      if (st.selected < 0){
+        var note = document.createElement("p");
+        note.className = "point unimplemented-note";
+        note.textContent = "この問題はまだ未実施です。選択肢を選ぶと実施済みになり、次回の抽出から外れます。";
+        ans.appendChild(note);
+      }
+      card.appendChild(ans);
+    }
+    list.appendChild(card);
+  });
+
+  var activeRevealed = 0, activeCorrect = 0;
+  items.forEach(function(item){
+    var st = itemState(item);
+    if (st.revealed){
+      activeRevealed++;
+      if (st.selected === itemQuestion(item).a && !st.selectedAfterReveal) activeCorrect++;
+    }
+  });
+  $("revealAllBtn").textContent = (randomMode || reviewKind)
+    ? "この" + items.length + "問の解答をすべて見る"
+    : "この教科の解答をすべて見る";
+  $("revealAllBtn").style.display =
+    (items.length === 0 || activeRevealed === items.length) ? "none" : "block";
+  var score = $("score");
+  if (items.length > 0 && activeRevealed === items.length){
+    score.hidden = false;
+    score.textContent = (reviewKind === "weak" ? "弱点" : reviewKind ? "復習" : randomMode ? "ランダム" : subject.name) + "："
+      + items.length + "問中 " + activeCorrect + "問正解"
+      + (totalRevealed === PER_DAY * SUBJECTS.length
+          ? "　／　全教科 " + (PER_DAY * SUBJECTS.length) + "問中 " + totalCorrect + "問正解"
+          : "");
+  } else {
+    score.hidden = true;
+  }
+  $("subjectNav").style.display = (randomMode || reviewKind) ? "none" : "flex";
+
+  var prevSubject = $("prevSubjectBtn"), nextSubject = $("nextSubjectBtn");
+  prevSubject.disabled = viewSubject <= 0;
+  prevSubject.textContent = viewSubject > 0 ? "← " + SUBJECTS[viewSubject - 1].name + "へ" : "← 前の教科";
+  nextSubject.disabled = viewSubject >= SUBJECTS.length - 1;
+  nextSubject.textContent = viewSubject < SUBJECTS.length - 1 ? SUBJECTS[viewSubject + 1].name + "へ →" : "次の教科 →";
+
+  $("prevBtn").disabled = viewN <= 0;
+  $("nextBtn").disabled = viewN >= todayN;
+  $("todayBtn").disabled = viewN === todayN;
+
+  renderWeekly();
+  renderWeakness();
+  renderNotebook();
+  renderBookmarks();
+  renderCalendar();
+  renderArchive();
+  renderLastExport();
+  setupClampTexts();
+  buildQRail();
+}
+
+/* 週次レポート：直近7日間と、その前の7日間を比べる */
+function fmtShortDate(n){
+  var date = dateOfDay(n);
+  var w = new Date(Date.UTC(date.y, date.m - 1, date.d)).getUTCDay();
+  return date.m + "月" + date.d + "日（" + WEEK[w] + "）";
+}
+function weeklySummary(from, to){
+  var attempts = 0, correct = 0, days = {};
+  attemptEvents.forEach(function(ev){
+    if (ev[0] < from || ev[0] > to) return;
+    attempts++;
+    if (ev[3]) correct++;
+    days[ev[0]] = true;
+  });
+  for (var d = from; d <= to; d++){
+    if (activeDays[d]) days[d] = true;
+  }
+  return {attempts: attempts, correct: correct, activeCount: Object.keys(days).length,
+    rate: attempts ? Math.round(correct / attempts * 100) : null};
+}
+function renderWeekly(){
+  var start = Math.max(0, todayN - 6);
+  var prevEnd = start - 1;
+  var prevStart = Math.max(0, prevEnd - 6);
+  var cur = weeklySummary(start, todayN);
+  var prev = (prevEnd >= 0) ? weeklySummary(prevStart, prevEnd)
+    : {attempts: 0, correct: 0, activeCount: 0, rate: null};
+  var dayCount = todayN - start + 1;
+
+  $("weeklyRange").textContent = "今週（直近7日間）：" + fmtShortDate(start) + "〜" + fmtShortDate(todayN)
+    + (prevEnd >= 0 ? "　／　前の7日間：" + fmtShortDate(prevStart) + "〜" + fmtShortDate(prevEnd) : "");
+
+  var body = $("weeklyBody");
+  body.innerHTML = "";
+
+  if (!cur.attempts){
+    var empty = document.createElement("p");
+    empty.className = "empty clamp-text";
+    empty.textContent = "今週はまだ回答記録がありません。「実施」で選択してから解答を見ると、回答数や正解率がここに集計されます。";
+    body.appendChild(empty);
+    return;
+  }
+
+  /* 主要な数字 */
+  var rateDiff = (prev.rate === null) ? null : cur.rate - prev.rate;
+  var stats = document.createElement("div");
+  stats.className = "weekly-stats";
+  [
+    [cur.activeCount + " / " + dayCount + "日", "実施した日"],
+    [cur.attempts + "問", "回答（正解" + cur.correct + "問）"],
+    [cur.rate + "%", "正解率"],
+    [rateDiff === null ? "—" : (rateDiff > 0 ? "+" : "") + rateDiff + "pt",
+     rateDiff === null ? "前の7日間は記録なし" : "正解率の前週比"]
+  ].forEach(function(pair){
+    var cell = document.createElement("div");
+    cell.className = "weekly-stat";
+    cell.innerHTML = "<b></b><span></span>";
+    cell.children[0].textContent = pair[0];
+    cell.children[1].textContent = pair[1];
+    stats.appendChild(cell);
+  });
+  body.appendChild(stats);
+
+  /* 一言まとめ */
+  var commentParts = [];
+  if (cur.activeCount >= Math.min(5, dayCount)) commentParts.push("今週はよく続いています");
+  else if (cur.activeCount === 1) commentParts.push("今週の実施は1日だけです");
+  if (rateDiff !== null && rateDiff >= 5) commentParts.push("正解率は前の7日間より上がっています");
+  else if (rateDiff !== null && rateDiff <= -5) commentParts.push("正解率は前の7日間より下がっています。間違いノートの見直しがおすすめです");
+  else if (rateDiff !== null) commentParts.push("正解率は前の7日間とほぼ同じ水準です");
+  if (prev.attempts && cur.attempts > prev.attempts) commentParts.push("回答数は前より増えています");
+  else if (prev.attempts && cur.attempts < prev.attempts) commentParts.push("回答数は前より減っています");
+  /* 以前間違えて今週正解できた問題／今週間違えてまだ残っている問題 */
+  var wrongBefore = {}, correctThisWeek = {}, wrongThisWeek = {};
+  attemptEvents.forEach(function(ev){
+    var key = ev[1] + "-" + ev[2];
+    if (ev[0] < start && !ev[3]) wrongBefore[key] = true;
+    if (ev[0] >= start && ev[0] <= todayN){
+      if (ev[3]) correctThisWeek[key] = true; else wrongThisWeek[key] = true;
+    }
+  });
+  var overcome = Object.keys(correctThisWeek).filter(function(key){
+    return wrongBefore[key] && historyItems[key] && historyItems[key].lastCorrect;
+  }).length;
+  var remaining = Object.keys(wrongThisWeek).filter(function(key){
+    return historyItems[key] && historyItems[key].lastCorrect === false;
+  }).length;
+  if (overcome) commentParts.push("以前間違えた問題を" + overcome + "問、正解できるようになりました");
+  if (remaining) commentParts.push("今週間違えてまだ残っている問題が" + remaining + "問あります");
+  if (commentParts.length){
+    var comment = document.createElement("p");
+    comment.className = "weekly-comment";
+    comment.textContent = commentParts.join("。") + "。";
+    body.appendChild(comment);
+  }
+
+  /* 日ごとの回答数 */
+  var dayHead = document.createElement("h3");
+  dayHead.className = "weekly-head";
+  dayHead.textContent = "日ごとの回答数";
+  body.appendChild(dayHead);
+  var byDay = {};
+  var maxAttempts = 0;
+  attemptEvents.forEach(function(ev){
+    if (ev[0] < start || ev[0] > todayN) return;
+    if (!byDay[ev[0]]) byDay[ev[0]] = {attempts: 0, correct: 0};
+    byDay[ev[0]].attempts++;
+    if (ev[3]) byDay[ev[0]].correct++;
+    if (byDay[ev[0]].attempts > maxAttempts) maxAttempts = byDay[ev[0]].attempts;
+  });
+  var dayList = document.createElement("div");
+  dayList.className = "weekly-days";
+  for (var d = start; d <= todayN; d++){
+    var row = document.createElement("div");
+    row.className = "weekly-day" + (d === todayN ? " today" : "");
+    row.innerHTML = '<span class="weekly-date"></span>'
+      + '<div class="weekly-bar"><div class="weekly-fill"></div></div>'
+      + '<span class="weekly-day-stats"></span>';
+    row.children[0].textContent = fmtShortDate(d) + (d === todayN ? "・今日" : "");
+    var dayData = byDay[d];
+    row.children[1].children[0].style.width =
+      (dayData && maxAttempts ? Math.round(dayData.attempts / maxAttempts * 100) : 0) + "%";
+    row.children[2].textContent = dayData
+      ? dayData.attempts + "問・正解" + dayData.correct + "問（"
+        + Math.round(dayData.correct / dayData.attempts * 100) + "%）"
+      : (activeDays[d] ? "選択のみ" : "未実施");
+    dayList.appendChild(row);
+  }
+  body.appendChild(dayList);
+
+  /* 教科ごとの正解率（今週・低い順） */
+  var bySubject = {}, byDomain = {};
+  attemptEvents.forEach(function(ev){
+    if (ev[0] < start || ev[0] > todayN) return;
+    var s = ev[1], q = ev[2];
+    if (!bySubject[s]) bySubject[s] = {attempts: 0, correct: 0};
+    bySubject[s].attempts++;
+    if (ev[3]) bySubject[s].correct++;
+    var domainKey = s + "|" + SUBJECTS[s].questions[q].d;
+    if (!byDomain[domainKey]){
+      byDomain[domainKey] = {label: SUBJECTS[s].name + "・" + SUBJECTS[s].questions[q].d,
+        attempts: 0, correct: 0};
+    }
+    byDomain[domainKey].attempts++;
+    if (ev[3]) byDomain[domainKey].correct++;
+  });
+  var subjectHead = document.createElement("h3");
+  subjectHead.className = "weekly-head";
+  subjectHead.textContent = "教科ごとの正解率（今週・低い順）";
+  body.appendChild(subjectHead);
+  var subjectList = document.createElement("div");
+  subjectList.className = "weak-list";
+  Object.keys(bySubject).map(function(s){
+    return {name: SUBJECTS[+s].name, attempts: bySubject[s].attempts, correct: bySubject[s].correct};
+  }).sort(function(a, b){
+    return (a.correct / a.attempts - b.correct / b.attempts)
+      || ((b.attempts - b.correct) - (a.attempts - a.correct));
+  }).forEach(function(r){
+    subjectList.appendChild(weakRow(r.name, r.attempts, r.correct));
+  });
+  body.appendChild(subjectList);
+
+  /* よく間違えた分野（今週・上位5件） */
+  var domainHead = document.createElement("h3");
+  domainHead.className = "weekly-head";
+  domainHead.textContent = "よく間違えた分野（今週・上位5件）";
+  body.appendChild(domainHead);
+  var domainRows = Object.keys(byDomain).map(function(k){ return byDomain[k]; })
+    .filter(function(r){ return r.attempts > r.correct; })
+    .sort(function(a, b){
+      return ((b.attempts - b.correct) - (a.attempts - a.correct))
+        || (a.correct / a.attempts - b.correct / b.attempts);
+    })
+    .slice(0, 5);
+  if (!domainRows.length){
+    var noWrong = document.createElement("p");
+    noWrong.className = "empty clamp-text";
+    noWrong.textContent = "今週間違えた分野はありません。";
+    body.appendChild(noWrong);
+  } else {
+    var domainList = document.createElement("div");
+    domainList.className = "weak-list";
+    domainRows.forEach(function(r){
+      domainList.appendChild(weakRow(r.label, r.attempts, r.correct));
+    });
+    body.appendChild(domainList);
+  }
+}
+
+/* 苦手の見える化：教科ごとの正解率と、よく間違える分野 */
+function weakRow(name, attempts, correct){
+  var rate = Math.round(correct / attempts * 100);
+  var row = document.createElement("div");
+  row.className = "weak-row";
+  row.innerHTML = '<span class="weak-name"></span>'
+    + '<div class="weak-bar"><div class="weak-fill"></div></div>'
+    + '<span class="weak-stats"></span>';
+  row.children[0].textContent = name;
+  var fill = row.children[1].children[0];
+  fill.style.width = rate + "%";
+  if (rate < 50) fill.classList.add("low");
+  row.children[2].textContent = "正解率" + rate + "%・" + attempts + "回中" + correct + "回正解"
+    + (attempts > correct ? "（" + (attempts - correct) + "回間違えた）" : "");
+  return row;
+}
+function renderWeakness(){
+  var bySubject = {}, byDomain = {};
+  Object.keys(historyItems).forEach(function(key){
+    var parts = key.split("-");
+    var s = +parts[0], q = +parts[1];
+    var rec = historyItems[key];
+    if (!bySubject[s]) bySubject[s] = {attempts:0, correct:0};
+    bySubject[s].attempts += rec.attempts;
+    bySubject[s].correct += rec.correct;
+    var domainKey = s + "|" + SUBJECTS[s].questions[q].d;
+    if (!byDomain[domainKey]){
+      byDomain[domainKey] = {label: SUBJECTS[s].name + "・" + SUBJECTS[s].questions[q].d,
+        attempts:0, correct:0};
+    }
+    byDomain[domainKey].attempts += rec.attempts;
+    byDomain[domainKey].correct += rec.correct;
+  });
+
+  var subjectBox = $("weakSubjects");
+  subjectBox.innerHTML = "";
+  var subjectRows = Object.keys(bySubject).map(function(s){
+    return {name: SUBJECTS[+s].name, attempts: bySubject[s].attempts, correct: bySubject[s].correct};
+  });
+  if (!subjectRows.length){
+    var emptyS = document.createElement("p");
+    emptyS.className = "empty clamp-text";
+    emptyS.textContent = "まだ記録がありません。選択してから解答を見ると、教科ごとの正解率がここに表示されます。";
+    subjectBox.appendChild(emptyS);
+  } else {
+    subjectRows.sort(function(a, b){
+      return (a.correct / a.attempts - b.correct / b.attempts)
+        || ((b.attempts - b.correct) - (a.attempts - a.correct));
+    });
+    subjectRows.forEach(function(r){
+      subjectBox.appendChild(weakRow(r.name, r.attempts, r.correct));
+    });
+  }
+
+  var domainBox = $("weakDomains");
+  domainBox.innerHTML = "";
+  var domainRows = Object.keys(byDomain).map(function(k){ return byDomain[k]; })
+    .filter(function(r){ return r.attempts > r.correct; });
+  if (!domainRows.length){
+    var emptyD = document.createElement("p");
+    emptyD.className = "empty clamp-text";
+    emptyD.textContent = subjectRows.length
+      ? "間違えた分野はありません。"
+      : "まだ記録がありません。間違えた分野がここに並びます。";
+    domainBox.appendChild(emptyD);
+  } else {
+    domainRows.sort(function(a, b){
+      return ((b.attempts - b.correct) - (a.attempts - a.correct))
+        || (a.correct / a.attempts - b.correct / b.attempts);
+    });
+    domainRows.slice(0, 8).forEach(function(r){
+      domainBox.appendChild(weakRow(r.label, r.attempts, r.correct));
+    });
+  }
+}
+
+/* 間違いノートの絞り込み候補（いま残っている教科・分野だけ、件数付き） */
+function updateNotebookFilterOptions(items){
+  var subjectCounts = {}, domainCounts = {}, domainOrder = [];
+  items.forEach(function(item){
+    subjectCounts[item.s] = (subjectCounts[item.s] || 0) + 1;
+    var key = item.s + "|" + SUBJECTS[item.s].questions[item.q].d;
+    if (!domainCounts[key]) domainOrder.push(key);
+    domainCounts[key] = (domainCounts[key] || 0) + 1;
+  });
+  var subjects = Object.keys(subjectCounts).map(Number)
+    .sort(function(a, b){ return a - b; });
+  domainOrder.sort(function(a, b){
+    return (+a.split("|")[0]) - (+b.split("|")[0]);
+  });
+  var signature = subjects.map(function(s){ return "s" + s + ":" + subjectCounts[s]; }).join(",")
+    + "/" + domainOrder.map(function(k){ return k + ":" + domainCounts[k]; }).join(",");
+  var select = $("notebookFilter");
+  if (select.dataset.signature === signature) return;
+  select.dataset.signature = signature;
+  select.innerHTML = "";
+  var all = document.createElement("option");
+  all.value = "";
+  all.textContent = "すべての教科・分野";
+  select.appendChild(all);
+  var subjectGroup = document.createElement("optgroup");
+  subjectGroup.label = "教科";
+  subjects.forEach(function(s){
+    var opt = document.createElement("option");
+    opt.value = "s:" + s;
+    opt.textContent = SUBJECTS[s].name + "（" + subjectCounts[s] + "問）";
+    subjectGroup.appendChild(opt);
+  });
+  select.appendChild(subjectGroup);
+  var domainGroup = document.createElement("optgroup");
+  domainGroup.label = "分野";
+  domainOrder.forEach(function(key){
+    var parts = key.split("|");
+    var opt = document.createElement("option");
+    opt.value = "d:" + key;
+    opt.textContent = SUBJECTS[+parts[0]].name + "・" + parts.slice(1).join("|")
+      + "（" + domainCounts[key] + "問）";
+    domainGroup.appendChild(opt);
+  });
+  select.appendChild(domainGroup);
+  /* 絞り込み先の問題が全部消えたら、条件も外す */
+  var values = [""];
+  subjects.forEach(function(s){ values.push("s:" + s); });
+  domainOrder.forEach(function(key){ values.push("d:" + key); });
+  if (values.indexOf(notebookFilter) < 0) notebookFilter = "";
+  select.value = notebookFilter;
+}
+function notebookMatches(item, terms){
+  if (notebookFilter.indexOf("s:") === 0){
+    if (item.s !== +notebookFilter.slice(2)) return false;
+  } else if (notebookFilter.indexOf("d:") === 0){
+    if ((item.s + "|" + SUBJECTS[item.s].questions[item.q].d)
+        !== notebookFilter.slice(2)) return false;
+  }
+  if (!terms.length) return true;
+  var q = SUBJECTS[item.s].questions[item.q];
+  var text = (SUBJECTS[item.s].name + " " + q.d + " " + q.q + " " + (q.audio || "") + " " + (q.code || "")
+    + " " + q.c.join(" ") + " " + q.e + " " + q.p).toLowerCase();
+  return terms.every(function(term){ return text.indexOf(term) >= 0; });
+}
+
+/* 間違いノート：最後の回答が不正解の問題を、解説付きで新しい順に一覧表示 */
+function renderNotebook(){
+  var box = $("notebook");
+  box.innerHTML = "";
+  var items = wrongPool("ever");
+  items.sort(function(a, b){
+    var ra = historyItems[a.s + "-" + a.q], rb = historyItems[b.s + "-" + b.q];
+    return (rb.lastDay - ra.lastDay) || (a.s - b.s) || (a.q - b.q);
+  });
+  $("notebookFilterBar").hidden = !items.length;
+  if (!items.length){
+    /* 残りがなくなったら検索・絞り込みも戻す（次に間違えたとき隠れた条件で空にならないように） */
+    notebookQuery = "";
+    notebookFilter = "";
+    $("notebookSearch").value = "";
+    $("notebookTitle").textContent = "間違いノート";
+    var empty = document.createElement("p");
+    empty.className = "empty clamp-text";
+    empty.textContent = "間違いが残っている問題はありません。間違えた問題は、ここに解説と一緒に並びます。";
+    box.appendChild(empty);
+    return;
+  }
+  updateNotebookFilterOptions(items);
+  var terms = notebookQuery.toLowerCase().split(/[\s　]+/)
+    .filter(function(term){ return term.length > 0; });
+  var filtered = items.filter(function(item){ return notebookMatches(item, terms); });
+  $("notebookTitle").textContent = "間違いノート（"
+    + (filtered.length === items.length
+        ? items.length + "問"
+        : filtered.length + " / " + items.length + "問")
+    + "）";
+  if (!filtered.length){
+    var noMatch = document.createElement("p");
+    noMatch.className = "empty";
+    noMatch.textContent = "条件に合う間違いはありません。";
+    box.appendChild(noMatch);
+    return;
+  }
+  filtered.forEach(function(item){
+    var q = SUBJECTS[item.s].questions[item.q];
+    var rec = historyItems[item.s + "-" + item.q];
+    var card = document.createElement("article");
+    card.className = "card qcard note-card";
+
+    var meta = document.createElement("div");
+    meta.className = "meta";
+    meta.innerHTML = '<span class="domain"></span><span class="domain"></span><span class="viewing"></span>';
+    meta.children[0].textContent = SUBJECTS[item.s].name;
+    meta.children[1].textContent = q.d;
+    var dueText = "";
+    if (rec.dueDay != null){
+      if (rec.dueDay <= todayN) dueText = "・復習の期限が来ています";
+      else if (rec.dueDay === todayN + 1) dueText = "・次回出題は明日";
+      else {
+        var dueDate = dateOfDay(rec.dueDay);
+        dueText = "・次回出題は" + dueDate.m + "月" + dueDate.d + "日";
+      }
+    }
+    meta.children[2].textContent = "記録 " + rec.attempts + "回中" + rec.correct + "回正解"
+      + (rec.lastDay === todayN ? "・本日間違えた"
+         : rec.lastDay >= 0 ? "・最後に間違えたのは" + fmtDate(dateOfDay(rec.lastDay)) : "")
+      + dueText;
+    meta.appendChild(bookmarkButton(item.s, item.q));
+    card.appendChild(meta);
+
+    var qText = document.createElement("p");
+    qText.className = "question";
+    qText.textContent = q.q;
+    card.appendChild(qText);
+    if (q.code){
+      var code = document.createElement("pre");
+      code.className = "code";
+      code.textContent = q.code;
+      card.appendChild(code);
+    }
+    if (q.audio) card.appendChild(scriptBlock(q));
+
+    var ansLine = document.createElement("p");
+    ansLine.className = "note-answer";
+    ansLine.textContent = "正解：「" + MARKS[q.a] + "」" + q.c[q.a];
+    card.appendChild(ansLine);
+
+    var explain = document.createElement("p");
+    explain.className = "explain";
+    explain.textContent = q.e;
+    card.appendChild(explain);
+
+    var point = document.createElement("p");
+    point.className = "point";
+    point.innerHTML = "<b>ポイント：</b>";
+    point.appendChild(document.createTextNode(q.p));
+    card.appendChild(point);
+
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "note-review-btn";
+    btn.textContent = "この問題を復習する";
+    btn.addEventListener("click", function(){
+      leaveFocus();
+      if (randomMode){ randomMode = false; saveDay(); }
+      setPage("practice");
+      weakReason = "";
+      reviewKind = "ever";
+      reviewSet = [{s: item.s, q: item.q}];
+      reviewStates = {};
+      saveHistory();
+      render();
+      document.querySelector("main").scrollIntoView({behavior: "auto", block: "start"});
+    });
+    card.appendChild(btn);
+    box.appendChild(card);
+  });
+}
+
+
+/* ページ切り替え：実施／実績／設定 */
+function setPage(page){
+  stopSpeech();
+  viewPage = page;
+  $("pagePractice").hidden = page !== "practice";
+  $("pageSettings").hidden = page !== "settings";
+  $("pageResults").hidden = page !== "results";
+  var tabs = document.querySelectorAll(".page-tab");
+  for (var i = 0; i < tabs.length; i++){
+    tabs[i].setAttribute("aria-selected", tabs[i].getAttribute("data-page") === page ? "true" : "false");
+  }
+  setupClampTexts();
+  setCompactNav(false);
+  buildQRail();
+  window.requestAnimationFrame(function(){
+    updateCompactNav();
+    updateQRailState();
+  });
+}
+
+/* ブックマーク */
+function bookmarkButton(s, q){
+  var key = s + "-" + q;
+  var on = !!bookmarks[key];
+  var btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "bookmark-btn";
+  btn.setAttribute("aria-pressed", on ? "true" : "false");
+  btn.setAttribute("aria-label", SUBJECTS[s].name + "の問題を" + (on ? "ブックマークから外す" : "ブックマークする"));
+  btn.textContent = on ? "★ ブックマーク済み" : "☆ ブックマーク";
+  btn.addEventListener("click", function(){
+    if (bookmarks[key]) delete bookmarks[key]; else bookmarks[key] = true;
+    saveHistory();
+    render();
+  });
+  return btn;
+}
+function renderBookmarks(){
+  var box = $("bookmarks");
+  box.innerHTML = "";
+  var items = Object.keys(bookmarks).map(function(key){
+    var parts = key.split("-");
+    return {s: +parts[0], q: +parts[1]};
+  }).sort(function(a, b){ return (a.s - b.s) || (a.q - b.q); });
+  $("bookmarkTitle").textContent = "ブックマーク" + (items.length ? "（" + items.length + "問）" : "");
+  if (!items.length){
+    var empty = document.createElement("p");
+    empty.className = "empty clamp-text";
+    empty.textContent = "ブックマークした問題はまだありません。「実施」の問題カードにある「☆ ブックマーク」で付けられます。";
+    box.appendChild(empty);
+    return;
+  }
+  items.forEach(function(item){
+    var q = SUBJECTS[item.s].questions[item.q];
+    var rec = historyItems[item.s + "-" + item.q];
+    var card = document.createElement("article");
+    card.className = "card qcard note-card";
+    var meta = document.createElement("div");
+    meta.className = "meta";
+    meta.innerHTML = '<span class="domain"></span><span class="domain"></span><span class="viewing"></span>';
+    meta.children[0].textContent = SUBJECTS[item.s].name;
+    meta.children[1].textContent = q.d;
+    meta.children[2].textContent = rec
+      ? "記録 " + rec.attempts + "回中" + rec.correct + "回正解・前回" + (rec.lastCorrect ? "正解" : "不正解")
+      : "まだ記録はありません";
+    meta.appendChild(bookmarkButton(item.s, item.q));
+    card.appendChild(meta);
+    var qText = document.createElement("p");
+    qText.className = "question";
+    qText.textContent = q.q;
+    card.appendChild(qText);
+    if (q.code){
+      var code = document.createElement("pre");
+      code.className = "code";
+      code.textContent = q.code;
+      card.appendChild(code);
+    }
+    if (q.audio) card.appendChild(scriptBlock(q));
+    var ansLine = document.createElement("p");
+    ansLine.className = "note-answer";
+    ansLine.textContent = "正解：「" + MARKS[q.a] + "」" + q.c[q.a];
+    card.appendChild(ansLine);
+    var explain = document.createElement("p");
+    explain.className = "explain";
+    explain.textContent = q.e;
+    card.appendChild(explain);
+    var point = document.createElement("p");
+    point.className = "point";
+    point.innerHTML = "<b>ポイント：</b>";
+    point.appendChild(document.createTextNode(q.p));
+    card.appendChild(point);
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "note-review-btn";
+    btn.textContent = "この問題を解く";
+    btn.addEventListener("click", function(){
+      leaveFocus();
+      if (randomMode){ randomMode = false; saveDay(); }
+      setPage("practice");
+      weakReason = "";
+      reviewKind = "bookmark";
+      reviewSet = [{s: item.s, q: item.q}];
+      reviewStates = {};
+      saveHistory();
+      render();
+      document.querySelector("main").scrollIntoView({behavior: "auto", block: "start"});
+    });
+    card.appendChild(btn);
+    box.appendChild(card);
+  });
+}
+
+/* カレンダー：実施した日を色付けし、日付からその日の問題を開ける */
+function daySelectedCount(n){
+  if (n === viewN){
+    var count = 0;
+    Object.keys(answers).forEach(function(key){
+      if (answers[key].selected >= 0) count++;
+    });
+    return count;
+  }
+  try {
+    var raw = storeGet(storageKey(n));
+    if (!raw) return 0;
+    var data = JSON.parse(raw);
+    if (!data || !data.answers || typeof data.answers !== "object") return 0;
+    var c = 0;
+    Object.keys(data.answers).forEach(function(key){
+      var v = data.answers[key];
+      if (v && typeof v.selected === "number" && v.selected >= 0) c++;
+    });
+    return c;
+  } catch (e) { return 0; }
+}
+function renderCalendar(){
+  var y = calCursor.y, m = calCursor.m;
+  $("calTitle").textContent = y + "年" + m + "月";
+  var todayDate = dateOfDay(todayN);
+  $("calPrevBtn").disabled = (y < START.y || (y === START.y && m <= START.m));
+  $("calNextBtn").disabled = (y > todayDate.y || (y === todayDate.y && m >= todayDate.m));
+  var grid = $("calGrid");
+  grid.innerHTML = "";
+  WEEK.forEach(function(w, i){
+    var head = document.createElement("div");
+    head.className = "cal-week" + (i === 0 ? " sun" : i === 6 ? " sat" : "");
+    head.textContent = w;
+    grid.appendChild(head);
+  });
+  var firstWeekday = new Date(Date.UTC(y, m - 1, 1)).getUTCDay();
+  var daysInMonth = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  for (var b = 0; b < firstWeekday; b++){
+    var blank = document.createElement("div");
+    blank.className = "cal-blank";
+    grid.appendChild(blank);
+  }
+  for (var d = 1; d <= daysInMonth; d++){
+    (function(d){
+      var n = dayNumber({y: y, m: m, d: d});
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "cal-day";
+      var count = (n >= 0 && n <= todayN) ? daySelectedCount(n) : 0;
+      var active = !!activeDays[n] || count > 0;
+      if (active) btn.classList.add("active");
+      if (n === todayN) btn.classList.add("today");
+      if (n === viewN) btn.classList.add("viewing");
+      btn.disabled = n < 0 || n > todayN;
+      btn.innerHTML = "<span></span><small></small>";
+      btn.children[0].textContent = d;
+      btn.children[1].textContent = count > 0 ? count + "問" : (active ? "実施" : " ");
+      btn.setAttribute("aria-label", fmtDate({y: y, m: m, d: d})
+        + (active ? "（実施済み" + (count > 0 ? "・" + count + "問選択" : "") + "）" : "")
+        + (btn.disabled ? "" : "の問題を開く"));
+      btn.addEventListener("click", function(){ goTo(n); });
+      grid.appendChild(btn);
+    })(d);
+  }
+}
+function moveCalendar(delta){
+  var m = calCursor.m + delta;
+  var y = calCursor.y + Math.floor((m - 1) / 12);
+  m = ((m - 1) % 12 + 12) % 12 + 1;
+  calCursor = {y: y, m: m};
+  renderCalendar();
+}
+
+/* 記録の書き出し・読み込み・消去（設定） */
+function setDataStatus(text){
+  $("dataStatus").textContent = text || "";
+}
+/* 最後に書き出した日時（端末内だけに保存。書き出しJSONには含めず、読み込みでも更新しない） */
+var LAST_EXPORT_KEY = "kyotsu-asatore-10-v1-last-export";
+function jstDateParts(ts){
+  var d = new Date(ts + 9 * 3600000);
+  return {y: d.getUTCFullYear(), m: d.getUTCMonth() + 1, d: d.getUTCDate()};
+}
+function renderLastExport(){
+  var el = $("lastExportNote");
+  if (!el) return;
+  var ts = null;
+  ts = +storeGet(LAST_EXPORT_KEY);
+  if (!ts || !isFinite(ts) || ts <= 0){
+    el.textContent = "まだ書き出していません";
+    return;
+  }
+  var exported = jstDateParts(ts);
+  var today = jstDateParts(Date.now());
+  var elapsed = Math.round(
+    (Date.UTC(today.y, today.m - 1, today.d)
+      - Date.UTC(exported.y, exported.m - 1, exported.d)) / 86400000);
+  el.textContent = "最後の書き出し："
+    + (exported.y !== today.y ? exported.y + "年" : "")
+    + exported.m + "月" + exported.d + "日";
+  if (elapsed >= 7){
+    var remind = document.createElement("span");
+    remind.className = "export-remind";
+    remind.textContent = "・そろそろ書き出しておくと安心です";
+    el.appendChild(remind);
+  }
+}
+function exportRecords(){
+  saveDay();
+  saveHistory();
+  var days = {};
+  storeKeys().forEach(function(key){
+    var m = /^kyotsu-asatore-10-v1-day-(\d+)$/.exec(key);
+    if (!m) return;
+    try { days[m[1]] = JSON.parse(storeGet(storageKey(+m[1]))); } catch (e) { /* 壊れた日は除く */ }
+  });
+  if (!days[viewN]) days[viewN] = {answers: answers, randomSet: randomSet, randomMode: randomMode};
+  var data = {
+    app: "kyotsu-asatore-10",
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    history: {
+      v: 1,
+      items: historyItems,
+      events: attemptEvents,
+      days: Object.keys(activeDays).map(Number).sort(function(a, b){ return a - b; }),
+      bookmarks: Object.keys(bookmarks),
+      hiddenCorrect: hiddenCorrectData(),
+      review: persistedReview()
+    },
+    dayRecords: days
+  };
+  var td = dateOfDay(todayN);
+  var stamp = td.y + ("0" + td.m).slice(-2) + ("0" + td.d).slice(-2);
+  var filename = "kyotsu-asatore-records-" + stamp + ".json";
+  var text = JSON.stringify(data, null, 2);
+  function markExported(){
+    storeSet(LAST_EXPORT_KEY, String(Date.now()));
+    renderLastExport();
+    setDataStatus("書き出しました（" + filename + "）。");
+  }
+  function downloadExport(){
+    try {
+      var blob = new Blob([text], {type: "application/json"});
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
+      markExported();
+    } catch (e) {
+      setDataStatus("書き出せませんでした。");
+    }
+  }
+  /* iPhoneのChrome等ではダウンロードしたファイルが見つからないことがあるため、
+     共有シートが使える環境ではファイル共有で保存できるようにする */
+  var file = null;
+  try { file = new File([text], filename, {type: "application/json"}); } catch (e) { /* 使えない環境ではダウンロードへ */ }
+  var canShareFile = false;
+  try {
+    canShareFile = !!(file && navigator.share && navigator.canShare
+      && navigator.canShare({files: [file]}));
+  } catch (e) { canShareFile = false; }
+  if (canShareFile){
+    navigator.share({files: [file]}).then(markExported).catch(function(err){
+      if (err && err.name === "AbortError"){
+        setDataStatus("書き出しをやめました。");
+      } else {
+        downloadExport();
+      }
+    });
+  } else {
+    downloadExport();
+  }
+}
+function applyImport(){
+  var data = pendingImport;
+  pendingImport = null;
+  $("importConfirm").hidden = true;
+  if (!data) return;
+  allowEmptyOverwrite = true; /* 明示的な置き換えなので、空の記録でも両方に反映する */
+  try {
+    storeKeys().forEach(function(key){
+      if (/^kyotsu-asatore-10-v1-day-\d+$/.test(key)) storeRemove(key);
+    });
+    Object.keys(data.dayRecords || {}).forEach(function(n){
+      if (!/^\d+$/.test(n)) return;
+      var v = data.dayRecords[n];
+      if (v && typeof v === "object") storeSet(storageKey(+n), JSON.stringify(v));
+    });
+    if (data.history && typeof data.history === "object"){
+      storeSet(HISTORY_KEY, JSON.stringify(data.history));
+    } else {
+      storeRemove(HISTORY_KEY);
+    }
+    removeLegacyKeys();
+  } finally {
+    allowEmptyOverwrite = false;
+  }
+  viewN = todayN;
+  calCursor = dateOfDay(todayN);
+  loadHistory();
+  loadDay(viewN);
+  if (reviewKind && randomMode) randomMode = false;
+  scanPendingCorrect();
+  mirrorToIdb();
+  render();
+  setDataStatus("記録を読み込みました。");
+}
+
+function setClearStatus(text){
+  var el = $("clearStatus");
+  el.hidden = !text;
+  el.textContent = text || "";
+}
+function clearRecords(){
+  $("clearConfirm").hidden = true;
+  allowEmptyOverwrite = true; /* 明示的な消去なので、両方の保存先から消す */
+  try {
+    storeKeys().forEach(function(key){
+      if (key === HISTORY_KEY || /^kyotsu-asatore-10-v1-day-\d+$/.test(key)) storeRemove(key);
+    });
+    removeLegacyKeys();
+  } finally {
+    allowEmptyOverwrite = false;
+  }
+  mirrorToIdb();
+  historyItems = {}; attemptEvents = []; activeDays = {}; bookmarks = {};
+  reviewKind = null; reviewSet = []; reviewStates = {}; weakReason = "";
+  hiddenCorrect = {}; pendingCorrect = {}; focusKey = null;
+  answers = {}; randomSet = []; randomMode = false;
+  pendingImport = null;
+  $("importConfirm").hidden = true;
+  viewN = todayN;
+  calCursor = dateOfDay(todayN);
+  render();
+  setClearStatus("記録を消去しました。");
+  setDataStatus("");
+}
+
+function renderArchive(){
+  var box = $("archive");
+  box.innerHTML = "";
+  if (todayN === 0){
+    var p = document.createElement("p");
+    p.className = "empty clamp-text";
+    p.textContent = "過去の問題は、明日からここに並んでいきます。";
+    box.appendChild(p);
+    return;
+  }
+  for (var n = todayN - 1; n >= Math.max(0, todayN - 14); n--){
+    (function(n){
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.innerHTML = '<span class="a-date"></span><span class="a-domain"></span>';
+      btn.children[0].textContent = "第" + (n + 1) + "日目　" + fmtDate(dateOfDay(n));
+      btn.children[1].textContent = SUBJECTS.length + "教科×" + PER_DAY + "問";
+      btn.addEventListener("click", function(){ goTo(n); });
+      box.appendChild(btn);
+    })(n);
+  }
+}
+
+function goSubject(s){
+  if (s < 0 || s >= SUBJECTS.length) return;
+  stopSpeech();
+  /* 同じ教科のタブを押しただけでは消さず、別の教科・表示へ移るときに正解済みを非表示にする */
+  if (s !== viewSubject || randomMode || reviewKind) leaveFocus();
+  viewSubject = s;
+  if (reviewKind){ clearReview(); saveHistory(); }
+  if (randomMode){ randomMode = false; saveDay(); }
+  render();
+  document.querySelector("main").scrollIntoView({behavior: "auto", block: "start"});
+}
+
+function goTo(n){
+  setPage("practice");
+  var target = Math.min(Math.max(0, n), todayN);
+  if (viewN === todayN && target !== todayN) leaveFocus(); /* 今日分から離れたら正解済みを非表示にする */
+  viewN = target;
+  if (reviewKind){ clearReview(); saveHistory(); }
+  loadDay(viewN);
+  scanPendingCorrect();
+  render();
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+
+$("randomBtn").addEventListener("click", pickRandom);
+$("reviewTodayBtn").addEventListener("click", function(){ pickReview("today"); });
+$("reviewEverBtn").addEventListener("click", function(){ pickReview("ever"); });
+$("reviewDueBtn").addEventListener("click", function(){ pickReview("due"); });
+$("weakBtn").addEventListener("click", pickWeak);
+$("backToSubjectsBtn").addEventListener("click", function(){
+  stopSpeech();
+  leaveFocus();
+  randomMode = false;
+  clearReview();
+  saveDay();
+  saveHistory();
+  render();
+  document.querySelector("main").scrollIntoView({behavior: "auto", block: "start"});
+});
+$("revealAllBtn").addEventListener("click", function(){
+  var items;
+  if (reviewKind) items = reviewSet;
+  else if (randomMode) items = randomSet;
+  else {
+    items = [];
+    for (var i = 0; i < PER_DAY; i++) items.push({s: viewSubject, i: i});
+  }
+  var itemKeys = {};
+  items.forEach(function(item){ itemKeys[itemHideKey(item)] = true; });
+  if (focusKey && !itemKeys[focusKey]) commitPending(focusKey);
+  items.forEach(function(item){
+    var st = itemState(item);
+    if (!st.revealed){
+      st.revealed = true;
+      gradeItem(item, st); /* 選択済みの分だけ正解・不正解を記録 */
+    }
+    noteRevealed(item, st);
+  });
+  var firstVisible = null;
+  items.forEach(function(item){
+    if (!firstVisible && !hiddenCorrect[itemHideKey(item)]) firstVisible = item;
+  });
+  focusKey = firstVisible ? itemHideKey(firstVisible) : null;
+  if (reviewKind) saveHistory(); else saveDay();
+  saveHistory();
+  render();
+});
+$("prevSubjectBtn").addEventListener("click", function(){ goSubject(viewSubject - 1); });
+$("nextSubjectBtn").addEventListener("click", function(){ goSubject(viewSubject + 1); });
+$("prevBtn").addEventListener("click", function(){ goTo(viewN - 1); });
+$("nextBtn").addEventListener("click", function(){ goTo(viewN + 1); });
+$("todayBtn").addEventListener("click", function(){ goTo(todayN); });
+
+var pageTabs = document.querySelectorAll(".page-tab");
+for (var pt = 0; pt < pageTabs.length; pt++){
+  (function(tab){
+    tab.addEventListener("click", function(){
+      setPage(tab.getAttribute("data-page"));
+      window.scrollTo({top: 0, behavior: "auto"});
+    });
+  })(pageTabs[pt]);
+}
+$("calPrevBtn").addEventListener("click", function(){ moveCalendar(-1); });
+$("calNextBtn").addEventListener("click", function(){ moveCalendar(1); });
+$("notebookSearch").addEventListener("input", function(){
+  notebookQuery = this.value;
+  renderNotebook();
+  buildQRail();
+});
+$("notebookFilter").addEventListener("change", function(){
+  notebookFilter = this.value;
+  renderNotebook();
+  buildQRail();
+});
+$("exportBtn").addEventListener("click", exportRecords);
+$("importBtn").addEventListener("click", function(){ $("importFile").click(); });
+$("importFile").addEventListener("change", function(){
+  var file = $("importFile").files && $("importFile").files[0];
+  $("importFile").value = "";
+  if (!file) return;
+  var reader = new FileReader();
+  reader.onload = function(){
+    var data = null;
+    try { data = JSON.parse(reader.result); } catch (e) { /* 下で案内する */ }
+    if (!data || data.app !== "kyotsu-asatore-10"
+        || (!data.history && !data.dayRecords)){
+      pendingImport = null;
+      $("importConfirm").hidden = true;
+      setDataStatus("このファイルは共通テスト朝トレの記録ファイルではないようです。");
+      return;
+    }
+    pendingImport = data;
+    var itemCount = (data.history && data.history.items)
+      ? Object.keys(data.history.items).length : 0;
+    var bookmarkCount = (data.history && Array.isArray(data.history.bookmarks))
+      ? data.history.bookmarks.length : 0;
+    $("importConfirmText").textContent = "記録のある問題 " + itemCount + "問・ブックマーク "
+      + bookmarkCount + "問を読み込みます。この端末の現在の記録は置き換わります。よろしいですか？";
+    $("importConfirm").hidden = false;
+    setDataStatus("");
+  };
+  reader.onerror = function(){
+    setDataStatus("ファイルを読めませんでした。");
+  };
+  reader.readAsText(file);
+});
+$("importApplyBtn").addEventListener("click", applyImport);
+$("importCancelBtn").addEventListener("click", function(){
+  pendingImport = null;
+  $("importConfirm").hidden = true;
+  setDataStatus("読み込みをやめました。");
+});
+$("clearBtn").addEventListener("click", function(){
+  $("clearConfirm").hidden = false;
+  setClearStatus("");
+});
+$("clearApplyBtn").addEventListener("click", clearRecords);
+$("clearCancelBtn").addEventListener("click", function(){
+  $("clearConfirm").hidden = true;
+  setClearStatus("消去をやめました。");
+});
+
+$("hideCorrectOnBtn").addEventListener("click", function(){
+  hideCorrectToday = true;
+  saveSettings();
+  render();
+});
+$("hideCorrectOffBtn").addEventListener("click", function(){
+  hideCorrectToday = false;
+  saveSettings();
+  render();
+});
+
+/* ---- スクロール時のコンパクト表示 ---- */
+var compactNav = false;
+var compactSuppress = false;
+var compactSuppressTimer = null;
+function setCompactNav(on){
+  if (on === compactNav) return;
+  if (on){
+    /* 縮める前に元の高さを測り、スペーサーで場所を保つ（本文が跳ねない） */
+    $("pageNavSpacer").style.height =
+      document.querySelector(".page-nav").offsetHeight + "px";
+    $("subjectSpacer").style.height =
+      document.querySelector(".subject-bar").offsetHeight + "px";
+    document.body.classList.add("compact-nav");
+  } else {
+    document.body.classList.remove("compact-nav");
+  }
+  compactNav = on;
+}
+function updateCompactNav(){
+  var y = window.scrollY || window.pageYOffset || 0;
+  if (compactSuppress){
+    if (y <= 420) compactSuppress = false;
+    return;
+  }
+  /* 問題の先頭がコンパクト表示の下に来てから縮め、戻るときは早めに元へ戻す
+     （スペーサーの空白が見えないようにするため） */
+  if (!compactNav && y > 430) setCompactNav(true);
+  else if (compactNav && y < 390) setCompactNav(false);
+}
+
+/* ---- 問題移動フローティングバー ---- */
+var qRailIndex = -1;
+var qRailTicking = false;
+function qRailCards(){
+  var selector = viewPage === "practice" ? "#qlist .qcard"
+    : viewPage === "results" ? "#pageResults .qcard" : null;
+  if (!selector) return [];
+  return Array.prototype.slice.call(document.querySelectorAll(selector));
+}
+function qRailAnchor(cards){
+  var bar = document.querySelector(viewPage === "practice" ? ".subject-bar" : ".page-nav");
+  var bottom = bar ? bar.getBoundingClientRect().bottom : 0;
+  var margin = cards.length
+    ? parseFloat(window.getComputedStyle(cards[0]).scrollMarginTop) || 0 : 0;
+  return Math.max(bottom + 12, margin + 8);
+}
+function qRailGo(index){
+  var cards = qRailCards();
+  if (index < 0 || index >= cards.length) return;
+  var reduced = window.matchMedia
+    && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  cards[index].scrollIntoView({behavior: reduced ? "auto" : "smooth", block:"start"});
+}
+function updateQRailState(){
+  var rail = document.getElementById("qRail");
+  if (!rail) return;
+  var cards = qRailCards();
+  var anchor = qRailAnchor(cards);
+  var current = -1;
+  for (var i=0;i<cards.length;i++){
+    if (cards[i].getBoundingClientRect().top <= anchor) current = i;
+    else break;
+  }
+  qRailIndex = current;
+  /* 上部の教科タブ等に重ならないよう、問題まで来たら出す。
+     コンパクト表示中は「教科／上へ」で戻れるよう常に出す */
+  rail.hidden = !((cards.length >= 2 && current >= 0)
+    || (compactNav && viewPage !== "settings"));
+  var subjectsBtn = document.getElementById("qRailSubjects");
+  document.getElementById("qRailSubjectsLabel").textContent =
+    viewPage === "practice" ? "教科" : "上へ";
+  subjectsBtn.setAttribute("aria-label",
+    viewPage === "practice" ? "教科選択へ戻る" : "ページの先頭へ戻る");
+  var prev = document.getElementById("qRailPrev");
+  var next = document.getElementById("qRailNext");
+  prev.disabled = current < 0;
+  next.disabled = current >= cards.length - 1;
+  prev.setAttribute("aria-label",
+    current < 0 ? "前の問題へ"
+    : current === 0 ? "この問題の先頭へ"
+    : "前の問題（" + qRailLabel(cards, current - 1) + "）へ");
+  next.setAttribute("aria-label",
+    current < 0 ? "1問目へ"
+    : current >= cards.length - 1 ? "次の問題はありません"
+    : "次の問題（" + qRailLabel(cards, current + 1) + "）へ");
+}
+function qRailLabel(cards, index){
+  return cards[index].dataset.qLabel || (index + 1) + "問目";
+}
+/* 別の問題へ移る移動では、離れる問題が今日の正解済みなら非表示にしてから移り先へ合わせる */
+function qRailMove(index){
+  var cards = qRailCards();
+  if (index < 0 || index >= cards.length) return;
+  if (viewPage !== "practice" || qRailIndex < 0 || index === qRailIndex){
+    if (viewPage === "practice" && cards[index].dataset.hideKey){
+      focusKey = cards[index].dataset.hideKey;
+      saveHistory();
+    }
+    qRailGo(index);
+    return;
+  }
+  var leavingKey = cards[qRailIndex].dataset.hideKey;
+  var targetKey = cards[index].dataset.hideKey;
+  var willHide = hideCorrectToday && viewN === todayN && !!pendingCorrect[leavingKey];
+  commitPending(leavingKey);
+  focusKey = targetKey;
+  saveHistory();
+  render();
+  var nextCards = qRailCards();
+  for (var i = 0; i < nextCards.length; i++){
+    if (nextCards[i].dataset.hideKey === targetKey){
+      var reduced = window.matchMedia
+        && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      nextCards[i].scrollIntoView({
+        behavior: (willHide || reduced) ? "auto" : "smooth", block: "start"});
+      return;
+    }
+  }
+  qRailGo(Math.min(index, nextCards.length - 1));
+}
+function buildQRail(){
+  updateQRailState();
+}
+function qRailOnScroll(){
+  if (qRailTicking) return;
+  qRailTicking = true;
+  window.requestAnimationFrame(function(){
+    qRailTicking = false;
+    updateCompactNav();
+    updateQRailState();
+  });
+}
+document.getElementById("qRailPrev").addEventListener("click", function(){
+  var cards = qRailCards();
+  if (qRailIndex < 0 || !cards[qRailIndex]) return;
+  /* 解説の途中まで読んでいたら、まず今の問題の先頭へ戻る */
+  var deep = cards[qRailIndex].getBoundingClientRect().top < qRailAnchor(cards) - 240;
+  qRailMove(deep || qRailIndex === 0 ? qRailIndex : qRailIndex - 1);
+});
+document.getElementById("qRailNext").addEventListener("click", function(){
+  qRailMove(qRailIndex + 1);
+});
+/* 「教科」：元の大きさに戻して、教科選択（抽出・復習ボタン含む）の位置へ戻る */
+document.getElementById("qRailSubjects").addEventListener("click", function(){
+  var reduced = window.matchMedia
+    && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (viewPage !== "practice"){
+    window.scrollTo({top: 0, behavior: reduced ? "auto" : "smooth"});
+    return;
+  }
+  var main = document.querySelector("main");
+  var subjectH = compactNav ? $("subjectSpacer").offsetHeight
+    : document.querySelector(".subject-bar").offsetHeight;
+  var pageNavH = compactNav ? $("pageNavSpacer").offsetHeight
+    : document.querySelector(".page-nav").offsetHeight;
+  var target = main.getBoundingClientRect().top + (window.scrollY || 0)
+    - subjectH - 6 - pageNavH - 16;
+  setCompactNav(false);
+  /* 戻る途中のスクロールで再び縮まないようにする */
+  compactSuppress = true;
+  if (compactSuppressTimer) window.clearTimeout(compactSuppressTimer);
+  compactSuppressTimer = window.setTimeout(function(){
+    compactSuppress = false;
+    updateCompactNav();
+    updateQRailState();
+  }, 3000);
+  window.scrollTo({top: Math.max(0, target), behavior: reduced ? "auto" : "smooth"});
+  updateQRailState();
+});
+window.addEventListener("scroll", qRailOnScroll, {passive:true});
+var compactLastWidth = window.innerWidth;
+window.addEventListener("resize", function(){
+  /* 横幅が変わったときだけ測り直す（スマホのツールバー伸縮では切り替えない） */
+  if (window.innerWidth !== compactLastWidth){
+    compactLastWidth = window.innerWidth;
+    setCompactNav(false);
+    updateCompactNav();
+  }
+  qRailOnScroll();
+});
+
+reconcileStorage(function(){
+  initializingRecords = true;
+  loadSettings();
+  loadHistory();
+  loadDay(viewN);
+  if (reviewKind && randomMode) randomMode = false;
+  scanPendingCorrect();
+  initializingRecords = false;
+  render();
+});
+</script>
+</body>
+</html>
