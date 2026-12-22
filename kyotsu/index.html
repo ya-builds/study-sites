@@ -283,6 +283,10 @@
   .import-confirm[hidden]{display:none}
   .import-confirm p{margin:0 0 12px;font-size:14px}
   @media(max-width:560px){.data-actions{gap:8px}.data-btn{font-size:14.5px;padding:12px 4px}}
+  .report-text{width:100%;margin:10px 0 0;background:var(--chip);color:var(--ink);
+    border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;
+    font:inherit;font-size:14.5px;line-height:1.7;resize:vertical}
+  .report-text[hidden]{display:none}
 
   /* 週次レポート */
   .weekly-range{font-weight:900;color:var(--accent);font-size:15px;margin:0 0 12px}
@@ -448,6 +452,12 @@
   <div class="page" id="pageResults" hidden>
   <h2 class="page-title">実績</h2>
   <p class="note-note clamp-text">間違いノートとブックマークからそのまま解き直し、苦手・正解率で弱点を確認できます。カレンダーと週次レポートは、その後に記録として見返せます。</p>
+  <div class="data-actions">
+    <button class="data-btn" id="reportCopyBtn" type="button">今日の報告をコピー</button>
+  </div>
+  <p class="data-status" id="reportStatus" hidden aria-live="polite"></p>
+  <textarea class="report-text" id="reportText" rows="3" readonly hidden
+    aria-label="今日の報告（選んでコピーできます）"></textarea>
 
   <section aria-label="間違いノート">
     <h2 id="notebookTitle">間違いノート</h2>
@@ -3464,6 +3474,59 @@ $("notebookFilter").addEventListener("change", function(){
   renderNotebook();
   buildQRail();
 });
+/* 今日の報告：学習日（朝6時切り替え）に判定された回答だけを数える。
+   attemptEvents は選択してから解答を見た分だけが入るので、
+   解答を見ただけ・未判定の分は含まれない。 */
+function todayReportText(){
+  var date = jstEffectiveDate();
+  var n = Math.max(0, dayNumber(date));
+  var total = 0, correct = 0, bySubject = {};
+  attemptEvents.forEach(function(ev){
+    if (!ev || ev[0] !== n) return;
+    var s = +ev[1];
+    if (!(s >= 0 && s < SUBJECTS.length)) return;
+    if (!bySubject[s]) bySubject[s] = {attempts: 0, correct: 0};
+    bySubject[s].attempts++;
+    total++;
+    if (ev[3]){ bySubject[s].correct++; correct++; }
+  });
+  var head = date.m + "月" + date.d + "日 共通テスト朝トレ";
+  if (!total) return head + "\n今日はまだ実施していません";
+  var parts = [];
+  SUBJECTS.forEach(function(subject, s){
+    var r = bySubject[s];
+    if (r) parts.push(subject.name + r.attempts + "問中" + r.correct + "問正解");
+  });
+  return head
+    + "\n回答: " + total + "問中" + correct + "問正解"
+    + "\n教科別: " + parts.join("、");
+}
+function copyTodayReport(){
+  var text = todayReportText();
+  var status = $("reportStatus"), box = $("reportText");
+  function done(){
+    box.hidden = true;
+    status.textContent = "コピーしました";
+    status.hidden = false;
+  }
+  function fallback(){
+    box.value = text;
+    box.hidden = false;
+    box.focus();
+    box.select();
+    var copied = false;
+    try { copied = document.execCommand("copy"); } catch (e) { copied = false; }
+    if (copied){ done(); return; }
+    status.textContent = "コピーできませんでした。下の文章を選んでコピーしてください。";
+    status.hidden = false;
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done, fallback);
+  } else {
+    fallback();
+  }
+}
+$("reportCopyBtn").addEventListener("click", copyTodayReport);
 $("exportBtn").addEventListener("click", exportRecords);
 $("importBtn").addEventListener("click", function(){ $("importFile").click(); });
 $("importFile").addEventListener("change", function(){

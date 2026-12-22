@@ -206,6 +206,13 @@ textarea.essay::placeholder{color:var(--muted);font-size:15px;font-family:"Zen K
 .checklist label:has(input:checked){color:var(--muted)}
 .checklist label:has(input:checked) span{text-decoration:line-through;text-decoration-thickness:1px}
 
+/* ---- today's report ---- */
+.report-row{margin:2px 0 16px}
+.report-row .btnrow{margin-top:0}
+.report-status{font-size:13.5px;color:var(--good);font-weight:700;margin:8px 2px 0;line-height:1.6}
+.report-status.manual{color:var(--muted);font-weight:500}
+.report-row textarea.report-text{min-height:0;margin-top:8px;background:var(--surface)}
+
 /* ---- stats / calendar / report ---- */
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:16px}
 .stat{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 6px;text-align:center}
@@ -432,6 +439,15 @@ input[type="file"]{display:none}
       <span class="txt">記録した英作文のカレンダー、直近7日間の週次レポート、書いた英文の履歴です。履歴からは「送る」でそのまま添削依頼を送ったり、もう一度書いたりできます。記録はこの端末のブラウザに保存されています。</span>
       <span class="more">…続きを読む</span>
     </button>
+
+    <div class="report-row">
+      <div class="btnrow">
+        <button class="primary" id="copyTodayReport">今日の報告をコピー</button>
+      </div>
+      <p class="report-status" id="todayReportStatus" role="status" aria-live="polite" hidden></p>
+      <textarea class="plain report-text" id="todayReportText" readonly hidden
+        aria-label="今日の報告（選んでコピーできます）"></textarea>
+    </div>
 
     <div class="stats">
       <div class="stat"><div class="num" id="statDays">0<small>日</small></div><div class="lab">記録した日</div></div>
@@ -1551,6 +1567,73 @@ let calCursor = new Date(); calCursor.setDate(1);
 let selectedDay = todayKey();
 
 function entriesOn(key){ return state.entries.filter((e) => e.date === key); }
+
+/* ---- 今日の報告（実績ページからコピーして貼れる文章） ----
+   学習日は朝6時切り替え。記録の日付は暦日のままなので、
+   記録時刻から学習日を求める（深夜0〜6時に書いた分は前日の学習日）。
+   記録時刻が日付と合わない分（読み込み時に時刻が補われた分など）は
+   日付そのもので判定する。 */
+function learningDayKey(d){
+  const x = new Date(d.getTime());
+  if(x.getHours() < 6) x.setDate(x.getDate() - 1);
+  return dateKey(x);
+}
+function entryLearningDay(e){
+  const ts = +e.ts;
+  if(ts && dateKey(new Date(ts)) === e.date) return learningDayKey(new Date(ts));
+  return e.date;
+}
+function todayReportText(){
+  const key = learningDayKey(new Date());
+  const d = parseKey(key);
+  const head = (d.getMonth()+1) + "月" + d.getDate() + "日 英作文練習";
+  const todays = state.entries
+    .filter((e) => entryLearningDay(e) === key)
+    .sort((a, b) => (+a.ts || 0) - (+b.ts || 0));
+  /* 同じお題を書き直した分は1問として数える */
+  const seen = new Set();
+  const prompts = [];
+  todays.forEach((e) => {
+    const k = e.cat + ":" + (typeof e.promptIdx === "number" ? e.promptIdx : e.q);
+    if(seen.has(k)) return;
+    seen.add(k);
+    prompts.push(e);
+  });
+  if(!prompts.length) return head + "\n今日はまだ実施していません";
+  const cats = [];
+  prompts.forEach((e) => {
+    const label = catOf(e.cat).label;
+    if(!cats.includes(label)) cats.push(label);
+  });
+  return head + "\n書いたお題: " + prompts.length + "問（" + cats.join("・") + "）";
+}
+$("copyTodayReport").addEventListener("click", async () => {
+  const text = todayReportText();
+  const status = $("todayReportStatus");
+  const box = $("todayReportText");
+  const done = () => {
+    box.hidden = true;
+    status.hidden = false;
+    status.className = "report-status";
+    status.textContent = "コピーしました";
+  };
+  const manual = () => {
+    box.value = text;
+    box.rows = text.split("\n").length;
+    box.hidden = false;
+    status.hidden = false;
+    status.className = "report-status manual";
+    status.textContent = "コピーできませんでした。下の文章を選んでコピーしてください。";
+    box.focus();
+    box.select();
+    try{ box.setSelectionRange(0, text.length); }catch(e){}
+    try{ if(document.execCommand("copy")) done(); }catch(e){}
+  };
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    try{ await navigator.clipboard.writeText(text); done(); }
+    catch(e){ manual(); }
+  }else manual();
+});
 function renderRecord(){
   const entries = state.entries;
   const days = new Set(entries.map((e) => e.date));

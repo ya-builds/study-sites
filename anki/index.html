@@ -297,6 +297,8 @@
   .field .help{font-size:12px;color:var(--sub);margin-top:4px}
   .check{display:flex;align-items:center;gap:10px;font-weight:700;font-size:15px;padding:10px 2px;cursor:pointer;min-height:44px}
   .check input{width:22px;height:22px;accent-color:var(--accent);flex:none}
+  .report-msg{margin-top:8px}
+  .report-fallback{margin-top:8px}
   .msg{margin-top:12px;font-size:14px;font-weight:700;display:none}
   .msg.ok{display:block;color:var(--known)}
   .msg.err{display:block;color:var(--forgot)}
@@ -2035,7 +2037,7 @@
   var tab = "study";
   var DESCS = {
     study: "表を見て思い出し、タップで裏をめくって「覚えた／あいまい／忘れた」で判定します。「聞く」を押すと英文側（英会話は裏の英文、日本語だけのカードは表示中の面）を読み上げ、もう一度押すと止まります。四択式の回答前は、答えを先に読まないよう問題文を読み上げます。読み上げの速度と声は設定の「音声読み上げ」で変えられます。「四択式」に切り替えると、答えを4つの選択肢から選ぶ形式になり、正解は「覚えた」、不正解は「忘れた」として記録されます（選択肢は同じカテゴリ・同じタグのカードから、答えの長さや数字・単位、言い回しが似たものを優先して作るので、宅建でも同じ分野の中で試験らしく紛らわしくなります）。四択式では、違うと思う選択肢を右の「除外」で消して考えられ、「戻す」で復帰できます。回答後は、選択肢ごとに「○ 正しい／× 違う」とその理由（不正解の選択肢は、その選択肢が答えになる別のカード）を並べて確認できます。判定に応じて次回の復習日が決まり、期限が来たカード・忘れたカードから優先して出題されます。上部には復習期限の見通しとして、今日の復習・明日・今週（今日から7日後までで、今日と明日の分を含む累計）の枚数を1行で表示します。非表示にしたカテゴリ・タグのカードはこの枚数に入りません。カテゴリやタグで絞ったり、裏から表への逆向き出題もできます。出題形式と絞り込みは「出題の選択」をタップして開閉でき、閉じている間も現在の選択が1行で表示されます。代表的な範囲の外側は「出題頻度低」「専門的」「古い表現」のタグに分けてあるので、タグで絞ってその分だけ解くことも、設定で非表示にして頻出分だけ出題することもできます。設定で非表示にしたカテゴリ・タグのカードは出題されません。カードの追加は設定で行います。",
-    records: "忘れたカードとブックマークをすぐ復習に回せるよう先に並べ、次にカテゴリ・タグ別の正解率、カレンダー、週次レポートを表示します。忘れたカードはキーワードとカテゴリで絞り込めます。カテゴリとタグは設定で決めた表示順で並びます。非表示にしたカテゴリ・タグも実績には残ります。記録はこの端末のブラウザに保存されています。",
+    records: "「今日の報告をコピー」で、今日判定した枚数と内訳を貼れる文章でコピーできます。忘れたカードとブックマークをすぐ復習に回せるよう先に並べ、次にカテゴリ・タグ別の正解率、カレンダー、週次レポートを表示します。忘れたカードはキーワードとカテゴリで絞り込めます。カテゴリとタグは設定で決めた表示順で並びます。非表示にしたカテゴリ・タグも実績には残ります。記録はこの端末のブラウザに保存されています。",
     settings: "各項目はタイトルをタップして1つずつ開閉できます。出題形式（フラッシュカード／四択式）のデフォルトの切り替え、音声読み上げの速度と声（英語・日本語）の選択、カードの追加、カテゴリとタグの表示順の入れ替えと表示／非表示の切り替え、プリセット（英単語・英熟語・古文単語・漢字・日本史年号・世界史年号・元素記号・県庁所在地・IPA PM・IPA DB・PMP・宅建・行政書士）の追加、カードの一覧・編集・削除、記録の書き出し（JSON）・読み込み・消去ができます。最後に書き出した日も表示されるので、久しぶりのときは書き出しておくと安心です。データはこの端末のブラウザ内に二重に保存されるので、片方が消えてももう片方から復元します。機種変更やブラウザのデータ消去の前に書き出しておくと安心です。"
   };
   // 出題形式は設定のデフォルト（初期値はフラッシュカード）で開く。実施画面での切り替えはその場限り
@@ -2994,8 +2996,48 @@
         return d !== 0 ? d : String(a.name).localeCompare(String(b.name), "ja");
       });
   }
+  // 今日の報告：今日判定した分（四択式の正解は「覚えた」、不正解は「忘れた」として記録済み）を文章にする
+  function todayReportText(){
+    var t = today();
+    var entries = state.log.filter(function(e){ return e.d === t; });
+    if(!entries.length) return jpDate(t) + " 暗記カード\n今日はまだ実施していません";
+    var k = entries.filter(function(e){ return e.r === "known"; }).length;
+    var v = entries.filter(function(e){ return e.r === "vague"; }).length;
+    var f = entries.filter(function(e){ return e.r === "forgot"; }).length;
+    return jpDate(t) + " 暗記カード\n学習: " + entries.length + "枚（覚えた" + k + "・あいまい" + v + "・忘れた" + f + "）";
+  }
+  function copyTodayReport(){
+    var text = todayReportText();
+    var msg = document.getElementById("todayReportMsg");
+    var box = document.getElementById("todayReportText");
+    function done(){
+      if(box) box.hidden = true;
+      if(msg){ msg.textContent = "コピーしました"; msg.className = "msg ok report-msg"; }
+    }
+    function showFallback(){
+      // コピーできない環境では、文章を表示して選んでコピーできるようにする
+      if(msg){ msg.textContent = "コピーできませんでした。文章を選んでコピーしてください"; msg.className = "msg info report-msg"; }
+      if(box){
+        box.value = text;
+        box.hidden = false;
+        box.focus();
+        box.select();
+        try{ box.setSelectionRange(0, text.length); }catch(e){}
+      }
+    }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done, showFallback);
+    } else {
+      showFallback();
+    }
+  }
   function renderRecords(){
     var h = "";
+    // 今日の報告（実績の並びは変えず、先頭に横1段で置く）
+    h += '<div class="row" style="margin-top:14px">' +
+      '<button type="button" class="btn primary grow" data-action="copy-today-report">今日の報告をコピー</button></div>' +
+      '<p class="msg report-msg" id="todayReportMsg" role="status" aria-live="polite"></p>' +
+      '<textarea class="report-fallback" id="todayReportText" rows="2" readonly hidden aria-label="今日の報告の文章"></textarea>';
     var forgotCards = state.cards.filter(function(c){ return c.lastResult === "forgot"; })
       .sort(function(a, b){ return a.due < b.due ? -1 : 1; });
     var bookmarked = state.cards.filter(function(c){ return c.bookmark; });
@@ -3984,6 +4026,7 @@
       render();
     }
     else if(action === "cal-day"){ calSel = btn.getAttribute("data-day"); render(); }
+    else if(action === "copy-today-report") copyTodayReport();
     else if(action === "export"){
       doExport();
     }
