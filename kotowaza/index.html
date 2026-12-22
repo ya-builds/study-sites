@@ -306,7 +306,10 @@ var QUESTIONS = [
 {id:"q62",f:"四字熟語",t:"読み",w:"危機一髪",r:"ききいっぱつ",m:"一本の髪の毛ほどの差で、危険が迫っている状態。",q:"四字熟語「危機一髪」の読み方として正しいのは、どれでしょう？",c:["ききいちはつ","ききいっぱつ","ききいちがみ","ききいっぱち"],a:1,why:["「一髪」は「いっぱつ」と読みます。","正解。「ききいっぱつ」と読み、髪の毛一本ほどの差まで危険が迫った状態を表します。","「いちがみ」とは読みません。","「いっぱち」とは読みません。"]},
 {id:"q63",f:"ことわざ",t:"意味",w:"焼け石に水",r:"やけいしにみず",m:"わずかな助けや努力では、ほとんど効果がないこと。",q:"ことわざ「焼け石に水」の意味として正しいのは、どれでしょう？",c:["熱い石に水をかけると、蒸気が出る","わずかな助けでは、ほとんど効果がない","少しの水でも、火は消える","努力を続ければ、石も冷める"],a:1,why:["蒸気の話ではありません。","正解。焼けた石に少し水をかけてもすぐ蒸発するように、わずかな力では効果がないことです。","少しで消えるという逆の意味ではありません。","努力が報われる話ではありません。"]}
 ];
-// 正解の位置が偏らないよう、問題番号に応じて選択肢を決定的に回転させる
+// 正解の位置が偏らないよう、問題番号に応じて選択肢を決定的に回転させる。
+// この回転後の並びが「正規の並び」で、記録の choice はこの並びの番号で保存する
+// （過去の記録・書き出しJSONと互換を保つため、この並び自体は変えない）。
+// 画面表示の順番だけを、表示のたびにランダムに入れ替える（orderFor 参照）。
 QUESTIONS.forEach(function(q){
   var n = Number(q.id.slice(1));
   var target = n % 4;
@@ -325,6 +328,7 @@ var viewMode = "day";
 var viewDay = todaySetIndex();
 var weakSet = [];
 var revealed = {};
+var displayOrders = {}; // 問題ID -> 表示順（正規の並びの番号の配列）
 var calCursor = null;
 
 // ---- 記録の保存（localStorage と IndexedDB の二重保存） ----
@@ -538,6 +542,23 @@ function fmtDate(d){
 function esc(s){ return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
 var MARKS = ["ア","イ","ウ","エ"];
 
+// 選択肢の表示順をランダムに決める。返す配列は「表示位置 -> 正規の並びの番号」で、
+// 判定・解説・記録はすべて正規の番号で扱うので、入れ替えてもずれない。
+// 回答・ブックマーク・解説表示での再描画では順番を変えず（答えた直後に選択肢が
+// 動かないように）、日付や弱点モードの切り替えで表示し直すときに振り直す。
+function orderFor(q){
+  var order = displayOrders[q.id];
+  if(!order){
+    order = q.c.map(function(_, i){ return i; });
+    for(var i = order.length - 1; i > 0; i--){
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = order[i]; order[i] = order[j]; order[j] = t;
+    }
+    displayOrders[q.id] = order;
+  }
+  return order;
+}
+
 function currentList(){
   if(viewMode==="weak") return weakSet.map(qById).filter(Boolean);
   return dayQuestions(viewDay);
@@ -584,26 +605,28 @@ function questionCard(q,idx){
     + (ans ? '<span class="done-mark">実施済み・'+(ans.correct?"正解":"不正解")+'</span>' : '<span class="done-mark">未実施</span>')
     + '<button class="bm-btn" aria-pressed="'+bm+'">'+(bm?"★ ブックマーク済み":"☆ ブックマーク")+'</button></div>'
     + '<p class="question">'+esc(q.q)+'</p><div class="choices">';
-  q.c.forEach(function(choice,i){
+  var order = orderFor(q); // 表示位置 -> 正規の並びの番号
+  order.forEach(function(i,pos){
     var cls = "choice";
     if(isRevealed){
       if(i===q.a) cls += " correct";
       else if(ans && ans.choice===i) cls += " wrong";
     } else if(ans && ans.choice===i) cls += " selected";
     html += '<button class="'+cls+'" data-i="'+i+'"'+(isRevealed?" disabled":"")+'>'
-      + '<span class="mark">'+MARKS[i]+'</span><span>'+esc(choice)+'</span></button>';
+      + '<span class="mark">'+MARKS[pos]+'</span><span>'+esc(q.c[i])+'</span></button>';
   });
   html += '</div>';
   if(!isRevealed) html += '<button class="reveal-btn">答えと解説を見る</button>';
   html += '<div class="answer"'+(isRevealed?"":" hidden")+'>';
   if(isRevealed){
-    if(!ans) html += '<p class="verdict neutral">答えは '+MARKS[q.a]+'（未実施のままです）</p>';
-    else if(ans.correct) html += '<p class="verdict good">正解！ 答えは '+MARKS[q.a]+'</p>';
-    else html += '<p class="verdict bad">不正解。答えは '+MARKS[q.a]+'</p>';
+    var answerMark = MARKS[order.indexOf(q.a)]; // 正解が今表示されている位置の記号
+    if(!ans) html += '<p class="verdict neutral">答えは '+answerMark+'（未実施のままです）</p>';
+    else if(ans.correct) html += '<p class="verdict good">正解！ 答えは '+answerMark+'</p>';
+    else html += '<p class="verdict bad">不正解。答えは '+answerMark+'</p>';
     html += '<p class="word-line"><b>'+esc(q.w)+'</b>（'+esc(q.r)+'）：'+esc(q.m)+'</p>';
     html += '<ul class="why-list">';
-    q.c.forEach(function(choice,i){
-      html += '<li'+(i===q.a?' class="is-answer"':'')+'><b>'+MARKS[i]+'．'+esc(choice)+'</b><br>'+esc(q.why[i])+'</li>';
+    order.forEach(function(i,pos){
+      html += '<li'+(i===q.a?' class="is-answer"':'')+'><b>'+MARKS[pos]+'．'+esc(q.c[i])+'</b><br>'+esc(q.why[i])+'</li>';
     });
     html += '</ul>';
   }
@@ -616,7 +639,7 @@ function questionCard(q,idx){
   };
   card.querySelectorAll(".choice").forEach(function(btn){
     btn.onclick = function(){
-      var i = Number(btn.getAttribute("data-i"));
+      var i = Number(btn.getAttribute("data-i")); // 正規の並びの番号（表示位置ではない）
       state.answers[q.id] = {choice:i, correct:i===q.a, at:new Date().toISOString()};
       revealed[q.id] = true;
       saveState({user:true}); renderPlay(); renderResults();
@@ -657,8 +680,9 @@ function noteCard(q, showYour){
   var a = state.answers[q.id];
   var html = '<div class="meta"><span class="domain">'+esc(q.f)+'・'+esc(q.t)+'</span></div>'
     + '<p class="question">'+esc(q.q)+'</p>';
-  if(showYour && a) html += '<p class="note-your">あなたの答え：'+MARKS[a.choice]+'．'+esc(q.c[a.choice])+'</p>';
-  html += '<p class="note-answer">正解：'+MARKS[q.a]+'．'+esc(q.c[q.a])+'</p>'
+  // 表示順は毎回変わるので、記号ではなく選択肢の文そのもので示す
+  if(showYour && a && q.c[a.choice]!=null) html += '<p class="note-your">あなたの答え：'+esc(q.c[a.choice])+'</p>';
+  html += '<p class="note-answer">正解：'+esc(q.c[q.a])+'</p>'
     + '<p class="note-word"><b>'+esc(q.w)+'</b>（'+esc(q.r)+'）：'+esc(q.m)+'</p>';
   var div = document.createElement("div"); div.className="note-card"; div.innerHTML=html;
   return div;
@@ -755,12 +779,14 @@ function switchPage(name){
 document.getElementById("tab-play").onclick = function(){ switchPage("play"); };
 document.getElementById("tab-results").onclick = function(){ switchPage("results"); };
 document.getElementById("tab-settings").onclick = function(){ switchPage("settings"); };
-document.getElementById("dayPrev").onclick = function(){ viewMode="day"; viewDay=(viewDay+DAYS-1)%DAYS; renderPlay(); };
-document.getElementById("dayNext").onclick = function(){ viewMode="day"; viewDay=(viewDay+1)%DAYS; renderPlay(); };
-document.getElementById("dayToday").onclick = function(){ viewMode="day"; viewDay=todaySetIndex(); renderPlay(); };
+// 表示する問題が切り替わるときは、選択肢の表示順を振り直す
+document.getElementById("dayPrev").onclick = function(){ viewMode="day"; viewDay=(viewDay+DAYS-1)%DAYS; displayOrders={}; renderPlay(); };
+document.getElementById("dayNext").onclick = function(){ viewMode="day"; viewDay=(viewDay+1)%DAYS; displayOrders={}; renderPlay(); };
+document.getElementById("dayToday").onclick = function(){ viewMode="day"; viewDay=todaySetIndex(); displayOrders={}; renderPlay(); };
 document.getElementById("weakBtn").onclick = function(){
   if(viewMode==="weak"){ viewMode="day"; }
   else { weakSet = pickWeak(); viewMode="weak"; }
+  displayOrders={};
   renderPlay();
 };
 document.getElementById("noteSearch").addEventListener("input", renderResults);

@@ -1107,6 +1107,8 @@ var hideCorrectToday = true; /* 設定：今日正解した問題を、次の問
 var hiddenCorrect = {}; /* 今日分で、次へ移って非表示にした正解問題のキー -> true */
 var pendingCorrect = {}; /* 今日分で正解し、解説表示中（次へ移るまでは残す）問題のキー -> true */
 var focusKey = null; /* いま解いている問題のキー。別の問題へ移ると、正解済みなら非表示にする */
+var choiceOrders = {}; /* 選択肢の表示順（元の選択肢番号の並び）。その場だけ保持し、記録・書き出しには含めない */
+var reviewChoiceGeneration = 0; /* 復習を出し直すたびに増やし、同じ問題でも表示順を変える */
 
 var $ = function(id){ return document.getElementById(id); };
 var MARKS = ["ア","イ","ウ","エ"];
@@ -1852,6 +1854,7 @@ function pickWeak(){
   reviewKind = "weak";
   reviewSet = picked;
   reviewStates = {};
+  bumpReviewChoiceGeneration();
   weakReason = reason;
   saveHistory();
   render();
@@ -1883,6 +1886,7 @@ function pickReview(kind){
   reviewKind = kind;
   reviewSet = picked;
   reviewStates = {};
+  bumpReviewChoiceGeneration();
   saveHistory();
   render();
   document.querySelector("main").scrollIntoView({behavior: "auto", block: "start"});
@@ -1906,6 +1910,27 @@ function itemState(item){
 }
 function saveItemState(item){
   if (item.q != null) saveHistory(); else saveDay();
+}
+/* 選択肢の表示順は毎回ランダムに入れ替える。記録の selected は元の選択肢番号の
+   まま残すので、過去の記録・書き出し形式は変わらない。選択・解説表示・
+   ブックマーク操作での描き直しでは並びを固定し（選んだ選択肢が跳ねないように）、
+   ページを開き直したときと復習を出し直したときに新しく混ぜる */
+function choiceOrderKey(item){
+  return (item.q != null)
+    ? "r:" + reviewChoiceGeneration + ":" + item.s + "-" + item.q
+    : "d:" + viewN + ":" + item.s + "-" + item.i;
+}
+function choiceOrderFor(item, q){
+  var key = choiceOrderKey(item);
+  var order = choiceOrders[key];
+  if (!order || order.length !== q.c.length){
+    order = shuffle(q.c.map(function(_, ci){ return ci; }));
+    choiceOrders[key] = order;
+  }
+  return order;
+}
+function bumpReviewChoiceGeneration(){
+  reviewChoiceGeneration++;
 }
 /* リスニング：ブラウザ標準の音声合成で英文を読み上げる。
    聞いたかどうかはその場だけの表示用で、記録・書き出しには含めない */
@@ -2131,6 +2156,8 @@ function pickRandom(){
   if (reviewKind){ clearReview(); saveHistory(); }
   randomSet = picked;
   randomMode = true;
+  /* 抽出し直した問題は、前に見たときと選択肢の並びを変える */
+  picked.forEach(function(r){ delete choiceOrders["d:" + viewN + ":" + r.s + "-" + r.i]; });
   saveDay();
   render();
   document.querySelector("main").scrollIntoView({behavior: "auto", block: "start"});
@@ -2431,13 +2458,14 @@ function render(){
     box.className = "choices";
     box.setAttribute("role", "group");
     box.setAttribute("aria-label", SUBJECTS[item.s].name + " 第" + (idx + 1) + "問の選択肢");
-    q.c.forEach(function(text, ci){
+    var choiceOrder = choiceOrderFor(item, q);
+    choiceOrder.forEach(function(ci, pos){
       var btn = document.createElement("button");
       btn.type = "button";
       btn.className = "choice";
       btn.innerHTML = '<span class="mark"></span><span></span>';
-      btn.children[0].textContent = MARKS[ci];
-      btn.children[1].textContent = text;
+      btn.children[0].textContent = MARKS[pos]; /* 記号は表示位置につける */
+      btn.children[1].textContent = q.c[ci];
       if (st.revealed){
         /* 解答を見ただけでは未実施のまま。未選択なら、見た後でも選択して実施済みにできる */
         btn.disabled = st.selected >= 0;
@@ -2451,7 +2479,7 @@ function render(){
         var oldTop = card.getBoundingClientRect().top;
         moveFocusTo(itemHideKey(item)); /* 別の問題へ移ったら、正解済みの前の問題を非表示にする */
         if (st.revealed) st.selectedAfterReveal = true;
-        st.selected = ci; /* 選択した時点で実施済みとして記録 */
+        st.selected = ci; /* 表示位置ではなく元の選択肢番号で記録（選択した時点で実施済み） */
         markActiveDay();
         saveItemState(item);
         renderPreservingCard(itemHideKey(item), oldTop);
@@ -2483,10 +2511,11 @@ function render(){
       ans.className = "answer";
       ans.setAttribute("aria-live", "polite");
       var verdict = document.createElement("p");
-      if (st.selectedAfterReveal){ verdict.textContent = "解答を見た後の選択です。正解は「" + MARKS[q.a] + "」"; verdict.className = "verdict neutral"; }
-      else if (st.selected === q.a){ verdict.textContent = "正解！ 答えは「" + MARKS[q.a] + "」"; verdict.className = "verdict good"; }
-      else if (st.selected >= 0){ verdict.textContent = "残念… 正解は「" + MARKS[q.a] + "」"; verdict.className = "verdict bad"; }
-      else { verdict.textContent = "正解は「" + MARKS[q.a] + "」"; verdict.className = "verdict neutral"; }
+      var correctMark = MARKS[choiceOrder.indexOf(q.a)]; /* 正解の記号は表示位置で示す */
+      if (st.selectedAfterReveal){ verdict.textContent = "解答を見た後の選択です。正解は「" + correctMark + "」"; verdict.className = "verdict neutral"; }
+      else if (st.selected === q.a){ verdict.textContent = "正解！ 答えは「" + correctMark + "」"; verdict.className = "verdict good"; }
+      else if (st.selected >= 0){ verdict.textContent = "残念… 正解は「" + correctMark + "」"; verdict.className = "verdict bad"; }
+      else { verdict.textContent = "正解は「" + correctMark + "」"; verdict.className = "verdict neutral"; }
       var explain = document.createElement("p");
       explain.className = "explain";
       explain.textContent = q.e;
@@ -2965,7 +2994,7 @@ function renderNotebook(){
 
     var ansLine = document.createElement("p");
     ansLine.className = "note-answer";
-    ansLine.textContent = "正解：「" + MARKS[q.a] + "」" + q.c[q.a];
+    ansLine.textContent = "正解：" + q.c[q.a]; /* 表示順が毎回変わるので、位置の記号は付けない */
     card.appendChild(ansLine);
 
     var explain = document.createElement("p");
@@ -2991,6 +3020,7 @@ function renderNotebook(){
       reviewKind = "ever";
       reviewSet = [{s: item.s, q: item.q}];
       reviewStates = {};
+      bumpReviewChoiceGeneration();
       saveHistory();
       render();
       document.querySelector("main").scrollIntoView({behavior: "auto", block: "start"});
@@ -3081,7 +3111,7 @@ function renderBookmarks(){
     if (q.audio) card.appendChild(scriptBlock(q));
     var ansLine = document.createElement("p");
     ansLine.className = "note-answer";
-    ansLine.textContent = "正解：「" + MARKS[q.a] + "」" + q.c[q.a];
+    ansLine.textContent = "正解：" + q.c[q.a]; /* 表示順が毎回変わるので、位置の記号は付けない */
     card.appendChild(ansLine);
     var explain = document.createElement("p");
     explain.className = "explain";
@@ -3104,6 +3134,7 @@ function renderBookmarks(){
       reviewKind = "bookmark";
       reviewSet = [{s: item.s, q: item.q}];
       reviewStates = {};
+      bumpReviewChoiceGeneration();
       saveHistory();
       render();
       document.querySelector("main").scrollIntoView({behavior: "auto", block: "start"});
@@ -3318,6 +3349,8 @@ function applyImport(){
   }
   viewN = todayN;
   calCursor = dateOfDay(todayN);
+  choiceOrders = {}; /* 読み込んだ記録に合わせて、選択肢の並びも混ぜ直す */
+  bumpReviewChoiceGeneration();
   loadHistory();
   loadDay(viewN);
   if (reviewKind && randomMode) randomMode = false;
@@ -3348,6 +3381,7 @@ function clearRecords(){
   reviewKind = null; reviewSet = []; reviewStates = {}; weakReason = "";
   hiddenCorrect = {}; pendingCorrect = {}; focusKey = null;
   answers = {}; randomSet = []; randomMode = false;
+  choiceOrders = {}; bumpReviewChoiceGeneration();
   pendingImport = null;
   $("importConfirm").hidden = true;
   viewN = todayN;

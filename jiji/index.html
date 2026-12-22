@@ -149,7 +149,7 @@
   <div class="date" id="todayLine"></div>
   <h1>時事クイズ</h1>
   <p class="lead">その週のニュースから1日5問、四択。選択肢を選ぶと判定と解説がすぐ出ます。
-    <details><summary>くわしく</summary><span> 政治・経済・世界・科学・スポーツ・文化からバランスよく出題し、各問に出典（媒体名・日付・リンク）と全選択肢の解説を付けています。解答を見ただけでは実施済みになりません。収録は10日分（50問、2026年12月13〜22日分）で、10日で一巡します。記録はこの端末に保存されます。</span></details>
+    <details><summary>くわしく</summary><span> 政治・経済・世界・科学・スポーツ・文化からバランスよく出題し、各問に出典（媒体名・日付・リンク）と全選択肢の解説を付けています。選択肢の並び順は表示のたびにランダムに変わります。解答を見ただけでは実施済みになりません。収録は10日分（50問、2026年12月13〜22日分）で、10日で一巡します。記録はこの端末に保存されます。</span></details>
   </p>
 
   <div class="tabbar">
@@ -302,6 +302,7 @@ var viewMode = "day"; // day | weak
 var viewDay = todaySetIndex();
 var weakSet = [];
 var revealed = {};
+var choiceOrders = {}; // 問題ID -> 表示順（元の選択肢番号の並び）。表示中は固定し、日付・モードを切り替えるたびに作り直す
 var calCursor = null;
 
 // ---- 記録の保存（localStorage + IndexedDB の二重保存） ----
@@ -531,6 +532,21 @@ function fmtDate(d){
 }
 function esc(s){ return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
 var MARKS = ["ア","イ","ウ","エ"];
+// 選択肢の表示順をランダムに入れ替える。返すのは元の選択肢番号の並びで、
+// 記録（answers.choice）や解説（why）は元の番号のまま扱うので、過去の記録・
+// JSON書き出し読み込みの形式は変わらない。記号（ア〜エ）は表示位置に付ける。
+function choiceOrder(q){
+  var order = choiceOrders[q.id];
+  if(order && order.length === q.c.length) return order;
+  order = q.c.map(function(_,i){ return i; });
+  for(var i = order.length - 1; i > 0; i--){
+    var j = Math.floor(Math.random() * (i + 1));
+    var t = order[i]; order[i] = order[j]; order[j] = t;
+  }
+  choiceOrders[q.id] = order;
+  return order;
+}
+function resetChoiceOrders(){ choiceOrders = {}; }
 
 function currentList(){
   if(viewMode==="weak") return weakSet.map(qById).filter(Boolean);
@@ -545,7 +561,7 @@ function renderDayBar(){
     var parts = ds.split("-");
     b.textContent = (i===todayIdx ? "今日 " : "") + Number(parts[1])+"/"+Number(parts[2])+"分";
     b.setAttribute("aria-pressed", (viewMode==="day" && viewDay===i) ? "true":"false");
-    b.onclick = function(){ viewMode="day"; viewDay=i; renderPlay(); };
+    b.onclick = function(){ viewMode="day"; viewDay=i; resetChoiceOrders(); renderPlay(); };
     bar.appendChild(b);
   });
   var wb = document.getElementById("weakBtn");
@@ -582,25 +598,27 @@ function questionCard(q,idx){
     + (ans ? '<span class="done-mark">実施済み・'+(ans.correct?"正解":"不正解")+'</span>' : '<span class="done-mark">未実施</span>')
     + '<button class="bm-btn" aria-pressed="'+bm+'">'+(bm?"★ ブックマーク済み":"☆ ブックマーク")+'</button></div>'
     + '<p class="question">'+esc(q.q)+'</p><div class="choices">';
-  q.c.forEach(function(choice,i){
+  var order = choiceOrder(q);
+  var answerPos = order.indexOf(q.a); // 正解が表示上どの位置か（記号は表示位置に付く）
+  order.forEach(function(i,pos){
     var cls = "choice";
     if(isRevealed){
       if(i===q.a) cls += " correct";
       else if(ans && ans.choice===i) cls += " wrong";
     } else if(ans && ans.choice===i) cls += " selected";
     html += '<button class="'+cls+'" data-i="'+i+'"'+(isRevealed?" disabled":"")+'>'
-      + '<span class="mark">'+MARKS[i]+'</span><span>'+esc(choice)+'</span></button>';
+      + '<span class="mark">'+(MARKS[pos]||(pos+1))+'</span><span>'+esc(q.c[i])+'</span></button>';
   });
   html += '</div>';
   if(!isRevealed) html += '<button class="reveal-btn">答えと解説を見る</button>';
   html += '<div class="answer"'+(isRevealed?"":" hidden")+'>';
   if(isRevealed){
-    if(!ans) html += '<p class="verdict neutral">答えは '+MARKS[q.a]+'（未実施のままです）</p>';
-    else if(ans.correct) html += '<p class="verdict good">正解！ 答えは '+MARKS[q.a]+'</p>';
-    else html += '<p class="verdict bad">不正解。答えは '+MARKS[q.a]+'</p>';
+    if(!ans) html += '<p class="verdict neutral">答えは '+MARKS[answerPos]+'（未実施のままです）</p>';
+    else if(ans.correct) html += '<p class="verdict good">正解！ 答えは '+MARKS[answerPos]+'</p>';
+    else html += '<p class="verdict bad">不正解。答えは '+MARKS[answerPos]+'</p>';
     html += '<ul class="why-list">';
-    q.c.forEach(function(choice,i){
-      html += '<li'+(i===q.a?' class="is-answer"':'')+'><b>'+MARKS[i]+'．'+esc(choice)+'</b><br>'+esc(q.why[i])+'</li>';
+    order.forEach(function(i,pos){
+      html += '<li'+(i===q.a?' class="is-answer"':'')+'><b>'+(MARKS[pos]||(pos+1))+'．'+esc(q.c[i])+'</b><br>'+esc(q.why[i])+'</li>';
     });
     html += '</ul>';
     html += '<p class="source">出典：'+esc(q.src.m)+'（'+esc(q.src.d)+'）<br><a href="'+esc(q.src.u)+'" target="_blank" rel="noopener">元の記事を読む</a></p>';
@@ -656,8 +674,9 @@ function noteCard(q, showYour){
   var a = state.answers[q.id];
   var html = '<div class="meta"><span class="domain">'+esc(q.f)+'</span></div>'
     + '<p class="question">'+esc(q.q)+'</p>';
-  if(showYour && a) html += '<p class="note-your">あなたの答え：'+MARKS[a.choice]+'．'+esc(q.c[a.choice])+'</p>';
-  html += '<p class="note-answer">正解：'+MARKS[q.a]+'．'+esc(q.c[q.a])+'</p>'
+  // 表示順は毎回変わるので、ここでは記号を付けず選択肢の文そのものを出す
+  if(showYour && a) html += '<p class="note-your">あなたの答え：'+esc(q.c[a.choice])+'</p>';
+  html += '<p class="note-answer">正解：'+esc(q.c[q.a])+'</p>'
     + '<p class="source">出典：'+esc(q.src.m)+'（'+esc(q.src.d)+'） <a href="'+esc(q.src.u)+'" target="_blank" rel="noopener">元の記事を読む</a></p>';
   var div = document.createElement("div"); div.className="note-card"; div.innerHTML=html;
   return div;
@@ -763,6 +782,7 @@ document.getElementById("tab-settings").onclick = function(){ switchPage("settin
 document.getElementById("weakBtn").onclick = function(){
   if(viewMode==="weak"){ viewMode="day"; }
   else { weakSet = pickWeak(); viewMode="weak"; }
+  resetChoiceOrders();
   renderPlay();
 };
 document.getElementById("noteSearch").addEventListener("input", renderResults);

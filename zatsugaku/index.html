@@ -309,6 +309,7 @@ var viewMode = "day"; // day | weak
 var viewDay = todaySetIndex();
 var weakSet = [];
 var revealed = {};
+var choiceOrders = {}; // 問題ID -> 表示順（元の選択肢番号の並び）。表示中は固定し、切り替え・再読み込みで新しくなる
 var calCursor = null;
 
 /* ---- 記録の保存（localStorage + IndexedDB の二重保存） ----
@@ -556,6 +557,23 @@ function fmtDate(d){
 function esc(s){ return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
 var MARKS = ["ア","イ","ウ","エ"];
 
+/* 選択肢の表示順をランダムに入れ替える。
+   記録（state.answers の choice）は元の選択肢番号のまま残すので、
+   過去の記録・書き出し読み込み形式は変わらない。 */
+function orderFor(q){
+  var order = choiceOrders[q.id];
+  if(!order || order.length !== q.c.length){
+    order = q.c.map(function(_, i){ return i; });
+    for(var i = order.length - 1; i > 0; i--){
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = order[i]; order[i] = order[j]; order[j] = t;
+    }
+    choiceOrders[q.id] = order;
+  }
+  return order;
+}
+function resetChoiceOrders(){ choiceOrders = {}; }
+
 function currentList(){
   if(viewMode==="weak") return weakSet.map(qById).filter(Boolean);
   return dayQuestions(viewDay);
@@ -568,8 +586,8 @@ function renderDayBar(){
       o.textContent = setDateLabel(i)+"（第"+(i+1)+"日目）";
       sel.appendChild(o);
     }
-    sel.onchange = function(){ viewMode="day"; viewDay=Number(sel.value); renderPlay(); };
-    document.getElementById("todayBtn").onclick = function(){ viewMode="day"; viewDay=todaySetIndex(); renderPlay(); };
+    sel.onchange = function(){ viewMode="day"; viewDay=Number(sel.value); resetChoiceOrders(); renderPlay(); };
+    document.getElementById("todayBtn").onclick = function(){ viewMode="day"; viewDay=todaySetIndex(); resetChoiceOrders(); renderPlay(); };
   }
   sel.value = viewDay;
   var wb = document.getElementById("weakBtn");
@@ -606,25 +624,27 @@ function questionCard(q,idx){
     + (ans ? '<span class="done-mark">実施済み・'+(ans.correct?"正解":"不正解")+'</span>' : '<span class="done-mark">未実施</span>')
     + '<button class="bm-btn" aria-pressed="'+bm+'">'+(bm?"★ ブックマーク済み":"☆ ブックマーク")+'</button></div>'
     + '<p class="question">'+esc(q.q)+'</p><div class="choices">';
-  q.c.forEach(function(choice,i){
+  var order = orderFor(q); // 表示位置 -> 元の選択肢番号
+  order.forEach(function(i,pos){
     var cls = "choice";
     if(isRevealed){
       if(i===q.a) cls += " correct";
       else if(ans && ans.choice===i) cls += " wrong";
     } else if(ans && ans.choice===i) cls += " selected";
     html += '<button class="'+cls+'" data-i="'+i+'"'+(isRevealed?" disabled":"")+'>'
-      + '<span class="mark">'+MARKS[i]+'</span><span>'+esc(choice)+'</span></button>';
+      + '<span class="mark">'+MARKS[pos]+'</span><span>'+esc(q.c[i])+'</span></button>';
   });
   html += '</div>';
   if(!isRevealed) html += '<button class="reveal-btn">答えと解説を見る</button>';
   html += '<div class="answer"'+(isRevealed?"":" hidden")+'>';
   if(isRevealed){
-    if(!ans) html += '<p class="verdict neutral">答えは '+MARKS[q.a]+'（未実施のままです）</p>';
-    else if(ans.correct) html += '<p class="verdict good">正解！ 答えは '+MARKS[q.a]+'</p>';
-    else html += '<p class="verdict bad">不正解。答えは '+MARKS[q.a]+'</p>';
+    var answerMark = MARKS[order.indexOf(q.a)]; // 表示位置の記号
+    if(!ans) html += '<p class="verdict neutral">答えは '+answerMark+'（未実施のままです）</p>';
+    else if(ans.correct) html += '<p class="verdict good">正解！ 答えは '+answerMark+'</p>';
+    else html += '<p class="verdict bad">不正解。答えは '+answerMark+'</p>';
     html += '<ul class="why-list">';
-    q.c.forEach(function(choice,i){
-      html += '<li'+(i===q.a?' class="is-answer"':'')+'><b>'+MARKS[i]+'．'+esc(choice)+'</b><br>'+esc(q.why[i])+'</li>';
+    order.forEach(function(i,pos){
+      html += '<li'+(i===q.a?' class="is-answer"':'')+'><b>'+MARKS[pos]+'．'+esc(q.c[i])+'</b><br>'+esc(q.why[i])+'</li>';
     });
     html += '</ul>';
   }
@@ -679,8 +699,9 @@ function noteCard(q, showYour){
   var a = state.answers[q.id];
   var html = '<div class="meta"><span class="domain">'+esc(q.f)+'</span></div>'
     + '<p class="question">'+esc(q.q)+'</p>';
-  if(showYour && a) html += '<p class="note-your">あなたの答え：'+MARKS[a.choice]+'．'+esc(q.c[a.choice])+'</p>';
-  html += '<p class="note-answer">正解：'+MARKS[q.a]+'．'+esc(q.c[q.a])+'</p>';
+  // 表示順は毎回変わるため、位置の記号は付けず選択肢の文面で示す（記録は元の番号のまま）
+  if(showYour && a && q.c[a.choice] !== undefined) html += '<p class="note-your">あなたの答え：'+esc(q.c[a.choice])+'</p>';
+  html += '<p class="note-answer">正解：'+esc(q.c[q.a])+'</p>';
   var div = document.createElement("div"); div.className="note-card"; div.innerHTML=html;
   return div;
 }
@@ -786,6 +807,7 @@ document.getElementById("tab-settings").onclick = function(){ switchPage("settin
 document.getElementById("weakBtn").onclick = function(){
   if(viewMode==="weak"){ viewMode="day"; }
   else { weakSet = pickWeak(); viewMode="weak"; }
+  resetChoiceOrders();
   renderPlay();
 };
 document.getElementById("noteSearch").addEventListener("input", renderResults);

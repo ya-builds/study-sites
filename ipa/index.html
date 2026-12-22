@@ -1417,14 +1417,35 @@ function afterNote(item, att){
       : "明日、間隔反復で再出題されます");
   return parts.length ? " ・ "+parts.join(" ・ ") : "";
 }
-function choiceReasonsHtml(q, picked, pickedLabel){
+/* ---- 午前Ⅱ四択の表示順シャッフル ----
+   表示順だけを毎回ランダムに入れ替える。data-ci・記録の picked・q.ans は
+   すべて元の選択肢番号のままなので、過去の記録や書き出し形式と互換が保てる。
+   順番は表示の文脈（実施セッション／実績ページ）ごとに一度決めて保持し、
+   回答直後や再描画で選択肢が跳ばないようにする。新しいセッションや
+   ページを開き直したときは改めてランダムになる。 */
+var choiceOrders = {};
+function shuffledChoiceOrder(item, context){
+  var key = context+"|"+item.id;
+  var cached = choiceOrders[key];
+  if (cached && cached.length===item.q.choices.length) return cached;
+  var order = item.q.choices.map(function(_,i){ return i; });
+  for (var i=order.length-1;i>0;i--){
+    var j = Math.floor(Math.random()*(i+1));
+    var t = order[i]; order[i] = order[j]; order[j] = t;
+  }
+  choiceOrders[key] = order;
+  return order;
+}
+function choiceReasonsHtml(q, picked, pickedLabel, order){
   if (!q.choiceExp || q.choiceExp.length!==q.choices.length) return "";
+  if (!order || order.length!==q.choices.length)
+    order = q.choices.map(function(_,i){ return i; });
   var html = '<div class="choice-reasons"><div class="cr-head">選択肢ごとの理由</div>';
-  q.choices.forEach(function(c,ci){
+  order.forEach(function(ci,pos){
     var correct = ci===q.ans;
     var isPicked = picked!==undefined && picked!==null && ci===picked && !correct;
     html += '<div class="cr-row '+(correct?"is-correct":"is-wrong")+(isPicked?" is-picked":"")+'">'
-      + '<span class="cr-mark">'+MARKS[ci]+'</span>'
+      + '<span class="cr-mark">'+MARKS[pos]+'</span>'
       + '<span class="cr-badge">'+(correct?"○ 正しい":"× 違う")+'</span>'
       + '<span>'+esc(q.choiceExp[ci])
       + (isPicked && pickedLabel ? ' <span class="cr-picked">（'+esc(pickedLabel)+'）</span>' : '')
@@ -1439,7 +1460,8 @@ function morningCard(item, label){
     + '<span class="chip">'+esc(q.cat)+'</span>'+historyChip(item)+bookmarkButton(item)+'</div>';
   html += '<div class="qnum">'+esc(label)+'</div>';
   html += '<p class="qtext">'+esc(q.q)+'</p><div class="choices">';
-  q.choices.forEach(function(c,ci){
+  var order = shuffledChoiceOrder(item, "practice|"+sessionId());
+  order.forEach(function(ci,pos){
     var cls="choice";
     if (picked!==undefined && picked!==null){
       if (ci===q.ans) cls+=" correct";
@@ -1447,16 +1469,16 @@ function morningCard(item, label){
     }
     html += '<button type="button" class="'+cls+'" data-qid="'+item.id+'" data-ci="'+ci+'" '
       + (att?"disabled":"")+'>'
-      + '<span class="mark">'+MARKS[ci]+'</span><span>'+esc(c)+'</span></button>';
+      + '<span class="mark">'+MARKS[pos]+'</span><span>'+esc(q.choices[ci])+'</span></button>';
   });
   html += '</div>';
   if (att){
     html += '<div class="verdict '+(att.correct?"ok":"ng")+'">'+(att.correct?"正解":"不正解")
-      + ' ・ 正答は '+MARKS[q.ans]
+      + ' ・ 正答は '+MARKS[order.indexOf(q.ans)]
       + afterNote(item, att)
       + '</div>';
     html += '<div class="exp"><b>解説</b><br>'+esc(q.exp)
-      + choiceReasonsHtml(q, picked, "あなたの選択") + '</div>';
+      + choiceReasonsHtml(q, picked, "あなたの選択", order) + '</div>';
   }
   html += '</article>';
   return html;
@@ -1522,16 +1544,17 @@ function notebookCard(item){
     + '</div>';
   if (item.type==="morning"){
     html += '<p class="qtext">'+esc(q.q)+'</p>';
-    q.choices.forEach(function(c,ci){
+    var order = shuffledChoiceOrder(item, "reference");
+    order.forEach(function(ci,pos){
       var cls = "note-choice";
       var tag = "";
       if (ci===q.ans){ cls+=" correct"; tag="（正答）"; }
       else if (lastWrong.picked===ci){ cls+=" picked-wrong"; tag="（最後に間違えたときの選択）"; }
-      html += '<div class="'+cls+'"><span class="mark">'+MARKS[ci]+'</span><span>'
-        + esc(c)+tag+'</span></div>';
+      html += '<div class="'+cls+'"><span class="mark">'+MARKS[pos]+'</span><span>'
+        + esc(q.choices[ci])+tag+'</span></div>';
     });
     html += '<div class="exp"><b>解説</b><br>'+esc(q.exp)
-      + choiceReasonsHtml(q, lastWrong.picked, "最後に間違えた選択") + '</div>';
+      + choiceReasonsHtml(q, lastWrong.picked, "最後に間違えた選択", order) + '</div>';
   } else {
     html += '<div class="theme">'+esc(q.theme)+'</div>';
     html += '<div class="ctx"><div class="ctx-label">状況（要約）</div>'+esc(q.ctx)+'</div>';
@@ -2111,14 +2134,15 @@ function referenceCard(item){
     + ' ・ 保存日：'+fmtShortDate(histStore.bookmarks[item.id])+'</div>';
   if (item.type==="morning"){
     html += '<p class="qtext">'+esc(q.q)+'</p>';
-    q.choices.forEach(function(c,ci){
+    var order = shuffledChoiceOrder(item, "reference");
+    order.forEach(function(ci,pos){
       var cls = "note-choice", tag = "";
       if (open && ci===q.ans){ cls += " correct"; tag = "（正答）"; }
-      html += '<div class="'+cls+'"><span class="mark">'+MARKS[ci]+'</span><span>'
-        + esc(c)+tag+'</span></div>';
+      html += '<div class="'+cls+'"><span class="mark">'+MARKS[pos]+'</span><span>'
+        + esc(q.choices[ci])+tag+'</span></div>';
     });
     if (open) html += '<div class="exp"><b>解説</b><br>'+esc(q.exp)
-      + choiceReasonsHtml(q, null, "") + '</div>';
+      + choiceReasonsHtml(q, null, "", order) + '</div>';
   } else {
     html += '<div class="theme">'+esc(q.theme)+'</div>';
     html += '<div class="ctx"><div class="ctx-label">状況（要約）</div>'+esc(q.ctx)+'</div>';
