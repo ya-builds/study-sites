@@ -1,0 +1,2886 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>シンプル家計簿</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: "Hiragino Sans", "Yu Gothic", "Meiryo", sans-serif;
+    background: #f4f6f8;
+    color: #333;
+    margin: 0;
+    padding: 20px;
+  }
+  .container { max-width: 1100px; margin: 0 auto; }
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 16px; align-items: start; }
+  .main, .side { min-width: 0; }
+  .side { position: sticky; top: 16px; }
+  .monthly-scroll { max-height: calc(100vh - 340px); min-height: 160px; overflow-y: auto; }
+  .month-row { cursor: pointer; }
+  .month-row:hover { background: #f1f8e9; }
+  .month-row.selected { background: #c8e6c9; font-weight: bold; }
+  .month-row:focus-visible { outline: 2px solid #2e7d32; outline-offset: -2px; }
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: minmax(0, 1fr); }
+    .side { position: static; }
+    .monthly-scroll { max-height: 320px; }
+  }
+  h1 { font-size: 1.6rem; margin: 0 0 16px; }
+  h2 { font-size: 1.1rem; margin: 0 0 12px; }
+  #form-message { color: #c62828; margin-top: 8px; }
+  #form-message:empty { display: none; }
+  .card {
+    background: #fff;
+    border-radius: 10px;
+    padding: 16px 20px;
+    margin-bottom: 16px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+  }
+  form { display: flex; flex-wrap: wrap; gap: 8px; }
+  form input, form select {
+    padding: 8px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    font-size: 1rem;
+  }
+  #expense-form input[type="date"] { flex: 1 1 150px; }
+  #expense-form select { flex: 1 1 110px; }
+  #expense-form input[name="memo"] { flex: 2 1 180px; }
+  #expense-form input[type="number"] { flex: 1 1 110px; }
+  button {
+    padding: 8px 16px;
+    border: none;
+    border-radius: 6px;
+    font-size: 1rem;
+    cursor: pointer;
+  }
+  .btn-add { background: #2e7d32; color: #fff; }
+  .btn-add:hover { background: #256628; }
+  .reminder { display: none; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    background: #fff3cd; border: 1px solid #ffc107; border-radius: 10px; padding: 12px 16px; margin-bottom: 16px; }
+  #backup-reminder-text { flex: 1 1 320px; }
+  .reminder button { background: #ef6c00; color: #fff; white-space: nowrap; }
+  .reminder button:hover { background: #e65100; }
+  .hint { font-size: 0.8rem; color: #888; }
+  .trend-legend { display: none; margin-top: 8px; font-size: 0.85rem; }
+  .trend-legend.on { display: block; }
+  .trend-legend .lg-head { color: #777; margin-bottom: 4px; }
+  .trend-legend .lg-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 4px 14px; }
+  .trend-legend .lg-item { display: flex; align-items: center; gap: 6px; }
+  .trend-legend .lg-sw { width: 14px; height: 4px; border-radius: 2px; flex-shrink: 0; }
+  .trend-legend .lg-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #trend-chart polyline, #trend-chart polygon { pointer-events: none; }
+  .trend-hit:hover { fill: rgba(46,125,50,0.08); cursor: pointer; }
+  #trend-chart text[data-key]:hover { text-decoration: underline; }
+  .list-search { padding: 6px 8px; font-size: 0.95rem; border: 1px solid #ccc; border-radius: 6px; width: 210px; }
+  tr.transfer-row { background: #f3f7fb; }
+  .badge-transfer { background: #e8eaf6; color: #3949ab; }
+  .bal-small { font-size: 0.75rem; line-height: 1.5; }
+  #undo-bar { display: none; position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 50; align-items: center; gap: 12px;
+    background: #37474f; color: #fff; padding: 10px 14px; border-radius: 10px; box-shadow: 0 4px 14px rgba(0,0,0,0.3); max-width: calc(100vw - 24px); font-size: 0.95rem; }
+  #undo-bar.on { display: flex; }
+  #undo-bar button { padding: 4px 12px; font-size: 0.9rem; }
+  #undo-bar-btn { background: #ffb300; color: #333; font-weight: bold; }
+  #undo-bar-close { background: transparent; color: #cfd8dc; padding: 2px 8px; }
+  .stab-bar { display: flex; gap: 4px; border-bottom: 2px solid #eee; margin-bottom: 10px; }
+  .stab-btn { background: none; color: #666; padding: 6px 10px; font-size: 0.95rem; border-radius: 6px 6px 0 0; border-bottom: 3px solid transparent; margin-bottom: -2px; }
+  .stab-btn:hover { background: #f1f8e9; }
+  .stab-btn.active { color: #2e7d32; font-weight: bold; border-bottom-color: #2e7d32; }
+  .stab-panel { display: none; }
+  .stab-panel.active { display: block; }
+  .year-head { display: flex; align-items: center; justify-content: center; gap: 12px; margin-bottom: 8px; font-size: 1.05rem; }
+  .year-tbl th, .year-tbl td { padding: 5px 3px; font-size: 0.8rem; }
+  .year-tbl td.amount, .year-tbl th.amount { text-align: right; white-space: nowrap; }
+  .year-sub { font-size: 0.9rem; margin: 12px 0 4px; font-weight: bold; }
+  .year-scroll { max-height: calc(100vh - 380px); min-height: 160px; overflow-y: auto; }
+  .cat-sub { font-size: 1rem; margin: 14px 0 6px; }
+  .cat-input { width: 100%; min-width: 120px; padding: 4px 6px; border: 1px solid #ccc; border-radius: 6px; font-size: 0.95rem; }
+  .init-input { width: 110px; padding: 4px 6px; border: 1px solid #ccc; border-radius: 6px; text-align: right; font-size: 0.9rem; }
+  .no-acct .col-acct { display: none; }
+  td.col-bal { text-align: right; white-space: nowrap; }
+  #expense-form input[name="shop"] { flex: 1 1 130px; }
+  .acct-bar { flex: 1; display: flex; height: 16px; background: #eceff1; border-radius: 4px; overflow: hidden; }
+  .acct-bar span { display: block; height: 100%; }
+  .acct-add { display: flex; gap: 8px; margin: 10px 0; }
+  .acct-add input { flex: 1; padding: 8px; border: 1px solid #ccc; border-radius: 6px; font-size: 1rem; }
+  .csv-box { background: #f1f8e9; border-radius: 8px; padding: 12px; margin-top: 10px; line-height: 1.7; font-size: 0.9rem; }
+  .csv-box ul { margin: 4px 0 8px; padding-left: 20px; }
+  .totals { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 6px; }
+  .tot { flex: 1 1 140px; background: #fafafa; border-radius: 8px; padding: 8px 12px; }
+  .tot .lbl { display: block; font-size: 0.8rem; color: #777; }
+  .tot .val { font-size: 1.5rem; font-weight: bold; }
+  .inc { color: #1565c0; }
+  .exp { color: #c62828; }
+  .pos { color: #2e7d32; }
+  .neg { color: #c62828; }
+  .badge-income { background: #e3f2fd; color: #1565c0; }
+  .cat-section { margin-bottom: 14px; }
+  .cat-section.off { opacity: 0.55; }
+  .cat-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 4px; }
+  .cat-tools { margin-left: auto; }
+  .link-btn { background: none; color: #1565c0; padding: 2px 6px; font-size: 0.85rem; text-decoration: underline; }
+  .cat-row { cursor: pointer; }
+  .cat-row input { margin: 0; flex-shrink: 0; }
+  .monthly-list th, .monthly-list td { padding: 8px 4px; font-size: 0.85rem; }
+  .badge { font-size: 0.72rem; padding: 1px 6px; border-radius: 8px; background: #e3f2fd; color: #1565c0; margin-left: 4px; white-space: nowrap; font-style: normal; }
+  .badge-plan { background: #fff3e0; color: #e65100; }
+  tr.planned-row { background: #fffaf0; }
+  tr.planned-row td { color: #777; }
+  .plan-toggle { display: flex; align-items: center; gap: 4px; font-size: 0.9rem; color: #555; }
+  .fold-card > summary { font-size: 1.1rem; }
+  details.card > summary { cursor: pointer; font-size: 1.05rem; font-weight: bold; }
+  .rule-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 12px 0 6px; }
+  .rule-form label { display: flex; flex-direction: column; gap: 4px; font-size: 0.8rem; color: #666; }
+  .rules-scroll { overflow-x: auto; }
+  .rules-scroll table { min-width: 560px; }
+  .rule-buttons { display: flex; align-items: flex-end; gap: 8px; }
+  .btn-edit { background: #1976d2; color: #fff; padding: 4px 10px; font-size: 0.85rem; }
+  .btn-edit:hover { background: #1565c0; }
+  .btn-cancel { background: #9e9e9e; color: #fff; }
+  .tabs-card { padding-top: 12px; }
+  .tab-bar { display: flex; flex-wrap: wrap; gap: 4px; border-bottom: 2px solid #eee; margin-bottom: 14px; }
+  .tab-btn { background: none; color: #666; padding: 8px 12px; font-size: 0.95rem; border-radius: 6px 6px 0 0; border-bottom: 3px solid transparent; margin-bottom: -2px; }
+  .tab-btn[hidden] { display: none; }
+  .tab-btn:hover { background: #f1f8e9; }
+  .tab-btn.active { color: #2e7d32; font-weight: bold; border-bottom-color: #2e7d32; }
+  .tab-panel { display: none; border-radius: 8px; }
+  .tab-panel.active { display: block; }
+  .tab-panel.editing { background: #fff8e1; box-shadow: 0 0 0 2px #ffb300; padding: 10px; }
+  .card.editing { background: #fff8e1; box-shadow: 0 0 0 2px #ffb300; }
+  tr.editing-row { background: #fff8e1; }
+  .list-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+  .list-head h2 { margin: 0; }
+  .list-head select { padding: 6px; font-size: 0.95rem; border: 1px solid #ccc; border-radius: 6px; }
+  .row-actions { white-space: nowrap; }
+  .btn-del { background: #e53935; color: #fff; padding: 4px 10px; font-size: 0.85rem; }
+  .btn-del:hover { background: #c62828; }
+  .btn-del:disabled { opacity: 0.35; cursor: not-allowed; }
+  .month-bar { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+  .month-bar { flex-wrap: wrap; }
+  .month-bar select, .month-bar input { padding: 6px; font-size: 1rem; border: 1px solid #ccc; border-radius: 6px; }
+  .total { font-size: 1.8rem; font-weight: bold; color: #c62828; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { padding: 8px 6px; border-bottom: 1px solid #eee; text-align: left; }
+  th { background: #fafafa; font-size: 0.9rem; color: #666; }
+  td.amount, th.amount { text-align: right; }
+  .empty { color: #999; text-align: center; padding: 20px; }
+  .monthly-list td:last-child { text-align: right; }
+  .cat-row { display:flex; align-items:center; gap:8px; margin:6px 0; font-size:0.9rem; }
+  .cat-name { width:90px; flex-shrink:0; }
+  .cat-track { flex:1; background:#eceff1; border-radius:4px; height:16px; overflow:hidden; }
+  .cat-fill { height:100%; border-radius:4px; }
+  .cat-val { width:150px; text-align:right; flex-shrink:0; }
+  .cat-name { width: 100px; }
+  .trend-scroll { overflow-x: auto; padding-bottom: 4px; }
+  #trend-chart { width:100%; height:auto; display:block; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>📒 シンプル家計簿</h1>
+
+  <!-- バックアップのお知らせ（月が変わったのにバックアップしていないときだけ表示） -->
+  <div class="reminder" id="backup-reminder" role="alert">
+    <span id="backup-reminder-text"></span>
+    <button type="button" id="reminder-backup-btn">今すぐバックアップ</button>
+  </div>
+
+  <div class="layout">
+  <div class="main">
+  <!-- 選択した月の合計と一覧 -->
+  <div class="card">
+    <div class="month-bar">
+      <h2 style="margin:0;">表示する月</h2>
+      <input type="month" id="month-select">
+      <select id="category-filter" aria-label="カテゴリで絞り込み"></select>
+      <select id="account-filter" aria-label="口座で絞り込み" style="display:none;"></select>
+      <label class="plan-toggle"><input type="checkbox" id="show-plan" checked> 繰り返し予定を含める</label>
+    </div>
+    <div class="hint" id="total-label">この月の合計</div>
+    <div class="totals">
+      <div class="tot"><span class="lbl">収入</span><span class="val inc" id="month-income">0円</span></div>
+      <div class="tot"><span class="lbl">支出</span><span class="val exp" id="month-total">0円</span></div>
+      <div class="tot"><span class="lbl">収支（収入−支出）</span><span class="val" id="month-balance">0円</span></div>
+    </div>
+  </div>
+
+  <!-- 入力・内訳・設定をタブで切り替える -->
+  <div class="card tabs-card">
+    <div class="tab-bar" role="tablist">
+      <button type="button" class="tab-btn active" data-tab="add" role="tab">＋ 追加</button>
+      <button type="button" class="tab-btn" data-tab="category" role="tab">カテゴリ別</button>
+      <button type="button" class="tab-btn" data-tab="account" role="tab" hidden>口座別</button>
+      <button type="button" class="tab-btn" data-tab="rules" role="tab">🔁 繰り返し予定</button>
+      <button type="button" class="tab-btn" data-tab="transfer" role="tab">⇄ 振替</button>
+      <button type="button" class="tab-btn" data-tab="accounts" role="tab">🏦 口座の管理</button>
+      <button type="button" class="tab-btn" data-tab="cats" role="tab">🏷 カテゴリの管理</button>
+    </div>
+  <!-- 支出の追加フォーム -->
+  <div class="tab-panel active" id="form-card" data-panel="add">
+    <h2 id="form-title">支出を追加</h2>
+    <form id="expense-form" novalidate>
+      <select name="type" aria-label="支出か収入か">
+        <option value="expense">支出</option>
+        <option value="income">収入</option>
+      </select>
+      <input type="date" name="date">
+      <select name="category"></select>
+      <select name="account" aria-label="口座"></select>
+      <input type="text" name="shop" placeholder="お店（例：セブン）">
+      <input type="text" name="memo" placeholder="内容・メモ">
+      <input type="number" name="amount" placeholder="金額（円）" min="1" step="1" inputmode="numeric">
+      <button type="button" class="btn-add" id="add-btn">追加</button>
+      <button type="button" class="btn-cancel" id="cancel-edit-btn" style="display:none;">キャンセル</button>
+    </form>
+    <div id="form-message"></div>
+  </div>
+
+  <div class="tab-panel" id="category-card" data-panel="category">
+    <h2>カテゴリ別（表示中の月）</h2>
+    <div class="hint" style="margin:-6px 0 10px;">チェックを付けたカテゴリの合計が、下の折れ線グラフになります（初期状態は全カテゴリ）。</div>
+    <div id="category-chart"></div>
+  </div>
+
+  <div class="tab-panel" id="account-card" data-panel="account">
+    <h2>口座別（表示中の月）</h2>
+    <div class="hint" style="margin:-6px 0 10px;">チェックを付けた口座の合計が、下の折れ線グラフになります（初期状態は全口座）。<span style="color:#1565c0;">■</span>収入　<span style="color:#ef6c00;">■</span>支出</div>
+    <div id="account-chart"></div>
+  </div>
+
+  <!-- 繰り返し予定 -->
+  <div class="tab-panel" id="rules-card" data-panel="rules">
+    <h2>🔁 繰り返し予定 <span class="hint" id="rules-count"></span></h2>
+    <p class="hint" style="margin:10px 0 0;">家賃や給与などの決まった支出・収入を登録しておくと、日付が来たときに自動で登録されます。それまでは「予定」として表示されます。</p>
+    <form id="rule-form" class="rule-form" novalidate>
+      <label>種類
+        <select name="type">
+          <option value="expense">支出</option>
+          <option value="income">収入</option>
+        </select>
+      </label>
+      <label>繰り返し
+        <select name="every">
+          <option value="1">毎月</option>
+          <option value="2">2か月ごと</option>
+          <option value="3">3か月ごと</option>
+          <option value="6">6か月ごと</option>
+          <option value="12">1年ごと</option>
+        </select>
+      </label>
+      <label>その月の何日
+        <select name="day"></select>
+      </label>
+      <label>開始月
+        <input type="month" name="start">
+      </label>
+      <label>終了月（空欄＝終了なし）
+        <input type="month" name="end">
+      </label>
+      <label>カテゴリ
+        <select name="category"></select>
+      </label>
+      <label>口座
+        <select name="account"></select>
+      </label>
+      <label>お店
+        <input type="text" name="shop" placeholder="例：セブン">
+      </label>
+      <label>内容・メモ
+        <input type="text" name="memo" placeholder="例：家賃・給与">
+      </label>
+      <label>金額（円）
+        <input type="number" name="amount" min="1" step="1" inputmode="numeric">
+      </label>
+      <div class="rule-buttons">
+        <button type="button" class="btn-add" id="rule-add-btn">登録</button>
+        <button type="button" class="btn-cancel" id="rule-cancel-btn" style="display:none;">キャンセル</button>
+      </div>
+    </form>
+    <div class="hint">31日など、その月にない日は月末になります。開始月が過去のときは、過去の分もその場で登録されます。「1年ごと」は開始月と同じ月に繰り返します。</div>
+    <div id="rule-message" style="margin:8px 0;min-height:1.2em;font-size:0.9rem;"></div>
+    <div class="rules-scroll">
+    <table>
+      <thead><tr><th>繰り返し</th><th>カテゴリ</th><th>お店・内容</th><th class="amount">金額</th><th>期間</th><th></th></tr></thead>
+      <tbody id="rules-list"></tbody>
+    </table>
+    </div>
+  </div>
+
+  <!-- 口座間の振替 -->
+  <div class="tab-panel" id="transfer-card" data-panel="transfer">
+    <h2 id="transfer-title">⇄ 口座間の振替</h2>
+    <p class="hint" style="margin:10px 0 0;">銀行から現金を引き出すときなど、口座から口座へお金を動かしたときに使います。収入・支出の合計やグラフには数えず、口座の残高だけが動きます。</p>
+    <form id="transfer-form" class="rule-form" novalidate>
+      <label>日付
+        <input type="date" name="date">
+      </label>
+      <label>振替元
+        <select name="from"></select>
+      </label>
+      <label>振替先
+        <select name="to"></select>
+      </label>
+      <label>金額（円）
+        <input type="number" name="amount" min="1" step="1" inputmode="numeric">
+      </label>
+      <label>メモ
+        <input type="text" name="memo" placeholder="例：ATMで引き出し">
+      </label>
+      <div class="rule-buttons">
+        <button type="button" class="btn-add" id="transfer-add-btn">登録</button>
+        <button type="button" class="btn-cancel" id="transfer-cancel-btn" style="display:none;">キャンセル</button>
+      </div>
+    </form>
+    <div id="transfer-message" style="margin:8px 0;min-height:1.2em;font-size:0.9rem;"></div>
+    <table>
+      <thead><tr><th>日付</th><th>振替元 → 振替先</th><th class="amount">金額</th><th>メモ</th><th></th></tr></thead>
+      <tbody id="transfer-list"></tbody>
+    </table>
+    <div class="hint" id="transfer-more"></div>
+  </div>
+
+  <!-- カテゴリの管理 -->
+  <div class="tab-panel" id="categories-card" data-panel="cats">
+    <h2>🏷 カテゴリの管理</h2>
+    <p class="hint" style="margin:10px 0 0;">カテゴリの追加・名前の変更・削除ができます。名前を変えると、過去のデータや繰り返し予定の名前もまとめて変わります。すでにあるカテゴリと同じ名前にすると、2つが1つにまとまります。</p>
+    <div class="acct-add">
+      <select id="cat-kind" aria-label="支出か収入か"><option value="expense">支出</option><option value="income">収入</option></select>
+      <input type="text" id="cat-name" placeholder="新しいカテゴリ名" maxlength="20">
+      <button type="button" class="btn-add" id="cat-add-btn">追加</button>
+    </div>
+    <div id="cat-message" style="margin-bottom:8px;min-height:1.2em;font-size:0.9rem;"></div>
+    <div id="cat-confirm" class="csv-box" style="display:none;">
+      <div id="cat-confirm-text"></div>
+      <button type="button" class="btn-add" id="cat-confirm-ok">まとめる</button>
+      <button type="button" class="btn-cancel" id="cat-confirm-cancel">キャンセル</button>
+    </div>
+    <div id="cat-tables"></div>
+  </div>
+
+  <!-- 口座の管理 -->
+  <div class="tab-panel" id="accounts-card" data-panel="accounts">
+    <h2>🏦 口座の管理 <span class="hint" id="accounts-count"></span></h2>
+    <p class="hint" style="margin:10px 0 0;">現金・クレジットカードなど。入力欄で選べるほか、CSVの取り込みでも自動で増えます。口座ごとにグラフの対象を選べます。</p>
+    <div class="acct-add">
+      <input type="text" id="account-name" placeholder="例：現金、クレジットカード1">
+      <button type="button" class="btn-add" id="account-add-btn">追加</button>
+    </div>
+    <div id="account-message" style="margin-bottom:8px;min-height:1.2em;font-size:0.9rem;"></div>
+    <table>
+      <thead><tr><th>口座名</th><th class="amount">初期残高</th><th class="amount">今の残高</th><th class="amount">データ件数</th><th></th></tr></thead>
+      <tbody id="accounts-list"></tbody>
+    </table>
+  </div>
+
+  </div>
+
+  <div class="card">
+    <div class="list-head">
+      <h2 id="trend-title">月ごとの推移</h2>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <select id="trend-metric" aria-label="グラフに出す種類">
+          <option value="expense">支出</option>
+          <option value="income">収入</option>
+          <option value="balance">収支</option>
+        </select>
+        <label class="plan-toggle" id="trend-overlay-wrap" style="display:none;"><input type="checkbox" id="trend-overlay"> 合計も重ねる</label>
+        <select id="trend-split" aria-label="線の分け方">
+          <option value="total">合計</option>
+          <option value="category">カテゴリ別</option>
+          <option value="account">口座別</option>
+        </select>
+        <select id="trend-unit" aria-label="集計の単位">
+          <option value="month">月ごと</option>
+          <option value="year">年ごと</option>
+        </select>
+        <select id="trend-period" aria-label="グラフの期間"></select>
+      </div>
+    </div>
+    <div class="trend-scroll" id="trend-scroll">
+      <svg id="trend-chart" viewBox="0 0 600 230" role="img" aria-label="支出合計の折れ線グラフ"></svg>
+    </div>
+    <div id="trend-legend" class="trend-legend"></div>
+    <div id="trend-note" class="hint" style="margin-top:6px;min-height:1.1em;"></div>
+  </div>
+
+  <div class="card">
+    <div class="list-head">
+      <h2>収支一覧</h2>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <input type="search" id="list-search" class="list-search" placeholder="🔍 お店・内容で検索（全期間）" autocomplete="off">
+        <select id="list-filter" aria-label="収支一覧をカテゴリで絞り込み"></select>
+        <select id="list-account-filter" aria-label="収支一覧を口座で絞り込み" style="display:none;"></select>
+      </div>
+    </div>
+    <div id="list-search-info" class="csv-box" style="display:none;"></div>
+    <div id="list-search-chart" class="trend-scroll" style="display:none;"></div>
+    <table id="expense-table">
+      <thead>
+        <tr><th>日付</th><th>カテゴリ</th><th>お店・内容</th><th class="amount">金額</th><th class="col-acct">口座</th><th class="amount col-acct">残高</th><th></th></tr>
+      </thead>
+      <tbody id="expense-list"></tbody>
+    </table>
+  </div>
+
+  </div><!-- /main -->
+
+  <div class="side">
+  <!-- 月ごとの合計一覧 -->
+  <div class="card">
+    <div class="stab-bar" role="tablist">
+      <button type="button" class="stab-btn active" data-stab="months" role="tab">月ごとの合計</button>
+      <button type="button" class="stab-btn" data-stab="year" role="tab">年間まとめ</button>
+    </div>
+    <div class="stab-panel active" data-spanel="months">
+    <div class="hint" id="monthly-filter-label" style="min-height:1.1em;margin-bottom:6px;"></div>
+    <div class="monthly-scroll">
+    <table class="monthly-list">
+      <thead><tr><th>月</th><th class="amount">収入</th><th class="amount">支出</th><th class="amount">収支</th></tr></thead>
+      <tbody id="monthly-totals"></tbody>
+    </table>
+    </div>
+    <div style="font-size:0.8rem;color:#888;margin-top:6px;">月をクリックすると、その月を表示します</div>
+    </div>
+    <div class="stab-panel" data-spanel="year">
+      <div class="year-head">
+        <button type="button" class="btn-edit" id="year-prev" aria-label="前の年">◀</button>
+        <b id="year-title"></b>
+        <button type="button" class="btn-edit" id="year-next" aria-label="次の年">▶</button>
+      </div>
+      <div id="year-body"></div>
+    </div>
+  </div>
+  <!-- CSVの取り込み -->
+  <details class="card" id="csv-card" data-fold="csv">
+    <summary>📥 CSVの取り込み（追加）</summary>
+    <p class="hint" style="margin:10px 0;">
+      2つ目の空行のあとにある見出し行（日付・お店の名前・内容・収入額・支出額・費目・口座・通貨）から取り込みます。それより前の行は無視します。
+      費目と口座は、まだなければ自動で追加します。すでにある同じ内容の行は重複として飛ばすので、同じファイルを2回取り込んでも二重になりません。
+    </p>
+    <button type="button" class="btn-edit" id="csv-btn">CSVファイルを選ぶ</button>
+    <input type="file" id="csv-file" accept=".csv,.txt,text/csv,text/plain" style="display:none;">
+    <div class="csv-box" id="csv-preview" style="display:none;">
+      <div id="csv-preview-text"></div>
+      <button type="button" class="btn-add" id="csv-ok">取り込む</button>
+      <button type="button" class="btn-cancel" id="csv-cancel">キャンセル</button>
+    </div>
+    <div id="csv-message" style="margin-top:8px;min-height:1.2em;font-size:0.9rem;"></div>
+  </details>
+
+  <!-- CSVの書き出し -->
+  <details class="card" id="csv-export-card" data-fold="csvout">
+    <summary>📤 CSVで書き出し</summary>
+    <p class="hint" style="margin:10px 0;">Excelなどで開けるCSVに書き出します。「CSVの取り込み」と同じ形式なので、書き出したファイルは、そのまま取り込み直せます。繰り返し予定の「予定」は含みません。</p>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+      <label for="export-range" class="hint">範囲</label>
+      <select id="export-range" style="padding:6px;border:1px solid #ccc;border-radius:6px;">
+        <option value="all">全期間</option>
+        <option value="year">表示中の年</option>
+        <option value="month">表示中の月</option>
+      </select>
+      <button type="button" class="btn-edit" id="export-csv-btn">CSVを書き出す</button>
+    </div>
+    <label class="plan-toggle" style="margin-top:8px;"><input type="checkbox" id="export-transfers" checked> 振替も含める</label>
+    <div class="hint">振替は、振替元を支出、振替先を収入の2行（費目「振替」）で出します。</div>
+    <div id="export-message" style="margin-top:8px;min-height:1.2em;font-size:0.9rem;"></div>
+  </details>
+
+  <!-- バックアップと復元 -->
+  <div class="card">
+    <h2>バックアップと復元</h2>
+    <p style="margin:0 0 10px;font-size:0.9rem;color:#666;">データをファイルに保存しておくと、ブラウザのデータが消えても元に戻せます。</p>
+    <button type="button" class="btn-add" id="export-btn">バックアップを保存（JSON）</button>
+    <button type="button" id="import-btn" style="background:#1565c0;color:#fff;">バックアップから復元</button>
+    <input type="file" id="import-file" accept=".json,application/json" style="display:none;">
+    <div id="last-backup" style="margin-top:10px;font-size:0.9rem;color:#555;"></div>
+    <div id="undo-link-wrap" style="display:none;margin-top:8px;"><button type="button" class="btn-edit" id="undo-link-btn">↩ 直前の操作を取り消す</button> <span class="hint" id="undo-link-text"></span></div>
+    <div id="backup-message" style="margin-top:8px;min-height:1.2em;font-size:0.9rem;"></div>
+    <div id="restore-confirm" style="display:none;margin-top:10px;padding:12px;background:#fff8e1;border-radius:6px;">
+      <div id="restore-confirm-text" style="margin-bottom:8px;"></div>
+      <button type="button" id="restore-ok" class="btn-add">置き換える</button>
+      <button type="button" id="restore-cancel" style="background:#9e9e9e;color:#fff;">キャンセル</button>
+    </div>
+  </div>
+  </div><!-- /side -->
+  </div><!-- /layout -->
+</div>
+
+<div id="undo-bar" role="status" aria-live="polite">
+  <span id="undo-bar-text"></span>
+  <button type="button" id="undo-bar-btn">元に戻す</button>
+  <button type="button" id="undo-bar-close" aria-label="閉じる">×</button>
+</div>
+
+<script>
+  // ===== データの保存場所（ブラウザのlocalStorage） =====
+  const STORAGE_KEY = "kakeibo-expenses";
+
+  // 保存済みのデータを読み込む（なければ空の配列）
+  function loadExpenses() {
+    try {
+      return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  // データを保存する
+  function saveExpenses() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(expenses));
+    } catch (e) {
+      // 保存できない環境でも動作は続ける
+    }
+  }
+
+  let expenses = loadExpenses();
+
+  // ===== 繰り返し予定（ルール）の保存 =====
+  // ルール1件の形：{ id, type(expense/income), every(1/2/3/6/12か月), day(1〜31、0=月末), startMonth, endMonth("" = 終了なし),
+  //                  category, memo, amount, applied(ここまでは支出に登録済み、の日付) }
+  const RULES_KEY = "kakeibo-rules";
+
+  // 1件分のルールが正しい形かチェックして、きれいな形にそろえる（だめなら null）
+  function sanitizeRule(r) {
+    if (!r || typeof r !== "object") return null;
+    const every = Number(r.every), day = Number(r.day), amount = Math.round(Number(r.amount));
+    const ymOk = v => typeof v === "string" && /^\d{4}-(0[1-9]|1[0-2])$/.test(v);
+    if (![1, 2, 3, 6, 12].includes(every)) return null;
+    if (!Number.isInteger(day) || day < 0 || day > 31) return null;
+    if (!ymOk(r.startMonth)) return null;
+    if (r.endMonth && (!ymOk(r.endMonth) || r.endMonth < r.startMonth)) return null;
+    if (!Number.isFinite(amount) || amount <= 0) return null;
+    return {
+      id: String(r.id || "r" + Date.now() + Math.random().toString(36).slice(2, 6)),
+      type: r.type === "income" ? "income" : "expense",
+      account: String(r.account || ""),
+      every: every, day: day, startMonth: r.startMonth, endMonth: r.endMonth || "",
+      category: String(r.category || "その他"), shop: String(r.shop || ""), memo: String(r.memo || ""), amount: amount,
+      applied: /^\d{4}-\d{2}-\d{2}$/.test(r.applied || "") ? r.applied : ""
+    };
+  }
+  function loadRules() {
+    try {
+      const list = JSON.parse(localStorage.getItem(RULES_KEY)) || [];
+      return Array.isArray(list) ? list.map(sanitizeRule).filter(Boolean) : [];
+    } catch (e) { return []; }
+  }
+  function saveRules() {
+    try { localStorage.setItem(RULES_KEY, JSON.stringify(rules)); } catch (e) {}
+  }
+  let rules = loadRules();
+
+  // ===== 口座（現金・クレジットカードなど）=====
+  // データ（支出・収入）の「account」に口座名を入れる。口座名の一覧は、保存したものと、データにあるものの合計。
+  const ACCOUNTS_KEY = "kakeibo-accounts";
+  let storedAccounts = [];
+  try {
+    const v = JSON.parse(localStorage.getItem(ACCOUNTS_KEY));
+    if (Array.isArray(v)) storedAccounts = v.map(String).filter(Boolean);
+  } catch (e) {}
+  function saveAccounts() {
+    try { localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(storedAccounts)); } catch (e) {}
+  }
+  // 口座ごとの初期残高（残高の計算の出発点。なければ0円）
+  const INITIAL_KEY = "kakeibo-acct-initial";
+  let initialBal = {};
+  try {
+    const v = JSON.parse(localStorage.getItem(INITIAL_KEY));
+    if (v && typeof v === "object") Object.keys(v).forEach(k => { if (Number.isFinite(Number(v[k]))) initialBal[k] = Math.round(Number(v[k])); });
+  } catch (e) {}
+  function saveInitial() {
+    try { localStorage.setItem(INITIAL_KEY, JSON.stringify(initialBal)); } catch (e) {}
+  }
+  // ===== 口座間の振替 =====
+  // 振替1件：{ id, date, from(振替元の口座名。""＝口座なし), to(振替先), amount, memo }
+  // 収入・支出の合計やグラフには数えず、口座の残高だけを動かすため、収支のデータ(expenses)とは別に持つ。
+  const TRANSFERS_KEY = "kakeibo-transfers";
+  function sanitizeTransfer(t) {
+    if (!t || typeof t !== "object") return null;
+    const amount = Math.round(Number(t.amount));
+    if (typeof t.date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(t.date)) return null;
+    if (!Number.isFinite(amount) || amount <= 0) return null;
+    const from = String(t.from || ""), to = String(t.to || "");
+    if (from === to) return null;
+    return { id: String(t.id || "t" + Date.now() + Math.random().toString(36).slice(2, 6)), date: t.date, from: from, to: to, amount: amount, memo: String(t.memo || "") };
+  }
+  let transfers = [];
+  try {
+    const v = JSON.parse(localStorage.getItem(TRANSFERS_KEY));
+    if (Array.isArray(v)) transfers = v.map(sanitizeTransfer).filter(Boolean);
+  } catch (e) {}
+  function saveTransfers() {
+    try { localStorage.setItem(TRANSFERS_KEY, JSON.stringify(transfers)); } catch (e) {}
+  }
+
+  // 口座ごとの残高：初期残高に、日付順（同じ日は登録順）で収入を足し、支出を引いていく。
+  //   rows: データのid → その行が済んだ時点の残高、final: 口座 → 今の残高
+  function computeBalances() {
+    const rows = new Map(), bal = {};
+    const at = k => { if (!(k in bal)) bal[k] = initialBal[k] || 0; };
+    // 口座を決めていないデータは、「口座なし」（名前が空）をひとまとめの口座として計算する
+    // 収支と振替を日付順に並べる（同じ日は、収支のあとに振替）
+    const events = expenses.map((e, i) => ({ e: e, d: e.date, k: 0, i: i }))
+      .concat(transfers.map((t, i) => ({ t: t, d: t.date, k: 1, i: i })));
+    events.sort((a, b) => a.d.localeCompare(b.d) || a.k - b.k || a.i - b.i)
+      .forEach(ev => {
+        if (ev.e) {
+          const k = ev.e.account || "";
+          at(k);
+          bal[k] += isIncome(ev.e) ? ev.e.amount : -ev.e.amount;
+          rows.set(ev.e.id, bal[k]);
+        } else {
+          at(ev.t.from); at(ev.t.to);
+          bal[ev.t.from] -= ev.t.amount; bal[ev.t.to] += ev.t.amount;
+          rows.set(ev.t.id, { from: bal[ev.t.from], to: bal[ev.t.to] });
+        }
+      });
+    allAccounts().forEach(a => { if (!(a in bal)) bal[a] = initialBal[a] || 0; });
+    return { rows: rows, final: bal };
+  }
+  const signedYen = v => `<span class="${v < 0 ? "neg" : ""}">${yen(v)}</span>`;
+  function allAccounts() {
+    const list = storedAccounts.slice(), seen = new Set(list);
+    const add = name => { if (name && !seen.has(name)) { seen.add(name); list.push(name); } };
+    expenses.forEach(e => add(e.account));
+    rules.forEach(r => add(r.account));
+    transfers.forEach(t => { add(t.from); add(t.to); });
+    return list;
+  }
+  // 口座がなければ保存リストに足す（足したら true。保存は呼び出し側で）
+  function ensureAccount(name) {
+    if (!name || storedAccounts.includes(name)) return false;
+    storedAccounts.push(name);
+    return true;
+  }
+  const NONE = "__none__"; // 「口座なし」を表す印
+  const acctKey = name => name || NONE;
+  const acctLabel = name => name || "（口座なし）";
+
+  // ===== 便利な関数 =====
+  // ===== 支出と収入のカテゴリ =====
+  // （カテゴリ名は支出と収入で重ならないようにしてある）
+  // 最初から入っているカテゴリ。CSVの取り込みなどで増えた分は、ブラウザに保存される。
+  const DEFAULT_CATS = {
+    expense: ["食費", "日用品", "交通費", "住居・光熱費", "通信費", "趣味・娯楽", "医療", "その他"],
+    income: ["給与", "賞与", "副収入", "その他収入"]
+  };
+  const CATEGORIES_KEY = "kakeibo-categories";
+  function loadCategories() {
+    const lists = { expense: DEFAULT_CATS.expense.slice(), income: DEFAULT_CATS.income.slice() };
+    try {
+      const saved = JSON.parse(localStorage.getItem(CATEGORIES_KEY));
+      if (saved && typeof saved === "object") {
+        ["expense", "income"].forEach(kind => {
+          if (Array.isArray(saved[kind])) {
+            const mine = [];
+            saved[kind].map(String).forEach(c => { if (c && !mine.includes(c)) mine.push(c); });
+            if (mine.length > 0) lists[kind] = mine; // 保存してあるリストを優先（最初のカテゴリを消したり変えたりできるように）
+          }
+        });
+      }
+    } catch (e) {}
+    return lists;
+  }
+  const catLists = loadCategories();
+  // データや繰り返し予定で使っているカテゴリが、リストになければ足す
+  expenses.forEach(e => ensureCategory(e.type, e.category));
+  rules.forEach(r => ensureCategory(r.type, r.category));
+  function saveCategories() {
+    try { localStorage.setItem(CATEGORIES_KEY, JSON.stringify(catLists)); } catch (e) {}
+  }
+  // カテゴリがなければ追加する（追加したら true）。種類ごとに別のリストなので、同じ名前が収入と支出にあってもよい
+  function ensureCategory(type, name) {
+    const list = catLists[type === "income" ? "income" : "expense"];
+    if (!name || list.includes(name)) return false;
+    list.push(name);
+    return true;
+  }
+  // 昔のデータには type がないので、「収入」と書いてあるもの以外はすべて支出として扱う
+  function isIncome(e) { return e.type === "income"; }
+  function catsOf(type) { return catLists[type === "income" ? "income" : "expense"]; }
+
+  // <select> のカテゴリの選択肢を、種類に合わせて作る（現在の値がリストにないときは足す）
+  function fillCategories(selectEl, type, current) {
+    const list = catsOf(type).slice();
+    if (current && !list.includes(current)) list.push(current);
+    selectEl.innerHTML = list.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
+    selectEl.value = current && list.includes(current) ? current : list[0];
+  }
+
+  // 口座の選択肢を作る（先頭は「口座なし」。現在の値がリストにないときは足す）
+  function fillAccounts(selectEl, current) {
+    const list = allAccounts();
+    if (current && !list.includes(current)) list.push(current);
+    selectEl.innerHTML = '<option value="">（口座なし）</option>' +
+      list.map(a => `<option value="${escapeHtml(a)}">${escapeHtml(a)}</option>`).join("");
+    selectEl.value = current && list.includes(current) ? current : "";
+  }
+
+  // 数字を「1,234円」の形にする
+  function yen(n) {
+    return n.toLocaleString("ja-JP") + "円";
+  }
+
+  // 今日の日付を "YYYY-MM-DD" で返す
+  function today() {
+    const d = new Date();
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    return `${d.getFullYear()}-${m}-${day}`;
+  }
+
+  // HTMLとして危険な文字を無害化する
+  function escapeHtml(str) {
+    return str.replace(/[&<>"']/g, c => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[c]));
+  }
+
+  // ===== 画面の要素 =====
+  const form = document.getElementById("expense-form");
+  const monthSelect = document.getElementById("month-select");
+  const listEl = document.getElementById("expense-list");
+  const totalEl = document.getElementById("month-total");
+  const monthlyEl = document.getElementById("monthly-totals");
+  const planToggle = document.getElementById("show-plan");
+  const accountFilter = document.getElementById("account-filter");
+
+  // カテゴリの絞り込み（選択肢は入力フォームのカテゴリから作る）
+  const filterSelect = document.getElementById("category-filter");
+  const optionsOf = list => list.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
+  filterSelect.innerHTML = '<option value="all">全カテゴリ</option>' +
+    '<optgroup label="支出">' + optionsOf(catLists.expense) + '</optgroup>' +
+    '<optgroup label="収入">' + optionsOf(catLists.income) + '</optgroup>';
+  fillCategories(form.category, "expense");
+
+  // 支出一覧の見出しにも同じ絞り込み（上の絞り込みと連動）
+  const listFilter = document.getElementById("list-filter");
+  listFilter.innerHTML = filterSelect.innerHTML;
+
+  // 初期値：日付は今日、表示月は今月
+  form.date.value = today();
+  monthSelect.value = today().slice(0, 7);
+
+  // 「繰り返し予定を含める」は前回の選択を覚えておく（初期はオン）
+  try { planToggle.checked = localStorage.getItem("kakeibo-show-plan") !== "0"; } catch (e) {}
+
+  // ===== 繰り返し予定の計算 =====
+  function pad2(n) { return String(n).padStart(2, "0"); }
+  function monthKey(y, m) { return y + "-" + pad2(m); }
+  // "YYYY-MM" を通し番号にする（月の差を数えやすくするため）
+  function ymIndex(ym) { const [y, m] = ym.split("-").map(Number); return y * 12 + m - 1; }
+  function addMonths(ym, n) { const i = ymIndex(ym) + n; return monthKey(Math.floor(i / 12), i % 12 + 1); }
+
+  // ルールが、その月の何日に当たるか（31日などで月にない日は月末）
+  function ruleDate(r, ym) {
+    const [y, m] = ym.split("-").map(Number);
+    const last = new Date(y, m, 0).getDate();
+    const d = r.day === 0 ? last : Math.min(r.day, last);
+    return ym + "-" + pad2(d);
+  }
+
+  // fromYm〜toYm の間で、ルールが繰り返す月の一覧（終了月があればそこまで）
+  function occurrenceMonths(r, fromYm, toYm) {
+    const list = [];
+    const end = r.endMonth && r.endMonth < toYm ? r.endMonth : toYm;
+    let ym = r.startMonth;
+    const gap = ymIndex(fromYm) - ymIndex(r.startMonth);
+    if (gap > 0) ym = addMonths(r.startMonth, Math.ceil(gap / r.every) * r.every);
+    for (; ym <= end; ym = addMonths(ym, r.every)) list.push(ym);
+    return list;
+  }
+
+  // 日付が来た分を、本物の支出として登録する（登録した件数を返す）
+  //   「applied」より後〜今日までの分だけを登録するので、何回呼んでも二重登録されず、
+  //   登録後に支出を削除しても、勝手に復活しない。
+  function materializeRules() {
+    const t = today(), curYm = t.slice(0, 7);
+    let added = 0, changed = false;
+    rules.forEach(r => {
+      if (r.applied >= t) return;
+      const from = r.applied ? r.applied.slice(0, 7) : r.startMonth;
+      occurrenceMonths(r, from, curYm).forEach(ym => {
+        const date = ruleDate(r, ym);
+        if (date > r.applied && date <= t) {
+          expenses.push({ id: "r-" + r.id + "-" + date, type: r.type, date: date, category: r.category,
+                          account: r.account, shop: r.shop, memo: r.memo, amount: r.amount, ruleId: r.id });
+          added++;
+        }
+      });
+      r.applied = t;
+      changed = true;
+    });
+    if (changed) saveRules();
+    if (added > 0) saveExpenses();
+    return added;
+  }
+
+  // 指定した月の「予定」（今日より先の日付の分だけ。保存はしない）
+  function plannedOfMonth(ym) {
+    const t = today(), out = [];
+    rules.forEach(r => {
+      if (ym < r.startMonth || (r.endMonth && ym > r.endMonth)) return;
+      if ((ymIndex(ym) - ymIndex(r.startMonth)) % r.every !== 0) return;
+      const date = ruleDate(r, ym);
+      if (date > t && date > r.applied) { // すでに登録済みの日付は予定に出さない
+        out.push({ id: "plan:" + r.id + ":" + date, type: r.type, account: r.account, date: date, category: r.category,
+                   shop: r.shop, memo: r.memo, amount: r.amount, planned: true, ruleId: r.id });
+      }
+    });
+    return out;
+  }
+  // その月の予定の合計（絞り込みに合うものだけ）
+  function plannedSum(ym, matches) {
+    return plannedOfMonth(ym).filter(matches).reduce((t, e) => t + e.amount, 0);
+  }
+
+  // ルールの次回の日付（もう終わっていれば ""）
+  function nextOccurrence(r) {
+    const t = today(), curYm = t.slice(0, 7);
+    for (const ym of occurrenceMonths(r, curYm, addMonths(curYm, 24))) {
+      const d = ruleDate(r, ym);
+      if (d > t) return d;
+    }
+    return "";
+  }
+  // 今後 N か月の予定の件数
+  function countPlanned(r, months) {
+    const t = today(), curYm = t.slice(0, 7);
+    return occurrenceMonths(r, curYm, addMonths(curYm, months)).filter(ym => ruleDate(r, ym) > t).length;
+  }
+
+  // ===== グラフ =====
+  const CAT_COLORS = {
+    "食費":"#e57373", "日用品":"#64b5f6", "交通費":"#81c784", "住居・光熱費":"#ffb74d",
+    "通信費":"#9575cd", "趣味・娯楽":"#4db6ac", "医療":"#f06292", "その他":"#90a4ae",
+    "給与":"#42a5f5", "賞与":"#26c6da", "副収入":"#66bb6a", "その他収入":"#9ccc65"
+  };
+
+  // カテゴリの色（決まっていないカテゴリは、名前から決まった色を作る）
+  function colorFor(name) {
+    if (CAT_COLORS[name]) return CAT_COLORS[name];
+    let h = 0;
+    for (const ch of name) h = (h * 31 + ch.charCodeAt(0)) % 360;
+    return "hsl(" + h + ",55%,62%)";
+  }
+
+  // ----- 折れ線グラフに含めないカテゴリ（空 = 全カテゴリが選択されている）-----
+  const EXCLUDED_KEY = "kakeibo-excluded-cats";
+  const catKeyOf = (kind, name) => (kind === "income" ? "i:" : "e:") + name; // 同じ名前でも収入と支出を区別する
+  let excludedCats = new Set();
+  try {
+    const saved = JSON.parse(localStorage.getItem(EXCLUDED_KEY));
+    if (Array.isArray(saved)) {
+      saved.map(String).forEach(v => {
+        if (/^[ei]:/.test(v)) { excludedCats.add(v); return; }
+        if (catLists.expense.includes(v)) excludedCats.add(catKeyOf("expense", v)); // 古い形式
+        if (catLists.income.includes(v)) excludedCats.add(catKeyOf("income", v));
+      });
+    }
+  } catch (e) {}
+  function saveExcluded() {
+    try { localStorage.setItem(EXCLUDED_KEY, JSON.stringify(Array.from(excludedCats))); } catch (e) {}
+  }
+  const includeCat = e => !excludedCats.has(catKeyOf(isIncome(e) ? "income" : "expense", e.category));
+
+  // ----- 折れ線グラフに含めない口座（空 = 全口座が選択されている）-----
+  const EXCLUDED_ACCTS_KEY = "kakeibo-excluded-accts";
+  let excludedAccts = new Set();
+  try {
+    const saved = JSON.parse(localStorage.getItem(EXCLUDED_ACCTS_KEY));
+    if (Array.isArray(saved)) excludedAccts = new Set(saved.map(String));
+  } catch (e) {}
+  function saveExcludedAccts() {
+    try { localStorage.setItem(EXCLUDED_ACCTS_KEY, JSON.stringify(Array.from(excludedAccts))); } catch (e) {}
+  }
+  // 折れ線グラフに含めるデータ：カテゴリと口座の、どちらもチェックが付いているもの
+  const includeEntry = e => includeCat(e) && !excludedAccts.has(acctKey(e.account));
+
+  // 口座別：口座ごとの収入（青）と支出（オレンジ）。チェックを付けた口座が折れ線グラフの対象。
+  function renderAccountChart(items) {
+    const accounts = allAccounts();
+    setTabAvailable("account", accounts.length > 0);
+    if (accounts.length === 0) return;
+    const names = accounts.slice();
+    if (expenses.some(e => !e.account) || items.some(e => !e.account)) names.push(""); // 口座なし
+    const sums = {};
+    names.forEach(n => { sums[n] = { inc: 0, exp: 0 }; });
+    items.forEach(e => {
+      const slot = sums[e.account || ""];
+      if (slot) { if (isIncome(e)) slot.inc += e.amount; else slot.exp += e.amount; }
+    });
+    const max = Math.max(1, ...names.map(n => sums[n].inc + sums[n].exp));
+    names.sort((a, b) => (sums[b].inc + sums[b].exp) - (sums[a].inc + sums[a].exp));
+    const fmt = n => n.toLocaleString("ja-JP");
+    const rows = names.map(n => {
+      const v = sums[n];
+      const checked = excludedAccts.has(acctKey(n)) ? "" : " checked";
+      return `<label class="cat-row">
+        <input type="checkbox" data-akey="${escapeHtml(acctKey(n))}"${checked}>
+        <span class="cat-name">${escapeHtml(acctLabel(n))}</span>
+        <div class="acct-bar"><span style="width:${(v.inc / max * 100).toFixed(1)}%;background:#42a5f5"></span><span style="width:${(v.exp / max * 100).toFixed(1)}%;background:#ffb74d"></span></div>
+        <span class="cat-val" style="width:200px;"><span class="inc">+${fmt(v.inc)}</span> / ${fmt(v.exp)}円</span>
+      </label>`;
+    }).join("");
+    document.getElementById("account-chart").innerHTML =
+      `<div class="cat-head"><span class="cat-tools"><button type="button" class="link-btn" data-act="all">全選択</button><button type="button" class="link-btn" data-act="none">全解除</button></span></div>` + rows;
+  }
+
+  // カテゴリ別：支出と収入に分けて、全カテゴリを並べる。チェックを付けたものが折れ線グラフの対象。
+  function renderCategoryChart(items) {
+    const box = document.getElementById("category-chart");
+    const metric = trendMetric.value;
+    const sections = [["expense", "支出", catLists.expense], ["income", "収入", catLists.income]];
+    box.innerHTML = sections.map(([kind, label, cats]) => {
+      const list = items.filter(e => isIncome(e) === (kind === "income"));
+      const sums = {};
+      list.forEach(e => { sums[e.category] = (sums[e.category] || 0) + e.amount; });
+      const total = list.reduce((t, e) => t + e.amount, 0);
+      // 決まったカテゴリ＋（復元データなどにある）それ以外のカテゴリ。金額の多い順（同額なら元の順）
+      const names = cats.concat(Object.keys(sums).filter(c => !cats.includes(c)))
+        .sort((a, b) => (sums[b] || 0) - (sums[a] || 0));
+      const relevant = metric === "balance" || metric === kind;
+      const rows = names.map(c => {
+        const pct = total > 0 ? (sums[c] || 0) / total * 100 : 0;
+        const color = colorFor(c);
+        const checked = excludedCats.has(catKeyOf(kind, c)) ? "" : " checked";
+        return `<label class="cat-row">
+          <input type="checkbox" data-key="${escapeHtml(catKeyOf(kind, c))}"${checked}>
+          <span class="cat-name">${escapeHtml(c)}</span>
+          <div class="cat-track"><div class="cat-fill" style="width:${pct.toFixed(1)}%;background:${color}"></div></div>
+          <span class="cat-val">${yen(sums[c] || 0)}（${Math.round(pct)}%）</span>
+        </label>`;
+      }).join("");
+      return `<div class="cat-section${relevant ? "" : " off"}" data-kind="${kind}">
+        <div class="cat-head">
+          <strong>${label}</strong><span class="hint">合計 ${yen(total)}</span>${relevant ? "" : '<span class="hint">（いまのグラフの対象外）</span>'}
+          <span class="cat-tools"><button type="button" class="link-btn" data-act="all">全選択</button><button type="button" class="link-btn" data-act="none">全解除</button></span>
+        </div>${rows}</div>`;
+    }).join("");
+  }
+
+  // グラフに出す月（"YYYY-MM"）を古い順に返す
+  //   数字(6/12/36...)：選んだ月を最後にして、そこから数えて直近N か月
+  //   "all"：データのいちばん古い月〜いちばん新しい月（選んだ月が範囲外なら含める）
+  function nextMonth(key) {
+    let [y, m] = key.split("-").map(Number);
+    m++;
+    if (m === 13) { m = 1; y++; }
+    return monthKey(y, m);
+  }
+  function chartMonths(selectedMonth, period) {
+    if (period === "all") {
+      const keys = expenses.map(e => e.date.slice(0, 7)).concat(selectedMonth).sort();
+      const list = [];
+      for (let k = keys[0]; k <= keys[keys.length - 1]; k = nextMonth(k)) list.push(k);
+      return list;
+    }
+    let [y, m] = selectedMonth.split("-").map(Number);
+    const list = [];
+    for (let i = 0; i < Number(period); i++) {
+      list.unshift(monthKey(y, m));
+      m--;
+      if (m === 0) { m = 12; y--; }
+    }
+    return list;
+  }
+
+  // ----- 集計の単位（月ごと／年ごと）と期間の選択肢 -----
+  const trendMetric = document.getElementById("trend-metric");
+  const savedMetric = loadSaved("kakeibo-trend-metric");
+  trendMetric.value = ["expense", "income", "balance"].includes(savedMetric) ? savedMetric : "expense";
+  const trendUnit = document.getElementById("trend-unit");
+  const trendSplit = document.getElementById("trend-split");
+  const savedSplit = loadSaved("kakeibo-trend-split");
+  trendSplit.value = ["total", "category", "account"].includes(savedSplit) ? savedSplit : "total";
+  const trendOverlay = document.getElementById("trend-overlay");
+  trendOverlay.checked = loadSaved("kakeibo-trend-overlay") === "1";
+  const SPLIT_LABEL = { total: "", category: "・カテゴリ別", account: "・口座別" };
+  const MAX_SERIES = 10; // 線が多すぎると読めないので、金額の大きい順に10本まで
+  const trendPeriod = document.getElementById("trend-period");
+  const trendScroll = document.getElementById("trend-scroll");
+  const PERIOD_OPTIONS = {
+    month: [["6", "直近6か月"], ["12", "直近1年"], ["36", "直近3年"], ["60", "直近5年"], ["120", "直近10年"], ["all", "全期間"]],
+    year:  [["3", "直近3年"], ["5", "直近5年"], ["10", "直近10年"], ["all", "全期間"]]
+  };
+  const PERIOD_KEY = { month: "kakeibo-trend-period", year: "kakeibo-trend-period-year" };
+  const PERIOD_DEFAULT = { month: "6", year: "5" };
+
+  function loadSaved(key) {
+    try { return localStorage.getItem(key); } catch (e) { return null; }
+  }
+  // 単位に合わせて期間の選択肢を作り直し、前回の選択を戻す
+  function setPeriodOptions(unit) {
+    trendPeriod.innerHTML = PERIOD_OPTIONS[unit].map(([v, l]) => `<option value="${v}">${l}</option>`).join("");
+    const saved = loadSaved(PERIOD_KEY[unit]);
+    trendPeriod.value = PERIOD_OPTIONS[unit].some(([v]) => v === saved) ? saved : PERIOD_DEFAULT[unit];
+  }
+  trendUnit.value = loadSaved("kakeibo-trend-unit") === "year" ? "year" : "month";
+  setPeriodOptions(trendUnit.value);
+
+  // 年ごとのグラフに出す年（"YYYY"）を古い順に返す
+  function chartYears(selectedMonth, period) {
+    const selY = Number(selectedMonth.slice(0, 4));
+    let from = selY - Number(period) + 1, to = selY;
+    if (period === "all") {
+      from = selY; to = selY;
+      expenses.forEach(e => {
+        const y = Number(e.date.slice(0, 4));
+        if (y < from) from = y;
+        if (y > to) to = y;
+      });
+    }
+    const list = [];
+    for (let y = from; y <= to; y++) list.push(String(y));
+    return list;
+  }
+
+  const METRIC_LABEL = { expense: "支出", income: "収入", balance: "収支" };
+  const METRIC_COLOR = { expense: "#2e7d32", income: "#1565c0", balance: "#6a1b9a" };
+
+  // 折れ線グラフ：選んだカテゴリ（チェック済み）の合計を、月ごと／年ごとに描く
+  function renderTrendChart(selectedMonth) {
+    const svg = document.getElementById("trend-chart");
+    const unit = trendUnit.value, metric = trendMetric.value;
+    const isYear = unit === "year";
+    const color = METRIC_COLOR[metric];
+    const keys = isYear ? chartYears(selectedMonth, trendPeriod.value) : chartMonths(selectedMonth, trendPeriod.value);
+    const n = keys.length;
+    const keyLen = isYear ? 4 : 7;
+    const keyIndexOf = {};
+    keys.forEach((k, i) => { keyIndexOf[k] = i; });
+    const split = trendSplit.value;
+    document.getElementById("trend-overlay-wrap").style.display = split === "total" ? "none" : "";
+    document.getElementById("trend-title").textContent = (isYear ? "年ごと" : "月ごと") + "の推移（" + METRIC_LABEL[metric] + SPLIT_LABEL[split] + "）";
+
+    // 期間ごとの収入・支出の合計（チェックを外したカテゴリは含めない）
+    // 「合計」は1本、「カテゴリ別」「口座別」は、カテゴリ・口座ごとに1本ずつ集計する
+    const groups = new Map();
+    const newAcc = () => { const a = {}; keys.forEach(k => { a[k] = { inc: 0, exp: 0 }; }); return a; };
+    if (split === "total") groups.set("all", { name: METRIC_LABEL[metric], acc: newAcc() });
+    const groupOf = (e) => {
+      let id, name;
+      if (split === "total") { id = "all"; }
+      else if (split === "account") { id = "a:" + (e.account || ""); name = e.account || "（口座なし）"; }
+      else {
+        const kind = isIncome(e) ? "income" : "expense";
+        id = catKeyOf(kind, e.category);
+        name = e.category + (metric === "balance" ? (kind === "income" ? "（収入）" : "（支出）") : "");
+      }
+      if (!groups.has(id)) groups.set(id, { name: name, acc: newAcc() });
+      return groups.get(id);
+    };
+    const add = (e) => {
+      const key = e.date.slice(0, keyLen);
+      if (!(key in keyIndexOf)) return; // 表示する期間の外
+      const slot = groupOf(e).acc[key];
+      if (isIncome(e)) slot.inc += e.amount; else slot.exp += e.amount;
+    };
+    expenses.forEach(e => { if (includeEntry(e)) add(e); });
+
+    // 「予定を含める」がオンなら、今月以降の繰り返し予定も足す
+    let hasPlan = false;
+    if (planToggle.checked) {
+      const nowYm = today().slice(0, 7);
+      const relevant = e => metric === "balance" || (metric === "income") === isIncome(e);
+      keys.forEach(k => {
+        const months = isYear ? (Number(k) >= Number(nowYm.slice(0, 4)) ? Array.from({ length: 12 }, (_, i) => monthKey(k, i + 1)) : [])
+                              : (k >= nowYm ? [k] : []);
+        months.forEach(ym => plannedOfMonth(ym).forEach(p => {
+          if (!includeEntry(p)) return;
+          add(p);
+          if (relevant(p)) hasPlan = true;
+        }));
+      });
+    }
+    // 線ごとの値（収入／支出／収支）。分けて表示するときは、値が全部0の線は出さず、金額の大きい順に並べる
+    const valOf = v => metric === "income" ? v.inc : metric === "expense" ? v.exp : v.inc - v.exp;
+    let series = Array.from(groups.values()).map(g => ({ name: g.name, vals: keys.map(k => valOf(g.acc[k])) }));
+    let cutCount = 0;
+    if (split !== "total") {
+      series = series.filter(sr => sr.vals.some(v => v !== 0));
+      series.forEach(sr => { sr.sum = sr.vals.reduce((t, v) => t + Math.abs(v), 0); });
+      series.sort((x, y) => y.sum - x.sum);
+      cutCount = Math.max(0, series.length - MAX_SERIES);
+      series = series.slice(0, MAX_SERIES);
+      series.forEach(sr => { sr.color = colorFor(sr.name.replace(/（(収入|支出)）$/, "")); });
+      // 「合計も重ねる」：全部の合計を、黒い点線で重ねる（カテゴリ・口座の線が多くて10本を超えても、合計は全体の値）
+      if (trendOverlay.checked) {
+        const tot = keys.map(k => {
+          let inc = 0, exp = 0;
+          groups.forEach(g => { inc += g.acc[k].inc; exp += g.acc[k].exp; });
+          return valOf({ inc: inc, exp: exp });
+        });
+        series.unshift({ name: "合計", vals: tot, color: "#37474f", isTotal: true });
+      }
+    } else {
+      series[0].color = color;
+    }
+    const allVals = [];
+    series.forEach(sr => sr.vals.forEach(v => allVals.push(v)));
+
+    // 縦軸：0を基準に、マイナス（収支が赤字の月など）にも対応する
+    const hi = Math.max(0, ...allVals), lo = Math.min(0, ...allVals);
+    const span = (hi - lo) || 1;
+    const top = 35, base = 190, left = 40;
+    const bottom = lo < 0 ? base - 26 : base; // マイナスの点の金額を、月のラベルと重ねないための余白
+    const yOf = v => bottom - (v - lo) / span * (bottom - top);
+    const y0 = yOf(0);
+
+    // 横幅：7点以下は画面幅に収める。それより多いときは横スクロール（月：70px／年：90px）
+    const fit = n <= 7;
+    const step = fit ? (n > 1 ? 520 / (n - 1) : 0) : (isYear ? 90 : 70);
+    const width = fit ? 600 : left + step * (n - 1) + 40;
+    const right = left + step * (n - 1);
+    const xOf = i => left + step * i;
+
+    svg.setAttribute("viewBox", `0 0 ${width} 230`);
+    svg.style.width = fit ? "100%" : width + "px";
+    svg.style.maxWidth = fit ? "100%" : "none";
+
+    // 目盛りの横線と、0の線
+    let out = "";
+    [lo, (lo + hi) / 2, hi].forEach(v => {
+      const y = yOf(v);
+      out += `<line x1="0" y1="${y}" x2="${width}" y2="${y}" stroke="#eee"/>`;
+    });
+    out += `<line x1="0" y1="${y0}" x2="${width}" y2="${y0}" stroke="#bbb"/>`;
+    if (lo < 0) out += `<text x="4" y="${y0 - 4}" font-size="11" fill="#999">0</text>`;
+
+    const selectedKey = selectedMonth.slice(0, keyLen);
+    const selIdx = keyIndexOf[selectedKey];
+    const fmt = v => v.toLocaleString("ja-JP");
+    // 月（年）ごとの縦の帯：クリックするとその月（年）を表示する（点や下のラベルのクリックも同じ）
+    keys.forEach((k, i) => {
+      const w = fit ? (n > 1 ? step : 520) : step;
+      out += `<rect class="trend-hit" data-key="${k}" x="${xOf(i) - w / 2}" y="${top - 12}" width="${w}" height="${base - top + 52}" fill="transparent"><title>${k}${isYear ? "年" : ""}を表示</title></rect>`;
+    });
+
+    if (split === "total") {
+      // 折れ線と、0の線との間のうすい塗り
+      const vals = series[0].vals;
+      const pts = vals.map((v, i) => ({ x: xOf(i), y: yOf(v) }));
+      const line = pts.map(p => p.x + "," + p.y).join(" ");
+      out += `<polygon points="${left},${y0} ${line} ${right},${y0}" fill="${color}" opacity="0.08"/>`;
+      out += `<polyline points="${line}" fill="none" stroke="${color}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`;
+      keys.forEach((k, i) => {
+        const selected = k === selectedKey;
+        out += `<circle data-key="${k}" style="cursor:pointer" cx="${pts[i].x}" cy="${pts[i].y}" r="${selected ? 6 : 4}" fill="${selected ? color : "#fff"}" stroke="${color}" stroke-width="2"/>`;
+        const labelY = vals[i] < 0 ? pts[i].y + 20 : pts[i].y - 12; // マイナスの点は、金額を点の下に出す
+        out += `<text x="${pts[i].x}" y="${labelY}" text-anchor="middle" font-size="12" fill="#333" stroke="#fff" stroke-width="4" paint-order="stroke"${selected ? ' font-weight="bold"' : ""}>${fmt(vals[i])}</text>`;
+      });
+    } else {
+      // 選んでいる月（年）の縦の目印
+      if (selIdx !== undefined) out += `<line x1="${xOf(selIdx)}" y1="${top - 10}" x2="${xOf(selIdx)}" y2="${base}" stroke="#ddd" stroke-dasharray="4 3"/>`;
+      // 線ごとの折れ線と点（金額は点にカーソルを合わせると出る。選んでいる月の値は下の一覧に出る）
+      series.slice().reverse().forEach(sr => { // 合計（先頭）が一番上に描かれるよう、逆順に描く
+        const line = sr.vals.map((v, i) => xOf(i) + "," + yOf(v)).join(" ");
+        out += `<polyline points="${line}" fill="none" stroke="${sr.color}" stroke-width="${sr.isTotal ? 2.8 : 2.2}"${sr.isTotal ? ' stroke-dasharray="7 4"' : ""} stroke-linejoin="round" stroke-linecap="round"/>`;
+        sr.vals.forEach((v, i) => {
+          out += `<circle data-key="${keys[i]}" style="cursor:pointer" cx="${xOf(i)}" cy="${yOf(v)}" r="${i === selIdx ? 5 : 3}" fill="${i === selIdx ? sr.color : "#fff"}" stroke="${sr.color}" stroke-width="1.8"><title>${escapeHtml(sr.name)}　${keys[i]}${isYear ? "年" : ""}：${fmt(v)}円</title></circle>`;
+        });
+      });
+      if (series.filter(sr => !sr.isTotal).length === 0) out += `<text x="${width / 2}" y="${(top + base) / 2}" text-anchor="middle" font-size="13" fill="#999">この期間にデータがありません</text>`;
+      // 縦軸の最大・最小の値
+      out += `<text x="4" y="${yOf(hi) - 4}" font-size="11" fill="#999">${fmt(hi)}</text>`;
+      if (lo < 0) out += `<text x="4" y="${yOf(lo) + 12}" font-size="11" fill="#999">${fmt(lo)}</text>`;
+    }
+
+    // 月（年）のラベル（月ごとは「○月」、1月と先頭には年も表示。年ごとは「○年」）
+    keys.forEach((k, i) => {
+      const selected = k === selectedKey;
+      if (isYear) {
+        out += `<text data-key="${k}" style="cursor:pointer" x="${xOf(i)}" y="${base + 20}" text-anchor="middle" font-size="12" fill="#555"${selected ? ' font-weight="bold"' : ""}>${k}年</text>`;
+      } else {
+        const [yy, mm] = k.split("-").map(Number);
+        out += `<text data-key="${k}" style="cursor:pointer" x="${xOf(i)}" y="${base + 20}" text-anchor="middle" font-size="12" fill="#666"${selected ? ' font-weight="bold"' : ""}>${mm}月</text>`;
+        if (mm === 1 || i === 0) {
+          out += `<text x="${xOf(i)}" y="${base + 38}" text-anchor="middle" font-size="12" fill="#555" font-weight="bold">${yy}年</text>`;
+        }
+      }
+    });
+    svg.innerHTML = out;
+
+    // グラフの下の注記：何を合計しているか
+    const part = (kind, cats) => {
+      const on = cats.filter(c => !excludedCats.has(catKeyOf(kind, c))).length;
+      return METRIC_LABEL[kind] + "：" + (on === cats.length ? "全カテゴリ" : on === 0 ? "カテゴリ未選択" : on + "/" + cats.length + "カテゴリ");
+    };
+    const notes = ["対象　" + (metric === "balance" ? part("income", catLists.income) + "、" + part("expense", catLists.expense) : part(metric, catsOf(metric)))];
+    const acctNames = allAccounts();
+    if (acctNames.length > 0) {
+      if (expenses.some(e => !e.account)) acctNames.push("");
+      const on = acctNames.filter(a => !excludedAccts.has(acctKey(a))).length;
+      notes.push("口座：" + (on === acctNames.length ? "全口座" : on === 0 ? "口座未選択" : on + "/" + acctNames.length + "口座"));
+    }
+    if (isYear) {
+      const thisYear = String(new Date().getFullYear());
+      if (keys.includes(thisYear)) notes.push(hasPlan ? "今年は予定を含みます" : "今年は今日までの合計です");
+    } else if (hasPlan) {
+      notes.push("今月以降は繰り返し予定を含みます");
+    }
+
+    // 分けて表示するときの凡例：選んでいる月（年）の値を、色と一緒に並べる
+    const legend = document.getElementById("trend-legend");
+    if (split === "total") {
+      legend.className = "trend-legend"; legend.innerHTML = "";
+    } else {
+      const selText = selectedKey + (isYear ? "年" : "");
+      const pick = sr => (selIdx !== undefined ? sr.vals[selIdx] : 0);
+      const ordered = series.filter(sr => sr.isTotal).concat(series.filter(sr => !sr.isTotal).sort((x, y) => pick(y) - pick(x)));
+      const items = ordered.map(sr =>
+        `<div class="lg-item"><span class="lg-sw" style="background:${sr.color}${sr.isTotal ? ";height:0;border-top:3px dashed " + sr.color : ""}"></span><span class="lg-name" title="${escapeHtml(sr.name)}">${escapeHtml(sr.name)}</span><b>${fmt(pick(sr))}円</b></div>`).join("");
+      legend.className = "trend-legend on";
+      legend.innerHTML = `<div class="lg-head">${selText}の値（月・年をクリックすると切り替わります。点にカーソルを合わせると金額が出ます）</div><div class="lg-list">${items}</div>`;
+      if (cutCount > 0) notes.push("金額の大きい上位" + MAX_SERIES + "本だけ表示（ほか" + cutCount + "本）");
+    }
+    document.getElementById("trend-note").textContent = notes.join("　／　");
+
+    // 横スクロールのときは、選んでいる月（年）が見える位置までスクロールする
+    if (!fit) {
+      const idx = keys.indexOf(selectedKey);
+      const target = idx >= 0 ? xOf(idx) : width;
+      trendScroll.scrollLeft = Math.max(0, target - trendScroll.clientWidth / 2);
+    } else {
+      trendScroll.scrollLeft = 0;
+    }
+  }
+
+  // ===== タブの切り替え =====
+  function setTab(name) {
+    const btn = document.querySelector('.tab-btn[data-tab="' + name + '"]');
+    if (!btn || btn.hidden) name = "add";
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
+    document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("active", p.dataset.panel === name));
+  }
+  function setTabAvailable(name, on) {
+    const btn = document.querySelector('.tab-btn[data-tab="' + name + '"]');
+    if (!btn || btn.hidden === !on) return;
+    btn.hidden = !on;
+    if (!on && btn.classList.contains("active")) setTab("add");
+  }
+  document.querySelector(".tab-bar").addEventListener("click", (event) => {
+    const btn = event.target.closest(".tab-btn");
+    if (btn) setTab(btn.dataset.tab);
+  });
+
+  // 検索結果の集計グラフ：一致した収支の合計を、月ごと（期間が3年を超えるときは年ごと）の折れ線で出す
+  function renderSearchChart(hits) {
+    const box = document.getElementById("list-search-chart");
+    if (hits.length === 0) { box.style.display = "none"; return; }
+    box.style.display = "";
+    const months = hits.map(e => e.date.slice(0, 7)).sort();
+    const first = months[0], last = months[months.length - 1];
+    const spanMonths = ymIndex(last) - ymIndex(first) + 1;
+    const byYear = spanMonths > 36;
+    const keyOf = e => e.date.slice(0, byYear ? 4 : 7);
+    const keys = [];
+    if (byYear) for (let y = Number(first.slice(0, 4)); y <= Number(last.slice(0, 4)); y++) keys.push(String(y));
+    else for (let k = first; k <= last; k = addMonths(k, 1)) keys.push(k);
+    const acc = {};
+    keys.forEach(k => { acc[k] = { inc: 0, exp: 0 }; });
+    hits.forEach(e => { const slot = acc[keyOf(e)]; if (isIncome(e)) slot.inc += e.amount; else slot.exp += e.amount; });
+    const hasInc = hits.some(isIncome), hasExp = hits.some(e => !isIncome(e));
+    const lines = [];
+    if (hasExp) lines.push({ name: "支出", color: "#c62828", vals: keys.map(k => acc[k].exp) });
+    if (hasInc) lines.push({ name: "収入", color: "#1565c0", vals: keys.map(k => acc[k].inc) });
+    const n = keys.length;
+    const hi = Math.max(1, ...lines.flatMap(l => l.vals));
+    const top = 28, base = 150, left = 40;
+    const yOf = v => base - v / hi * (base - top);
+    const fit = n <= 12;
+    const step = fit ? (n > 1 ? 520 / (n - 1) : 0) : 56;
+    const width = fit ? 600 : left + step * (n - 1) + 40;
+    const xOf = i => left + step * i;
+    const showVals = n <= 12 && lines.length === 1;
+    const fmt = v => v.toLocaleString("ja-JP");
+    let out = `<line x1="0" y1="${base}" x2="${width}" y2="${base}" stroke="#bbb"/><line x1="0" y1="${yOf(hi)}" x2="${width}" y2="${yOf(hi)}" stroke="#eee"/><text x="4" y="${yOf(hi) - 4}" font-size="11" fill="#999">${fmt(hi)}</text>`;
+    lines.forEach(l => {
+      out += `<polyline points="${l.vals.map((v, i) => xOf(i) + "," + yOf(v)).join(" ")}" fill="none" stroke="${l.color}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>`;
+      l.vals.forEach((v, i) => {
+        out += `<circle cx="${xOf(i)}" cy="${yOf(v)}" r="3.5" fill="#fff" stroke="${l.color}" stroke-width="2"><title>${keys[i]}${byYear ? "年" : ""}　${l.name}：${fmt(v)}円</title></circle>`;
+        if (showVals) out += `<text x="${xOf(i)}" y="${yOf(v) - 9}" text-anchor="middle" font-size="11" fill="#333" stroke="#fff" stroke-width="3" paint-order="stroke">${fmt(v)}</text>`;
+      });
+    });
+    const every = n <= 14 ? 1 : n <= 30 ? 2 : 3;
+    keys.forEach((k, i) => {
+      if (i % every !== 0 && i !== n - 1) return;
+      const label = byYear ? k + "年" : (Number(k.slice(5)) === 1 || i === 0 ? k.slice(2, 4) + "/" + Number(k.slice(5)) : Number(k.slice(5)) + "月");
+      out += `<text x="${xOf(i)}" y="${base + 18}" text-anchor="middle" font-size="11" fill="#666">${label}</text>`;
+    });
+    const legend = lines.map(l => `<span style="color:${l.color}">●</span> ${l.name}`).join("　");
+    box.innerHTML = `<div class="hint" style="margin:6px 0 2px;">一致した収支の${byYear ? "年ごと" : "月ごと"}の合計　${legend}</div><svg viewBox="0 0 ${width} 175" style="width:${fit ? "100%" : width + "px"};max-width:${fit ? "100%" : "none"};display:block;" role="img" aria-label="検索結果の集計グラフ">${out}</svg>`;
+  }
+
+  // ===== 検索 =====
+  const listSearch = document.getElementById("list-search");
+  const SEARCH_LIMIT = 300;
+  // 検索用に文字をそろえる：全角・半角、大文字・小文字、カタカナ・ひらがなの違いを無視する
+  function normText(str) {
+    return String(str || "").normalize("NFKC").toLowerCase().replace(/[\u30a1-\u30f6]/g, c => String.fromCharCode(c.charCodeAt(0) - 0x60)).trim();
+  }
+  let searchTimer = null;
+  listSearch.addEventListener("input", () => { // 打つたびに描き直すと重いので、少し待ってから
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(render, 200);
+  });
+  listSearch.addEventListener("search", () => { clearTimeout(searchTimer); render(); }); // ×ボタン
+  document.getElementById("list-search-info").addEventListener("click", (event) => {
+    if (event.target.closest("#list-search-clear")) { listSearch.value = ""; render(); }
+  });
+
+  // 追加した（または直した）データが一覧や合計から消えないよう、そのデータに合わない絞り込みは「全部」に戻す
+  function resetFiltersFor(category, account) {
+    [filterSelect, listFilter].forEach(sel => { if (sel.value !== "all" && sel.value !== category) sel.value = "all"; });
+    [accountFilter, listAccountFilter].forEach(sel => { if (sel.value !== "all" && sel.value !== acctKey(account)) sel.value = "all"; });
+  }
+
+  // ===== 画面を描き直す =====
+  const PLAN_HORIZON = 12; // 右側の「月ごとの合計」に出す、先の予定の月数
+
+  // 収入・支出の合計
+  function sumIncExp(list) {
+    let inc = 0, exp = 0;
+    list.forEach(e => { if (isIncome(e)) inc += e.amount; else exp += e.amount; });
+    return { inc: inc, exp: exp };
+  }
+  // 収支（収入−支出）を、色付きで「+1,000円」「-1,000円」の形にする
+  function balanceHtml(v) {
+    return `<span class="${v < 0 ? "neg" : "pos"}">${v > 0 ? "+" : ""}${yen(v)}</span>`;
+  }
+
+  // 口座の一覧が変わったときだけ、口座の選択肢（入力欄・絞り込み）を作り直す
+  let accountSig = null;
+  const listAccountFilter = document.getElementById("list-account-filter");
+  function syncAccountUI() {
+    const list = allAccounts();
+    const hasNone = expenses.some(e => !e.account);
+    const sig = list.join("\u0001") + "|" + hasNone;
+    if (sig === accountSig) return;
+    accountSig = sig;
+    const keep = accountFilter.value || "all";
+    accountFilter.innerHTML = '<option value="all">全口座</option>' +
+      list.map(a => `<option value="${escapeHtml(a)}">${escapeHtml(a)}</option>`).join("") +
+      (list.length > 0 && hasNone ? `<option value="${NONE}">（口座なし）</option>` : "");
+    accountFilter.value = Array.from(accountFilter.options).some(o => o.value === keep) ? keep : "all";
+    accountFilter.style.display = list.length > 0 ? "" : "none";
+    const keepList = listAccountFilter.value || "all"; // 一覧の見出しの口座の絞り込みも、同じ選択肢にする（選んだ値は別々）
+    listAccountFilter.innerHTML = accountFilter.innerHTML;
+    listAccountFilter.value = Array.from(listAccountFilter.options).some(o => o.value === keepList) ? keepList : "all";
+    listAccountFilter.style.display = accountFilter.style.display;
+    fillAccounts(form.account, form.account.value);
+    fillAccounts(ruleForm.account, ruleForm.account.value);
+    fillTransferSelects();
+  }
+
+  function render() {
+    // 日付が来た繰り返し予定を、本物の収支として登録する
+    materializeRules();
+    syncAccountUI();
+
+    const month = monthSelect.value; // 例 "2026-12"
+    const showPlan = planToggle.checked;
+
+    // 「表示する月」の絞り込み（月の合計・右の月ごとの合計に効く）と、収支一覧の絞り込み（一覧だけに効く）は別々
+    const cat = filterSelect.value; // "all" か カテゴリ名
+    const acct = accountFilter.value; // "all"、口座名、または「口座なし」の印
+    const matches = e => (cat === "all" || e.category === cat) && (acct === "all" || acctKey(e.account) === acct);
+    const listCat = listFilter.value, listAcct = listAccountFilter.value;
+    const listMatches = e => (listCat === "all" || e.category === listCat) && (listAcct === "all" || acctKey(e.account) === listAcct);
+    const labelParts = [];
+    if (cat !== "all") labelParts.push(cat);
+    if (acct !== "all") labelParts.push(acct === NONE ? "口座なし" : acct);
+    const label = labelParts.length ? "（" + labelParts.join("・") + "）" : "";
+    const balances = computeBalances();
+
+    // 選択中の月のデータ（実際の収支＋「予定を含める」ならその月の予定）
+    const planned = showPlan ? plannedOfMonth(month) : [];
+    const monthItems = expenses.filter(e => e.date.startsWith(month)).concat(planned);
+    // 合計用：「表示する月」の絞り込みに合うもの
+    const items = monthItems.filter(matches);
+    // 一覧用：収支一覧の絞り込みに合うものを、日付の新しい順に並べる
+    //   検索の言葉があるときは、月に関係なく全期間から、お店・内容に一致する実際の収支を探す（予定は対象外）
+    const terms = normText(listSearch.value).split(/\s+/).filter(Boolean);
+    let listItems, searchTotal = 0;
+    if (terms.length > 0) {
+      const hits = expenses.filter(e => listMatches(e) && terms.every(t => normText((e.shop || "") + " " + (e.memo || "")).includes(t)))
+        .sort((a, b) => b.date.localeCompare(a.date));
+      searchTotal = hits.length;
+      listItems = hits.slice(0, SEARCH_LIMIT);
+      const sum = sumIncExp(hits);
+      const info = document.getElementById("list-search-info");
+      info.style.display = "block";
+      renderSearchChart(hits);
+      info.innerHTML = `「<b>${escapeHtml(listSearch.value.trim())}</b>」に一致：<b>${hits.length}件</b>（収入 ${yen(sum.inc)}／支出 ${yen(sum.exp)}）。全期間から探しています。` +
+        (hits.length > SEARCH_LIMIT ? `新しい順に${SEARCH_LIMIT}件まで表示。` : "") + ` <button type="button" class="link-btn" id="list-search-clear">検索を解除</button>`;
+    } else {
+      document.getElementById("list-search-info").style.display = "none";
+      document.getElementById("list-search-chart").style.display = "none";
+      // 振替も一覧に出す（カテゴリで絞り込んでいるときは出さない。口座の絞り込みは、振替元か振替先が合えば出す）
+      const tr = listCat !== "all" ? [] : transfers.filter(t => t.date.startsWith(month) &&
+        (listAcct === "all" || acctKey(t.from) === listAcct || acctKey(t.to) === listAcct)).map(t => Object.assign({ transfer: true }, t));
+      listItems = monthItems.filter(listMatches).concat(tr).sort((a, b) => b.date.localeCompare(a.date));
+    }
+
+    // 一覧
+    if (listItems.length === 0) {
+      listEl.innerHTML = '<tr><td colspan="7" class="empty">' + (terms.length > 0 ? "一致する収支はありません" : monthItems.length > 0 ? "絞り込みに合う収支はありません" : "この月の収支はまだありません") + '</td></tr>';
+    } else {
+      listEl.innerHTML = listItems.map(e => {
+        if (e.transfer) {
+          const b = balances.rows.get(e.id);
+          return `
+        <tr class="transfer-row">
+          <td>${e.date}</td>
+          <td><span class="badge badge-transfer">振替</span></td>
+          <td>${escapeHtml(e.memo)}</td>
+          <td class="amount">${yen(e.amount)}</td>
+          <td class="col-acct">${escapeHtml(acctLabel(e.from))} → ${escapeHtml(acctLabel(e.to))}</td>
+          <td class="col-acct col-bal bal-small">${escapeHtml(acctLabel(e.from))} ${signedYen(b.from)}<br>${escapeHtml(acctLabel(e.to))} ${signedYen(b.to)}</td>
+          <td class="row-actions"><button class="btn-edit" data-tid="${escapeHtml(e.id)}">修正</button> <button class="btn-del" data-tid="${escapeHtml(e.id)}">削除</button></td>
+        </tr>`;
+        }
+        const incomeBadge = isIncome(e) ? ' <span class="badge badge-income">収入</span>' : "";
+        const memoHtml = (e.shop ? "<b>" + escapeHtml(e.shop) + "</b> " : "") + escapeHtml(e.memo);
+        const acctCell = `<td class="col-acct">${e.account ? escapeHtml(e.account) : '<span class="hint">（なし）</span>'}</td>` +
+          `<td class="col-acct col-bal">${balances.rows.has(e.id) ? signedYen(balances.rows.get(e.id)) : '<span class="hint">—</span>'}</td>`;
+        const amountHtml = isIncome(e) ? `<span class="inc"><b>+${yen(e.amount)}</b></span>` : yen(e.amount);
+        if (e.planned) {
+          return `
+        <tr class="planned-row">
+          <td>${e.date}</td>
+          <td>${escapeHtml(e.category)}${incomeBadge}</td>
+          <td>${memoHtml} <span class="badge badge-plan">予定</span></td>
+          <td class="amount">${amountHtml}</td>
+          ${acctCell}
+          <td class="row-actions"><span class="hint">自動で登録</span></td>
+        </tr>`;
+        }
+        const id = escapeHtml(e.id);
+        return `
+        <tr${e.id === editingId ? ' class="editing-row"' : ""}>
+          <td>${e.date}</td>
+          <td>${escapeHtml(e.category)}${incomeBadge}</td>
+          <td>${memoHtml}${e.ruleId ? ' <span class="badge">繰り返し</span>' : ""}</td>
+          <td class="amount">${amountHtml}</td>
+          ${acctCell}
+          <td class="row-actions"><button class="btn-edit" data-id="${id}">修正</button> <button class="btn-del" data-id="${id}">削除</button></td>
+        </tr>`;
+      }).join("");
+    }
+
+    // 選択中の月の合計（収入・支出・収支）
+    const { inc, exp } = sumIncExp(items);
+    document.getElementById("month-income").textContent = yen(inc);
+    totalEl.textContent = yen(exp); // 「支出」の合計
+    document.getElementById("month-balance").innerHTML = balanceHtml(inc - exp);
+    const hasPlanned = items.some(e => e.planned);
+    document.getElementById("total-label").textContent = "この月の合計" + label + (hasPlanned ? "（予定を含む）" : "");
+    document.getElementById("monthly-filter-label").textContent = label ? " " + label : "";
+
+    updateBackupStatus();
+    renderRules();
+
+    // グラフ（カテゴリ別は表示中の月、折れ線はチェックしたカテゴリの合計）
+    renderCategoryChart(monthItems);
+    renderAccountChart(monthItems);
+    renderAccountsCard();
+    renderCategoriesCard();
+    renderTransfers();
+    renderYearSummary();
+    renderTrendChart(month);
+
+    // 月ごとの合計（全期間）。予定を含める場合は、今月から先の予定も足す
+    const byMonth = {};
+    const planMonths = new Set();
+    expenses.filter(matches).forEach(e => {
+      const m = e.date.slice(0, 7);
+      const slot = byMonth[m] || (byMonth[m] = { inc: 0, exp: 0 });
+      if (isIncome(e)) slot.inc += e.amount; else slot.exp += e.amount;
+    });
+    if (showPlan) {
+      const nowYm = today().slice(0, 7);
+      for (let i = 0; i <= PLAN_HORIZON; i++) {
+        const ym = addMonths(nowYm, i);
+        const list = plannedOfMonth(ym).filter(matches);
+        if (list.length === 0) continue;
+        const slot = byMonth[ym] || (byMonth[ym] = { inc: 0, exp: 0 });
+        list.forEach(e => { if (isIncome(e)) slot.inc += e.amount; else slot.exp += e.amount; });
+        planMonths.add(ym);
+      }
+    }
+    const months = Object.keys(byMonth).sort().reverse();
+    if (months.length === 0) {
+      monthlyEl.innerHTML = '<tr><td colspan="4" class="empty">データがありません</td></tr>';
+    } else {
+      monthlyEl.innerHTML = months.map(m => {
+        const [y, mo] = m.split("-");
+        const v = byMonth[m];
+        const badge = planMonths.has(m) ? ' <span class="badge badge-plan" title="繰り返し予定を含む">予</span>' : "";
+        return `<tr class="month-row${m === month ? " selected" : ""}" data-month="${m}" tabindex="0"><td>${y}年${Number(mo)}月${badge}</td>` +
+          `<td class="amount inc">${v.inc ? v.inc.toLocaleString("ja-JP") : "-"}</td>` +
+          `<td class="amount">${v.exp ? v.exp.toLocaleString("ja-JP") : "-"}</td>` +
+          `<td class="amount">${balanceHtml(v.inc - v.exp).replace(/円/, "")}</td></tr>`;
+      }).join("");
+    }
+
+    // 選んでいる月の行が見えない位置にあるときだけ、見える位置までスクロールする
+    const selRow = monthlyEl.querySelector("tr.selected");
+    const scrollBox = monthlyEl.closest(".monthly-scroll");
+    if (selRow && scrollBox) {
+      const rr = selRow.getBoundingClientRect(), cr = scrollBox.getBoundingClientRect();
+      if (rr.top < cr.top + 30 || rr.bottom > cr.bottom) scrollBox.scrollTop += rr.top - cr.top - cr.height / 3;
+    }
+  }
+
+  // ===== 支出の追加 =====
+  // ※フォームの「送信」は使わず、ボタンのクリックで直接追加します
+  //   （プレビュー画面などでフォーム送信がブロックされても動くように）
+  const messageEl = document.getElementById("form-message");
+
+  // いま修正中の支出のid（修正していないときは null）
+  let editingId = null;
+
+  const addBtn = document.getElementById("add-btn");
+  const cancelEditBtn = document.getElementById("cancel-edit-btn");
+  const formCard = document.getElementById("form-card");
+  const formTitle = document.getElementById("form-title");
+
+  // 見出しを「支出を追加」「収入を修正」のように、種類と状態に合わせる
+  function updateFormTitle() {
+    const kind = form.type.value === "income" ? "収入" : "支出";
+    formTitle.textContent = kind + (editingId !== null ? "を修正" : "を追加");
+  }
+  // 種類（支出／収入）を変えたら、カテゴリの選択肢も入れ替える
+  form.type.addEventListener("change", () => {
+    fillCategories(form.category, form.type.value);
+    updateFormTitle();
+  });
+  updateFormTitle();
+
+  // 修正モードに入る：選んだ行の内容を上のフォームに入れる
+  function startEdit(id) {
+    const e = expenses.find(x => x.id === id);
+    if (!e) return;
+    editingId = id;
+    setTab("add");
+    form.type.value = isIncome(e) ? "income" : "expense";
+    fillCategories(form.category, form.type.value, e.category);
+    fillAccounts(form.account, e.account || "");
+    form.shop.value = e.shop || "";
+    form.date.value = e.date;
+    form.memo.value = e.memo;
+    form.amount.value = e.amount;
+    messageEl.textContent = "";
+    updateFormTitle();
+    addBtn.textContent = "更新";
+    cancelEditBtn.style.display = "";
+    formCard.classList.add("editing");
+    render(); // 修正中の行を強調表示
+    formCard.scrollIntoView({ behavior: "smooth", block: "start" });
+    form.amount.focus();
+  }
+
+  // 修正モードを終わる（フォームを追加用に戻す）
+  function endEdit() {
+    editingId = null;
+    updateFormTitle();
+    addBtn.textContent = "追加";
+    cancelEditBtn.style.display = "none";
+    formCard.classList.remove("editing");
+    form.memo.value = "";
+    form.shop.value = "";
+    form.amount.value = "";
+    form.date.value = today();
+    messageEl.textContent = "";
+  }
+
+  // 「追加」または「更新」
+  function addExpense() {
+    const date = form.date.value;
+    const amount = Math.round(Number(form.amount.value));
+
+    if (!date) {
+      messageEl.textContent = "日付を入力してください";
+      return;
+    }
+    if (!amount || amount <= 0) {
+      messageEl.textContent = "金額を1円以上の数字で入力してください";
+      form.amount.focus();
+      return;
+    }
+    messageEl.textContent = "";
+
+    const wasEditing = editingId !== null;
+    if (wasEditing) {
+      // 更新：同じidの支出を書き換える
+      const target = expenses.find(x => x.id === editingId);
+      if (target) {
+        target.type = form.type.value;
+        target.date = date;
+        target.category = form.category.value;
+        target.account = form.account.value;
+        target.shop = form.shop.value.trim();
+        target.memo = form.memo.value.trim();
+        target.amount = amount;
+      }
+    } else {
+      expenses.push({
+        id: Date.now().toString(),
+        type: form.type.value,
+        date: date,
+        category: form.category.value,
+        account: form.account.value,
+        shop: form.shop.value.trim(),
+        memo: form.memo.value.trim(),
+        amount: amount
+      });
+    }
+    saveExpenses();
+
+    // 追加・更新した支出の月を表示する
+    monthSelect.value = date.slice(0, 7);
+    // 絞り込み中のカテゴリと違うものにしたら、見えるように「全カテゴリ」に戻す
+    resetFiltersFor(form.category.value, form.account.value);
+
+    if (wasEditing) {
+      endEdit();
+    } else {
+      // 入力欄をリセット（日付・カテゴリ・口座はそのまま）
+      form.memo.value = "";
+      form.shop.value = "";
+      form.amount.value = "";
+      form.amount.focus();
+    }
+
+    render();
+  }
+
+  cancelEditBtn.addEventListener("click", () => { endEdit(); render(); });
+
+  // 追加ボタンをクリックしたとき
+  document.getElementById("add-btn").addEventListener("click", addExpense);
+
+  // 入力欄でEnterキーを押したときも追加する
+  form.addEventListener("keydown", (event) => {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      addExpense();
+    }
+  });
+
+  // 念のため、フォーム送信でページが再読み込みされないようにする
+  form.addEventListener("submit", (event) => event.preventDefault());
+
+  // ===== 支出の修正・削除（一覧のボタン） =====
+  listEl.addEventListener("click", (event) => {
+    const btn = event.target.closest("button[data-id]");
+    if (!btn) return;
+    const id = btn.dataset.id;
+    if (btn.classList.contains("btn-edit")) {
+      startEdit(id);
+    } else if (btn.classList.contains("btn-del")) {
+      if (id === editingId) endEdit(); // 修正中の行を削除したら修正も終わる
+      pushUndo("収支を1件削除しました");
+      expenses = expenses.filter(e => e.id !== id);
+      saveExpenses();
+      render();
+    }
+  });
+
+  // ===== 繰り返し予定の登録・修正・削除 =====
+  const ruleForm = document.getElementById("rule-form");
+  const ruleMsg = document.getElementById("rule-message");
+  const rulesListEl = document.getElementById("rules-list");
+  const rulesCountEl = document.getElementById("rules-count");
+  const ruleAddBtn = document.getElementById("rule-add-btn");
+  const ruleCancelBtn = document.getElementById("rule-cancel-btn");
+  let editingRuleId = null;
+
+  // 選択肢を作る：その月の何日（1〜31と月末）、カテゴリ
+  ruleForm.day.innerHTML = Array.from({ length: 31 }, (_, i) => `<option value="${i + 1}">${i + 1}日</option>`).join("") +
+    '<option value="0">月末</option>';
+  fillCategories(ruleForm.category, "expense");
+  fillAccounts(ruleForm.account, "");
+  ruleForm.type.addEventListener("change", () => fillCategories(ruleForm.category, ruleForm.type.value));
+
+  function everyText(r) {
+    if (r.every === 1) return "毎月";
+    if (r.every === 12) return "1年ごと（" + Number(r.startMonth.slice(5)) + "月）";
+    return r.every + "か月ごと";
+  }
+  function ymJa(ym) { return ym.slice(0, 4) + "年" + Number(ym.slice(5)) + "月"; }
+
+  function showRuleMsg(text, ok) {
+    ruleMsg.style.color = ok ? "#2e7d32" : "#c62828";
+    ruleMsg.textContent = text;
+  }
+
+  function resetRuleForm() {
+    ruleForm.type.value = "expense";
+    fillCategories(ruleForm.category, "expense");
+    fillAccounts(ruleForm.account, "");
+    ruleForm.every.value = "1";
+    ruleForm.day.value = String(new Date().getDate());
+    ruleForm.start.value = today().slice(0, 7);
+    ruleForm.end.value = "";
+    ruleForm.shop.value = "";
+    ruleForm.memo.value = "";
+    ruleForm.amount.value = "";
+  }
+  resetRuleForm();
+
+  function renderRules() {
+    rulesCountEl.textContent = rules.length ? "（" + rules.length + "件）" : "";
+    if (rules.length === 0) {
+      rulesListEl.innerHTML = '<tr><td colspan="6" class="empty">まだ登録されていません</td></tr>';
+      return;
+    }
+    rulesListEl.innerHTML = rules.map(r => {
+      const next = nextOccurrence(r);
+      const id = escapeHtml(r.id);
+      return `
+        <tr${r.id === editingRuleId ? ' class="editing-row"' : ""}>
+          <td>${everyText(r)}<br>${r.day === 0 ? "月末" : r.day + "日"}</td>
+          <td>${escapeHtml(r.category)}${r.type === "income" ? ' <span class="badge badge-income">収入</span>' : ""}${r.account ? '<br><span class="hint">' + escapeHtml(r.account) + "</span>" : ""}</td>
+          <td>${r.shop ? "<b>" + escapeHtml(r.shop) + "</b> " : ""}${escapeHtml(r.memo)}</td>
+          <td class="amount">${r.type === "income" ? '<span class="inc"><b>+' + yen(r.amount) + "</b></span>" : yen(r.amount)}</td>
+          <td>${ymJa(r.startMonth)}〜${r.endMonth ? ymJa(r.endMonth) : "終了なし"}<br><span class="hint">次回：${next || "なし（終了）"}</span></td>
+          <td class="row-actions"><button class="btn-edit" data-rid="${id}">修正</button> <button class="btn-del" data-rid="${id}">削除</button></td>
+        </tr>`;
+    }).join("");
+  }
+
+  function startRuleEdit(id) {
+    const r = rules.find(x => x.id === id);
+    if (!r) return;
+    editingRuleId = id;
+    setTab("rules");
+    ruleForm.type.value = r.type;
+    fillCategories(ruleForm.category, r.type, r.category);
+    fillAccounts(ruleForm.account, r.account);
+    ruleForm.every.value = String(r.every);
+    ruleForm.day.value = String(r.day);
+    ruleForm.start.value = r.startMonth;
+    ruleForm.end.value = r.endMonth;
+    ruleForm.shop.value = r.shop || "";
+    ruleForm.memo.value = r.memo;
+    ruleForm.amount.value = r.amount;
+    ruleAddBtn.textContent = "更新";
+    ruleCancelBtn.style.display = "";
+    showRuleMsg("修正中：今日より後の分に反映されます（登録済みの支出は変わりません）", true);
+    document.getElementById("rules-card").classList.add("editing");
+    renderRules();
+    ruleForm.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+
+  function endRuleEdit() {
+    editingRuleId = null;
+    ruleAddBtn.textContent = "登録";
+    ruleCancelBtn.style.display = "none";
+    document.getElementById("rules-card").classList.remove("editing");
+    resetRuleForm();
+  }
+
+  function saveRule() {
+    const amount = Math.round(Number(ruleForm.amount.value));
+    const start = ruleForm.start.value, end = ruleForm.end.value;
+    if (!start) { showRuleMsg("開始月を入力してください", false); return; }
+    if (end && end < start) { showRuleMsg("終了月は開始月と同じか、それより後にしてください", false); return; }
+    if (!amount || amount <= 0) { showRuleMsg("金額を1円以上の数字で入力してください", false); ruleForm.amount.focus(); return; }
+
+    const data = {
+      type: ruleForm.type.value,
+      account: ruleForm.account.value,
+      every: Number(ruleForm.every.value), day: Number(ruleForm.day.value),
+      startMonth: start, endMonth: end, category: ruleForm.category.value,
+      shop: ruleForm.shop.value.trim(), memo: ruleForm.memo.value.trim(), amount: amount
+    };
+    const wasEditing = editingRuleId !== null;
+    let rule;
+    if (wasEditing) {
+      rule = rules.find(x => x.id === editingRuleId);
+      if (rule) Object.assign(rule, data); // applied（登録済みの印）はそのまま
+    } else {
+      rule = Object.assign({ id: "r" + Date.now(), applied: "" }, data);
+      rules.push(rule);
+    }
+    saveRules();
+
+    // 開始月が過去なら、過去の分をこの場で支出に登録する
+    const added = materializeRules();
+    const futureCount = rule ? countPlanned(rule, 12) : 0;
+    endRuleEdit();
+    showRuleMsg((wasEditing ? "更新しました。" : "登録しました。") +
+      (added > 0 ? "過去の分 " + added + "件を登録しました。" : "") +
+      "今後12か月の予定：" + futureCount + "件", true);
+
+    // 予定が見えるように、表示は最初の予定がある月へ（予定を含める設定のときだけ）
+    if (rule && planToggle.checked) {
+      const next = nextOccurrence(rule);
+      if (next && monthSelect.value < next.slice(0, 7)) monthSelect.value = next.slice(0, 7);
+    }
+    if (rule) resetFiltersFor(rule.category, rule.account);
+    render();
+  }
+
+  ruleAddBtn.addEventListener("click", saveRule);
+  ruleCancelBtn.addEventListener("click", () => { endRuleEdit(); showRuleMsg("", true); renderRules(); });
+  ruleForm.addEventListener("keydown", (event) => {
+    if (event.key === "Enter") { event.preventDefault(); saveRule(); }
+  });
+  ruleForm.addEventListener("submit", (event) => event.preventDefault());
+
+  rulesListEl.addEventListener("click", (event) => {
+    const btn = event.target.closest("button[data-rid]");
+    if (!btn) return;
+    const id = btn.dataset.rid;
+    if (btn.classList.contains("btn-edit")) {
+      startRuleEdit(id);
+    } else if (btn.classList.contains("btn-del")) {
+      if (id === editingRuleId) endRuleEdit();
+      pushUndo("繰り返し予定を削除しました");
+      rules = rules.filter(r => r.id !== id);
+      saveRules();
+      showRuleMsg("繰り返し予定を削除しました（登録済みの支出は残ります）", true);
+      render();
+    }
+  });
+
+  // ===== カテゴリの管理 =====
+  const catTablesEl = document.getElementById("cat-tables");
+  const catMsg = document.getElementById("cat-message");
+  const catConfirm = document.getElementById("cat-confirm");
+  let pendingCatMerge = null;
+  function showCatMsg(text, ok) {
+    catMsg.style.color = ok ? "#2e7d32" : "#c62828";
+    catMsg.textContent = text;
+  }
+  // そのカテゴリを使っているデータ・繰り返し予定の件数
+  function catUsage(kind, name) {
+    return {
+      entries: expenses.filter(e => (isIncome(e) ? "income" : "expense") === kind && e.category === name).length,
+      rules: rules.filter(r => r.type === kind && r.category === name).length
+    };
+  }
+  function renderCategoriesCard() {
+    // 入力中の文字を消さないよう、名前の入力欄を使っている間は描き直さない
+    if (catTablesEl.contains(document.activeElement) && document.activeElement.tagName === "INPUT") return;
+    catTablesEl.innerHTML = [["expense", "支出"], ["income", "収入"]].map(([kind, label]) => {
+      const list = catsOf(kind);
+      const rows = list.map(name => {
+        const u = catUsage(kind, name), used = u.entries + u.rules > 0;
+        const n = escapeHtml(name);
+        const del = list.length <= 1 ? ' disabled title="最後の1つは削除できません"'
+                  : used ? ' disabled title="データで使われているので削除できません。名前を変えて別のカテゴリにまとめてください"' : "";
+        return `<tr><td><input type="text" class="cat-input" data-kind="${kind}" data-old="${n}" value="${n}" maxlength="20" aria-label="${n}の名前"></td>
+          <td class="amount">${u.entries}件${u.rules ? "（繰り返し予定" + u.rules + "件）" : ""}</td>
+          <td class="row-actions"><button class="btn-edit" data-cat-rename data-kind="${kind}" data-old="${n}">変更</button> <button class="btn-del" data-cat-del data-kind="${kind}" data-old="${n}"${del}>削除</button></td></tr>`;
+      }).join("");
+      return `<h3 class="cat-sub">${label}のカテゴリ <span class="hint">${list.length}件</span></h3>
+        <table><thead><tr><th>名前（書き換えて「変更」）</th><th class="amount">データ件数</th><th></th></tr></thead><tbody>${rows}</tbody></table>`;
+    }).join("");
+  }
+  function addCategory() {
+    const kind = document.getElementById("cat-kind").value;
+    const name = document.getElementById("cat-name").value.trim();
+    if (!name) { showCatMsg("カテゴリ名を入力してください", false); return; }
+    if (catsOf(kind).includes(name)) { showCatMsg("「" + name + "」はすでにあります", false); return; }
+    ensureCategory(kind, name);
+    saveCategories();
+    document.getElementById("cat-name").value = "";
+    showCatMsg((kind === "income" ? "収入" : "支出") + "のカテゴリ「" + name + "」を追加しました", true);
+    rebuildCategoryOptions();
+    render();
+  }
+  // 名前の変更：使っているデータ・繰り返し予定・グラフの選択もまとめて新しい名前にする（同じ名前があれば1つにまとめる）
+  function renameCategory(kind, oldName, newName) {
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); // 入力欄を作り直すため、先にカーソルを外す
+    const list = catsOf(kind);
+    const merged = list.includes(newName);
+    pushUndo("カテゴリ「" + oldName + "」を" + (merged ? "「" + newName + "」にまとめました" : "「" + newName + "」に変更しました"));
+    expenses.forEach(e => { if ((isIncome(e) ? "income" : "expense") === kind && e.category === oldName) e.category = newName; });
+    rules.forEach(r => { if (r.type === kind && r.category === oldName) r.category = newName; });
+    if (merged) list.splice(list.indexOf(oldName), 1); else list[list.indexOf(oldName)] = newName;
+    const oldKey = catKeyOf(kind, oldName), newKey = catKeyOf(kind, newName);
+    if (excludedCats.has(oldKey)) { excludedCats.delete(oldKey); if (!merged) excludedCats.add(newKey); }
+    saveExcluded();
+    if (filterSelect.value === oldName) filterSelect.value = newName;
+    if (listFilter.value === oldName) listFilter.value = newName;
+    saveExpenses(); saveRules(); saveCategories();
+    rebuildCategoryOptions();
+    showCatMsg("「" + oldName + "」を「" + newName + "」" + (merged ? "にまとめました" : "に変更しました"), true);
+    render();
+  }
+  document.getElementById("cat-add-btn").addEventListener("click", addCategory);
+  document.getElementById("cat-name").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); addCategory(); } });
+  function tryRename(kind, oldName, input) {
+    const newName = input.value.trim();
+    if (!newName) { showCatMsg("カテゴリ名を入力してください", false); return; }
+    if (newName === oldName) { showCatMsg("名前が変わっていません", false); return; }
+    if (catsOf(kind).includes(newName)) { // すでにある名前：確認してからまとめる
+      const u = catUsage(kind, oldName);
+      pendingCatMerge = { kind: kind, oldName: oldName, newName: newName };
+      document.getElementById("cat-confirm-text").textContent = "「" + oldName + "」（" + u.entries + "件）を、すでにある「" + newName + "」にまとめます。元に戻せません。よろしいですか？";
+      catConfirm.style.display = "block";
+      return;
+    }
+    renameCategory(kind, oldName, newName);
+  }
+  catTablesEl.addEventListener("click", (event) => {
+    const btn = event.target.closest("button");
+    if (!btn || btn.disabled) return;
+    const kind = btn.dataset.kind, oldName = btn.dataset.old;
+    if (btn.hasAttribute("data-cat-rename")) {
+      const input = Array.from(catTablesEl.querySelectorAll("input.cat-input")).find(i => i.dataset.kind === kind && i.dataset.old === oldName);
+      tryRename(kind, oldName, input);
+    } else if (btn.hasAttribute("data-cat-del")) {
+      const u = catUsage(kind, oldName);
+      const list = catsOf(kind);
+      if (u.entries + u.rules > 0 || list.length <= 1) return;
+      pushUndo("カテゴリ「" + oldName + "」を削除しました");
+      list.splice(list.indexOf(oldName), 1);
+      excludedCats.delete(catKeyOf(kind, oldName)); saveExcluded();
+      saveCategories();
+      if (filterSelect.value === oldName) filterSelect.value = "all";
+      if (listFilter.value === oldName) listFilter.value = "all";
+      rebuildCategoryOptions();
+      showCatMsg("「" + oldName + "」を削除しました", true);
+      render();
+    }
+  });
+  catTablesEl.addEventListener("keydown", (event) => {
+    const input = event.target.closest("input.cat-input");
+    if (input && event.key === "Enter") { event.preventDefault(); tryRename(input.dataset.kind, input.dataset.old, input); }
+  });
+  document.getElementById("cat-confirm-ok").addEventListener("click", () => {
+    const m = pendingCatMerge;
+    pendingCatMerge = null; catConfirm.style.display = "none";
+    if (m) renameCategory(m.kind, m.oldName, m.newName);
+  });
+  document.getElementById("cat-confirm-cancel").addEventListener("click", () => {
+    pendingCatMerge = null; catConfirm.style.display = "none"; showCatMsg("まとめるのをキャンセルしました", false);
+  });
+
+  // ===== 口座の管理 =====
+  const accountsListEl = document.getElementById("accounts-list");
+  const accountNameEl = document.getElementById("account-name");
+  const accountMsg = document.getElementById("account-message");
+  function showAccountMsg(text, ok) {
+    accountMsg.style.color = ok ? "#2e7d32" : "#c62828";
+    accountMsg.textContent = text;
+  }
+  function accountUsage(name) {
+    return { entries: expenses.filter(e => e.account === name).length, rules: rules.filter(r => r.account === name).length,
+             transfers: transfers.filter(t => t.from === name || t.to === name).length };
+  }
+  function renderAccountsCard() {
+    const list = allAccounts();
+    document.getElementById("accounts-count").textContent = list.length ? "（" + list.length + "件）" : "";
+    const noneCount = expenses.filter(e => !e.account).length;
+    const showNone = noneCount > 0 || "" in initialBal;
+    if (list.length === 0 && !showNone) {
+      accountsListEl.innerHTML = '<tr><td colspan="5" class="empty">まだ登録されていません</td></tr>';
+      return;
+    }
+    const fin = computeBalances().final;
+    const noneRow = !showNone ? "" : `<tr><td>（口座なし）<br><span class="hint">口座を決めていないデータ</span></td>
+        <td class="amount"><input type="number" class="init-input" data-ainit="" step="1" placeholder="0" value="${"" in initialBal ? initialBal[""] : ""}" aria-label="口座なしの初期残高"></td>
+        <td class="amount">${signedYen(fin[""] || 0)}</td>
+        <td class="amount">${noneCount}件</td><td></td></tr>`;
+    accountsListEl.innerHTML = noneRow + list.map(name => {
+      const u = accountUsage(name), used = u.entries + u.rules + u.transfers > 0;
+      const n = escapeHtml(name);
+      return `<tr><td>${n}</td>
+        <td class="amount"><input type="number" class="init-input" data-ainit="${n}" step="1" placeholder="0" value="${name in initialBal ? initialBal[name] : ""}" aria-label="${n}の初期残高"></td>
+        <td class="amount">${signedYen(fin[name] || 0)}</td>
+        <td class="amount">${u.entries}件${u.rules ? "（繰り返し予定" + u.rules + "件）" : ""}${u.transfers ? "（振替" + u.transfers + "件）" : ""}</td>
+        <td class="row-actions"><button class="btn-del" data-aname="${n}"${used ? ' disabled title="データで使われているので削除できません"' : ""}>削除</button></td></tr>`;
+    }).join("");
+  }
+  function addAccount() {
+    const name = accountNameEl.value.trim();
+    if (!name) { showAccountMsg("口座名を入力してください", false); return; }
+    if (allAccounts().includes(name)) { showAccountMsg("「" + name + "」はすでにあります", false); return; }
+    ensureAccount(name);
+    saveAccounts();
+    accountNameEl.value = "";
+    showAccountMsg("「" + name + "」を追加しました", true);
+    render();
+  }
+  document.getElementById("account-add-btn").addEventListener("click", addAccount);
+  accountNameEl.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); addAccount(); } });
+  // 初期残高の入力（入力が終わったら保存。空にすると0円に戻る）
+  accountsListEl.addEventListener("change", (event) => {
+    const input = event.target.closest("input[data-ainit]");
+    if (!input) return;
+    const v = input.value.trim() === "" ? NaN : Math.round(Number(input.value));
+    if (Number.isFinite(v)) initialBal[input.dataset.ainit] = v; else delete initialBal[input.dataset.ainit];
+    saveInitial();
+    showAccountMsg("「" + (input.dataset.ainit || "口座なし") + "」の初期残高を保存しました", true);
+    setTimeout(render, 0); // 入力欄を作り直すので、カーソルが外れる処理が終わってから描き直す
+  });
+  accountsListEl.addEventListener("click", (event) => {
+    const btn = event.target.closest("button[data-aname]");
+    if (!btn || btn.disabled) return;
+    const name = btn.dataset.aname;
+    const u = accountUsage(name);
+    if (u.entries + u.rules + u.transfers > 0) return;
+    pushUndo("口座「" + name + "」を削除しました");
+    storedAccounts = storedAccounts.filter(a => a !== name);
+    delete initialBal[name]; saveInitial();
+    saveAccounts();
+    showAccountMsg("「" + name + "」を削除しました", true);
+    render();
+  });
+
+  // 口座別グラフのチェック：折れ線グラフに含める口座を選ぶ
+  const accountChartEl = document.getElementById("account-chart");
+  accountChartEl.addEventListener("change", (event) => {
+    const box = event.target.closest("input[data-akey]");
+    if (!box) return;
+    if (box.checked) excludedAccts.delete(box.dataset.akey); else excludedAccts.add(box.dataset.akey);
+    saveExcludedAccts();
+    render();
+  });
+  accountChartEl.addEventListener("click", (event) => {
+    const btn = event.target.closest("button[data-act]");
+    if (!btn) return;
+    accountChartEl.querySelectorAll("input[data-akey]").forEach(box => {
+      if (btn.dataset.act === "all") excludedAccts.delete(box.dataset.akey); else excludedAccts.add(box.dataset.akey);
+    });
+    saveExcludedAccts();
+    render();
+  });
+  accountFilter.addEventListener("change", render);
+  listAccountFilter.addEventListener("change", render);
+
+  // カテゴリの選択肢が増えたとき、絞り込み・入力欄の選択肢を作り直す（選択中の値は保つ）
+  function rebuildCategoryOptions() {
+    const keep = filterSelect.value;
+    filterSelect.innerHTML = '<option value="all">全カテゴリ</option>' +
+      '<optgroup label="支出">' + optionsOf(catLists.expense) + '</optgroup>' +
+      '<optgroup label="収入">' + optionsOf(catLists.income) + '</optgroup>';
+    filterSelect.value = Array.from(filterSelect.options).some(o => o.value === keep) ? keep : "all";
+    const keepList = listFilter.value;
+    listFilter.innerHTML = filterSelect.innerHTML;
+    listFilter.value = Array.from(listFilter.options).some(o => o.value === keepList) ? keepList : "all";
+    fillCategories(form.category, form.type.value, form.category.value);
+    fillCategories(ruleForm.category, ruleForm.type.value, ruleForm.category.value);
+  }
+
+  // ===== CSVの取り込み（追加型） =====
+  const csvFileEl = document.getElementById("csv-file");
+  const csvMsg = document.getElementById("csv-message");
+  const csvPreview = document.getElementById("csv-preview");
+  let pendingCsv = null;
+  function showCsvMsg(text, ok) {
+    csvMsg.style.color = ok ? "#2e7d32" : "#c62828";
+    csvMsg.textContent = text;
+  }
+
+  // 文字コード：まずUTF-8、だめならShift_JIS（Excelなどが作るCSVに多い）
+  function decodeCsv(buffer) {
+    try { return new TextDecoder("utf-8", { fatal: true }).decode(buffer); }
+    catch (e) { return new TextDecoder("shift_jis").decode(buffer); }
+  }
+
+  // CSVの文字を、行と項目に分ける（"で囲まれた項目、""のエスケープ、項目の中のカンマや改行に対応）
+  function parseCsv(text) {
+    if (text.charCodeAt(0) === 0xFEFF) text = text.slice(1); // BOMを取る
+    const rows = [];
+    let row = [], field = "", inQuotes = false;
+    for (let i = 0; i < text.length; i++) {
+      const c = text[i];
+      if (inQuotes) {
+        if (c === '"') { if (text[i + 1] === '"') { field += '"'; i++; } else inQuotes = false; }
+        else field += c;
+      } else if (c === '"') {
+        inQuotes = true;
+      } else if (c === ",") {
+        row.push(field); field = "";
+      } else if (c === "\n" || c === "\r") {
+        if (c === "\r" && text[i + 1] === "\n") i++;
+        row.push(field); rows.push(row); row = []; field = "";
+      } else {
+        field += c;
+      }
+    }
+    if (field !== "" || row.length > 0) { row.push(field); rows.push(row); }
+    return rows;
+  }
+  // 空行：何も書いていない行（Excelが作る「,,,,」だけの行も含む）
+  const isBlankRow = row => row.every(c => String(c).trim() === "");
+
+  // 見出し行の項目名と、データの項目の対応
+  const CSV_COLS = [
+    ["date", /日付|日にち|^date/i],
+    ["shop", /お店|店名|店舗|支払先|^shop|^store/i],
+    ["memo", /^内容|メモ|摘要|^memo/i],
+    ["income", /収入/],
+    ["expense", /支出/],
+    ["category", /費目|カテゴリ|分類|^category/i],
+    ["account", /口座/],
+    ["currency", /通貨|^currency/i]
+  ];
+  // 見出しの名前が読み取れなかったときの、項目の並び順（日付、お店、内容、収入額、支出額、費目、口座、通貨）
+  const CSV_DEFAULT_MAP = { date: 0, shop: 1, memo: 2, income: 3, expense: 4, category: 5, account: 6, currency: 7 };
+  function mapHeader(cells) {
+    const map = {};
+    cells.forEach((cell, i) => {
+      const name = String(cell).replace(/[\s　]/g, "");
+      for (const [key, re] of CSV_COLS) {
+        if (!(key in map) && re.test(name)) { map[key] = i; break; }
+      }
+    });
+    return map;
+  }
+  const looksLikeHeader = map => "date" in map && ("income" in map || "expense" in map);
+
+  function parseDate(str) {
+    const m = String(str).trim().match(/^(\d{4})[\/\-.年](\d{1,2})[\/\-.月](\d{1,2})日?$/);
+    if (!m) return "";
+    const y = +m[1], mo = +m[2], d = +m[3];
+    const dt = new Date(y, mo - 1, d);
+    if (dt.getFullYear() !== y || dt.getMonth() !== mo - 1 || dt.getDate() !== d) return ""; // 2月30日などは不可
+    return y + "-" + pad2(mo) + "-" + pad2(d);
+  }
+  function parseAmount(str) {
+    const t = String(str || "").replace(/[,\s　¥￥円]/g, "");
+    if (t === "") return 0;
+    const n = Number(t);
+    return Number.isFinite(n) ? n : NaN;
+  }
+
+  // データの行を、収入・支出のデータ（1行から0〜2件）にする
+  function rowToEntries(cells, map) {
+    const get = k => (k in map ? String(cells[map[k]] === undefined ? "" : cells[map[k]]).trim() : "");
+    const date = parseDate(get("date"));
+    if (!date) return { error: "日付が読み取れません" };
+    const inc = parseAmount(get("income")), exp = parseAmount(get("expense"));
+    if (Number.isNaN(inc) || Number.isNaN(exp)) return { error: "金額が数字ではありません" };
+    if (inc < 0 || exp < 0) return { error: "金額がマイナスです" };
+    if (inc === 0 && exp === 0) return { error: "収入額・支出額がどちらも空（0）です" };
+    const base = { date: date, category: get("category") || "未分類", account: get("account"), shop: get("shop"), memo: get("memo") };
+    const entries = [];
+    if (inc > 0) entries.push(Object.assign({ type: "income", amount: Math.round(inc) }, base));
+    if (exp > 0) entries.push(Object.assign({ type: "expense", amount: Math.round(exp) }, base));
+    return { entries: entries };
+  }
+
+  // CSV全体を読む：2つ目の空行のあとの見出し行から取り込む
+  function parseBankCsv(text) {
+    const rows = parseCsv(text);
+    let blanks = 0, afterBlank = -1;
+    for (let i = 0; i < rows.length; i++) {
+      if (isBlankRow(rows[i]) && ++blanks === 2) {
+        let j = i + 1;
+        while (j < rows.length && isBlankRow(rows[j])) j++; // 空行が続くときは読み飛ばす
+        afterBlank = j < rows.length ? j : -1;
+        break;
+      }
+    }
+    // 1つ目と2つ目の空行の間にある口座の表（口座名・初期残高）：新しい口座の初期残高に使う
+    const initials = {};
+    {
+      let b = 0, head = null;
+      for (let i = 0; i < rows.length && b < 2; i++) {
+        if (isBlankRow(rows[i])) { b++; continue; }
+        if (b !== 1) continue;
+        if (!head) {
+          const names = rows[i].map(c => String(c).replace(/[\s\u3000]/g, ""));
+          const ni = names.findIndex(c => /口座/.test(c)), ii = names.findIndex(c => /初期残高|期首残高|開始残高/.test(c));
+          if (ni >= 0 && ii >= 0) head = { ni: ni, ii: ii };
+        } else {
+          const nm = String(rows[i][head.ni] || "").trim(), v = parseAmount(rows[i][head.ii]);
+          if (nm && Number.isFinite(v) && String(rows[i][head.ii]).trim() !== "") initials[nm] = Math.round(v);
+        }
+      }
+    }
+    let headerIdx = -1, map = null, note = "";
+    if (afterBlank >= 0) {
+      const m = mapHeader(rows[afterBlank]);
+      if (looksLikeHeader(m)) { headerIdx = afterBlank; map = m; }
+    }
+    if (!map) { // 2つ目の空行のあとに見出しがなければ、見出しらしい行をファイル全体から探す
+      for (let i = 0; i < rows.length; i++) {
+        const m = mapHeader(rows[i]);
+        if (looksLikeHeader(m)) { headerIdx = i; map = m; note = "2つ目の空行のあとに見出しがなかったので、見出しらしい行を探しました。"; break; }
+      }
+    }
+    if (!map && afterBlank >= 0) { // 見出しの名前が読めなくても、決まった並び順で読む
+      map = CSV_DEFAULT_MAP;
+      headerIdx = parseDate(rows[afterBlank][0]) ? afterBlank - 1 : afterBlank; // 先頭が日付なら見出しなしとみなす
+      note = "見出しの名前が読み取れなかったので、日付・お店・内容・収入額・支出額・費目・口座の順で読みました。";
+    }
+    if (!map) throw new Error("取り込む見出し行が見つかりません（2つ目の空行のあとに「日付」「収入額」「支出額」などの見出しが必要です）");
+
+    const entries = [], problems = [];
+    let dataRows = 0;
+    for (let i = headerIdx + 1; i < rows.length; i++) {
+      if (isBlankRow(rows[i])) continue;
+      dataRows++;
+      const r = rowToEntries(rows[i], map);
+      if (r.error) problems.push({ line: i + 1, reason: r.error, text: rows[i].join(",").slice(0, 40) });
+      else r.entries.forEach(e => entries.push(e));
+    }
+    return { entries: entries, problems: problems, dataRows: dataRows, headerLine: headerIdx + 1, note: note, initials: initials };
+  }
+
+  // すでにあるデータと照らして、追加するものと重複を分ける（同じ内容の行が複数あるときは、件数で比べる）
+  function buildCsvPlan(parsed) {
+    const keyOf = e => [isIncome(e) ? "i" : "e", e.date, e.category, e.amount, e.shop || "", e.memo || "", e.account || ""].join("\u0001");
+    const have = {};
+    expenses.forEach(e => { const k = keyOf(e); have[k] = (have[k] || 0) + 1; });
+    const toAdd = [], dups = [];
+    parsed.entries.forEach(e => {
+      const k = keyOf(e);
+      if (have[k] > 0) { have[k]--; dups.push(e); } else toAdd.push(e);
+    });
+    const newCats = { expense: [], income: [] };
+    toAdd.forEach(e => {
+      const kind = e.type;
+      if (!catsOf(kind).includes(e.category) && !newCats[kind].includes(e.category)) newCats[kind].push(e.category);
+    });
+    const known = new Set(allAccounts());
+    const newAccts = [];
+    toAdd.forEach(e => { if (e.account && !known.has(e.account) && !newAccts.includes(e.account)) newAccts.push(e.account); });
+    const newInitials = {};
+    newAccts.forEach(a => { if (a in parsed.initials && !(a in initialBal)) newInitials[a] = parsed.initials[a]; });
+    return { parsed: parsed, toAdd: toAdd, dups: dups, newCats: newCats, newAccts: newAccts, newInitials: newInitials };
+  }
+
+  function showCsvPreview(plan) {
+    const p = plan.parsed, add = plan.toAdd;
+    const inc = add.filter(isIncome), exp = add.filter(e => !isIncome(e));
+    const sum = list => list.reduce((t, e) => t + e.amount, 0);
+    const dates = add.map(e => e.date).sort();
+    const li = [];
+    li.push(`<li>取り込む：<b>収入 ${inc.length}件</b>（${yen(sum(inc))}）／<b>支出 ${exp.length}件</b>（${yen(sum(exp))}）${dates.length ? "　期間 " + dates[0] + "〜" + dates[dates.length - 1] : ""}</li>`);
+    li.push(`<li>重複のため飛ばす：${plan.dups.length}件（すでに同じ内容があります）</li>`);
+    if (p.problems.length) {
+      const sample = p.problems.slice(0, 3).map(x => `${x.line}行目「${escapeHtml(x.text)}」${x.reason}`).join("<br>");
+      li.push(`<li style="color:#c62828;">読み取れなかった行：${p.problems.length}件<br><span class="hint">${sample}${p.problems.length > 3 ? "<br>ほか" : ""}</span></li>`);
+    }
+    const nc = plan.newCats;
+    if (nc.expense.length || nc.income.length) {
+      li.push(`<li>新しく追加する費目：${nc.expense.length ? "支出「" + nc.expense.map(escapeHtml).join("」「") + "」" : ""}${nc.income.length ? " 収入「" + nc.income.map(escapeHtml).join("」「") + "」" : ""}</li>`);
+    }
+    if (plan.newAccts.length) li.push(`<li>新しく追加する口座：「${plan.newAccts.map(escapeHtml).join("」「")}」</li>`);
+    const ni = Object.keys(plan.newInitials);
+    if (ni.length) li.push(`<li>初期残高も設定：${ni.map(a => escapeHtml(a) + " " + yen(plan.newInitials[a])).join("、")}<br><span class="hint">ファイル先頭の口座の表から読みました（新しい口座だけ）。あとで「口座の管理」で直せます。</span></li>`);
+    document.getElementById("csv-preview-text").innerHTML =
+      `<b>${p.headerLine}行目を見出しとして読みました。</b>データ ${p.dataRows}行${p.note ? "<br><span class='hint'>" + escapeHtml(p.note) + "</span>" : ""}<ul>${li.join("")}</ul>` +
+      (add.length === 0 ? "<div>取り込めるデータがありません。</div>" : "");
+    document.getElementById("csv-ok").style.display = add.length === 0 ? "none" : "";
+    csvPreview.style.display = "block";
+  }
+
+  csvFileEl.addEventListener("change", () => {
+    const file = csvFileEl.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      pendingCsv = null;
+      csvPreview.style.display = "none";
+      try {
+        const parsed = parseBankCsv(decodeCsv(reader.result));
+        pendingCsv = buildCsvPlan(parsed);
+        showCsvMsg("", true);
+        showCsvPreview(pendingCsv);
+      } catch (err) {
+        showCsvMsg("取り込めませんでした：" + err.message, false);
+      }
+      csvFileEl.value = ""; // 同じファイルをもう一度選べるようにする
+    };
+    reader.readAsArrayBuffer(file);
+  });
+  document.getElementById("csv-btn").addEventListener("click", () => csvFileEl.click());
+  document.getElementById("csv-cancel").addEventListener("click", () => {
+    pendingCsv = null; csvPreview.style.display = "none"; showCsvMsg("取り込みをキャンセルしました", false);
+  });
+
+  document.getElementById("csv-ok").addEventListener("click", () => {
+    const plan = pendingCsv;
+    if (!plan) return;
+    const stamp = Date.now();
+    pushUndo("CSVを取り込みました（" + plan.toAdd.length + "件）");
+    let catsAdded = false, acctsAdded = false;
+    plan.toAdd.forEach((e, i) => {
+      if (ensureCategory(e.type, e.category)) catsAdded = true;
+      if (ensureAccount(e.account)) acctsAdded = true;
+      expenses.push({ id: "csv-" + stamp + "-" + i, type: e.type, date: e.date, category: e.category,
+                      account: e.account, shop: e.shop, memo: e.memo, amount: e.amount });
+    });
+    Object.keys(plan.newInitials).forEach(a => { initialBal[a] = plan.newInitials[a]; });
+    if (Object.keys(plan.newInitials).length) saveInitial();
+    saveExpenses();
+    if (catsAdded) saveCategories();
+    if (acctsAdded) saveAccounts();
+    if (catsAdded) rebuildCategoryOptions();
+
+    // 取り込んだ行がいちばん多い月（同数なら新しい月）を表示する。絞り込みは外す
+    const perMonth = {};
+    plan.toAdd.forEach(e => { const m = e.date.slice(0, 7); perMonth[m] = (perMonth[m] || 0) + 1; });
+    const top = Object.keys(perMonth).sort((a, b) => perMonth[b] - perMonth[a] || b.localeCompare(a))[0];
+    if (top) monthSelect.value = top;
+    filterSelect.value = "all";
+    accountFilter.value = "all";
+    listFilter.value = "all";
+    listAccountFilter.value = "all";
+
+    const inc = plan.toAdd.filter(isIncome).length;
+    pendingCsv = null;
+    csvPreview.style.display = "none";
+    showCsvMsg(plan.toAdd.length + "件を取り込みました（収入" + inc + "件、支出" + (plan.toAdd.length - inc) + "件）" +
+      (plan.dups.length ? "。重複" + plan.dups.length + "件は飛ばしました" : ""), true);
+    render();
+  });
+
+  // ===== 口座間の振替 =====
+  const transferForm = document.getElementById("transfer-form");
+  const transferMsg = document.getElementById("transfer-message");
+  const transferListEl = document.getElementById("transfer-list");
+  const transferAddBtn = document.getElementById("transfer-add-btn");
+  const transferCancelBtn = document.getElementById("transfer-cancel-btn");
+  let editingTransferId = null;
+  transferForm.date.value = today();
+  function showTransferMsg(text, ok) {
+    transferMsg.style.color = ok ? "#2e7d32" : "#c62828";
+    transferMsg.textContent = text;
+  }
+  function fillTransferSelects(from, to) {
+    fillAccounts(transferForm.from, from === undefined ? transferForm.from.value : from);
+    fillAccounts(transferForm.to, to === undefined ? transferForm.to.value : to);
+  }
+  function resetTransferForm() {
+    editingTransferId = null;
+    transferForm.amount.value = "";
+    transferForm.memo.value = "";
+    transferForm.date.value = today();
+    transferAddBtn.textContent = "登録";
+    transferCancelBtn.style.display = "none";
+    document.getElementById("transfer-title").textContent = "⇄ 口座間の振替";
+    document.getElementById("transfer-card").classList.remove("editing");
+  }
+  function renderTransfers() {
+    const sorted = transfers.slice().sort((a, b) => b.date.localeCompare(a.date));
+    const SHOW = 50;
+    if (sorted.length === 0) {
+      transferListEl.innerHTML = '<tr><td colspan="5" class="empty">まだ登録されていません</td></tr>';
+    } else {
+      transferListEl.innerHTML = sorted.slice(0, SHOW).map(t => {
+        const id = escapeHtml(t.id);
+        return `<tr${t.id === editingTransferId ? ' class="editing-row"' : ""}><td>${t.date}</td><td>${escapeHtml(acctLabel(t.from))} → ${escapeHtml(acctLabel(t.to))}</td>
+          <td class="amount">${yen(t.amount)}</td><td>${escapeHtml(t.memo)}</td>
+          <td class="row-actions"><button class="btn-edit" data-tid="${id}">修正</button> <button class="btn-del" data-tid="${id}">削除</button></td></tr>`;
+      }).join("");
+    }
+    document.getElementById("transfer-more").textContent = sorted.length > SHOW ? "新しい順に" + SHOW + "件まで表示しています（全" + sorted.length + "件）" : "";
+  }
+  function saveTransfer() {
+    const date = transferForm.date.value, from = transferForm.from.value, to = transferForm.to.value;
+    const amount = Math.round(Number(transferForm.amount.value));
+    if (!date) { showTransferMsg("日付を入力してください", false); return; }
+    if (from === to) { showTransferMsg("振替元と振替先は、別の口座にしてください（口座が2つ以上必要です）", false); return; }
+    if (!amount || amount <= 0) { showTransferMsg("金額を1円以上の数字で入力してください", false); transferForm.amount.focus(); return; }
+    const data = { date: date, from: from, to: to, amount: amount, memo: transferForm.memo.value.trim() };
+    const wasEditing = editingTransferId !== null;
+    if (wasEditing) {
+      const t = transfers.find(x => x.id === editingTransferId);
+      if (t) Object.assign(t, data);
+    } else {
+      transfers.push(Object.assign({ id: "t" + Date.now() + Math.random().toString(36).slice(2, 5) }, data));
+    }
+    saveTransfers();
+    resetTransferForm();
+    showTransferMsg((wasEditing ? "更新しました：" : "登録しました：") + acctLabel(from) + " → " + acctLabel(to) + " " + yen(amount), true);
+    monthSelect.value = date.slice(0, 7); // 登録した月を表示する
+    render();
+  }
+  transferAddBtn.addEventListener("click", saveTransfer);
+  transferCancelBtn.addEventListener("click", () => { resetTransferForm(); showTransferMsg("", true); renderTransfers(); });
+  transferForm.addEventListener("keydown", (event) => { if (event.key === "Enter") { event.preventDefault(); saveTransfer(); } });
+  transferForm.addEventListener("submit", (event) => event.preventDefault());
+  function startTransferEdit(id) {
+    const t = transfers.find(x => x.id === id);
+    if (!t) return;
+    editingTransferId = id;
+    setTab("transfer");
+    transferForm.date.value = t.date;
+    fillTransferSelects(t.from, t.to);
+    transferForm.amount.value = t.amount;
+    transferForm.memo.value = t.memo;
+    transferAddBtn.textContent = "更新";
+    transferCancelBtn.style.display = "";
+    document.getElementById("transfer-title").textContent = "⇄ 振替を修正";
+    document.getElementById("transfer-card").classList.add("editing");
+    showTransferMsg("", true);
+    renderTransfers();
+    transferForm.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+  function deleteTransfer(id) {
+    if (id === editingTransferId) resetTransferForm();
+    pushUndo("振替を削除しました");
+    transfers = transfers.filter(t => t.id !== id);
+    saveTransfers();
+    render();
+  }
+  // 振替の一覧と、収支一覧の中の振替の行、どちらのボタンも同じ動き
+  [transferListEl, listEl].forEach(el => el.addEventListener("click", (event) => {
+    const btn = event.target.closest("button[data-tid]");
+    if (!btn) return;
+    if (btn.classList.contains("btn-edit")) startTransferEdit(btn.dataset.tid);
+    else if (btn.classList.contains("btn-del")) deleteTransfer(btn.dataset.tid);
+  }));
+
+  // 右側の「月ごとの合計」の行をクリック（Enterキーでも可）すると、その月を表示する
+  function selectMonthFromRow(target) {
+    const row = target.closest("tr[data-month]");
+    if (!row) return;
+    monthSelect.value = row.dataset.month;
+    render();
+  }
+  monthlyEl.addEventListener("click", e => selectMonthFromRow(e.target));
+  monthlyEl.addEventListener("keydown", e => {
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); selectMonthFromRow(e.target); }
+  });
+
+  // 表示月を変えたら描き直す
+  monthSelect.addEventListener("change", render);
+  filterSelect.addEventListener("change", render);
+  trendPeriod.addEventListener("change", () => {
+    try { localStorage.setItem(PERIOD_KEY[trendUnit.value], trendPeriod.value); } catch (e) {}
+    render();
+  });
+  trendUnit.addEventListener("change", () => {
+    try { localStorage.setItem("kakeibo-trend-unit", trendUnit.value); } catch (e) {}
+    setPeriodOptions(trendUnit.value);
+    render();
+  });
+  // グラフの月（年）をクリック：その月を表示する。年ごとのときは、いま選んでいる月と同じ「月」の、その年にする
+  document.getElementById("trend-chart").addEventListener("click", (event) => {
+    const el = event.target.closest("[data-key]");
+    if (!el) return;
+    const key = el.dataset.key;
+    const target = key.length === 4 ? key + "-" + monthSelect.value.slice(5, 7) : key;
+    if (target === monthSelect.value) return;
+    const sl = trendScroll.scrollLeft; // 横スクロールの位置は動かさない
+    monthSelect.value = target;
+    render();
+    trendScroll.scrollLeft = sl;
+  });
+  trendOverlay.addEventListener("change", () => {
+    try { localStorage.setItem("kakeibo-trend-overlay", trendOverlay.checked ? "1" : "0"); } catch (e) {}
+    render();
+  });
+  trendSplit.addEventListener("change", () => {
+    try { localStorage.setItem("kakeibo-trend-split", trendSplit.value); } catch (e) {}
+    render();
+  });
+  trendMetric.addEventListener("change", () => {
+    try { localStorage.setItem("kakeibo-trend-metric", trendMetric.value); } catch (e) {}
+    render();
+  });
+  // カテゴリ別のチェック：折れ線グラフに含めるカテゴリを選ぶ
+  const categoryChartEl = document.getElementById("category-chart");
+  categoryChartEl.addEventListener("change", (event) => {
+    const box = event.target.closest("input[data-key]");
+    if (!box) return;
+    if (box.checked) excludedCats.delete(box.dataset.key); else excludedCats.add(box.dataset.key);
+    saveExcluded();
+    render();
+  });
+  categoryChartEl.addEventListener("click", (event) => {
+    const btn = event.target.closest("button[data-act]");
+    if (!btn) return;
+    const section = btn.closest(".cat-section");
+    section.querySelectorAll("input[data-key]").forEach(box => {
+      if (btn.dataset.act === "all") excludedCats.delete(box.dataset.key); else excludedCats.add(box.dataset.key);
+    });
+    saveExcluded();
+    render();
+  });
+  planToggle.addEventListener("change", () => {
+    try { localStorage.setItem("kakeibo-show-plan", planToggle.checked ? "1" : "0"); } catch (e) {}
+    render();
+  });
+  listFilter.addEventListener("change", render);
+
+  // ===== バックアップ（JSONで保存） =====
+  const backupMsg = document.getElementById("backup-message");
+  function showBackupMsg(text, ok) {
+    backupMsg.style.color = ok ? "#2e7d32" : "#c62828";
+    backupMsg.textContent = text;
+  }
+
+  // ===== 最後にバックアップした日時の記録とお知らせ =====
+  const LAST_BACKUP_KEY = "kakeibo-last-backup"; // 保存形式：ミリ秒の数字
+
+  function getLastBackup() {
+    try {
+      const v = Number(localStorage.getItem(LAST_BACKUP_KEY));
+      return v > 0 ? new Date(v) : null;
+    } catch (e) { return null; }
+  }
+  function setLastBackup(date) {
+    try { localStorage.setItem(LAST_BACKUP_KEY, String(date.getTime())); } catch (e) {}
+  }
+  // Date を "YYYY-MM"（自分のパソコンの時刻で）にする
+  function ymOf(d) {
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0");
+  }
+  function ymText(d) { return d.getFullYear() + "年" + (d.getMonth() + 1) + "月"; }
+
+  const lastBackupEl = document.getElementById("last-backup");
+  const reminderEl = document.getElementById("backup-reminder");
+  const reminderTextEl = document.getElementById("backup-reminder-text");
+
+  function updateBackupStatus() {
+    const last = getLastBackup();
+    const now = new Date();
+    if (last) {
+      const hhmm = String(last.getHours()).padStart(2, "0") + ":" + String(last.getMinutes()).padStart(2, "0");
+      lastBackupEl.textContent = "最後のバックアップ：" + last.getFullYear() + "年" + (last.getMonth() + 1) + "月" + last.getDate() + "日 " + hhmm;
+    } else {
+      lastBackupEl.textContent = "最後のバックアップ：まだありません";
+    }
+
+    // データがあるのに、今月まだバックアップしていないときにお知らせする
+    let message = "";
+    if (expenses.length > 0 || rules.length > 0) {
+      if (!last) {
+        message = "まだバックアップを保存していません。データが消えても元に戻せるよう、バックアップを保存しましょう。";
+      } else if (ymOf(last) < ymOf(now)) {
+        message = "前回のバックアップは" + ymText(last) + "です。今月（" + ymText(now) + "）はまだバックアップしていません。バックアップを保存しましょう。";
+      }
+    }
+    reminderTextEl.textContent = message;
+    reminderEl.style.display = message ? "flex" : "none";
+  }
+
+  function exportBackup() {
+    const data = { app: "kakeibo", version: 1, exportedAt: new Date().toISOString(), expenses: expenses, rules: rules, categories: catLists, accounts: allAccounts(), initialBalances: initialBal, transfers: transfers };
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "kakeibo-backup-" + today() + ".json";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    setLastBackup(new Date());
+    updateBackupStatus();
+    showBackupMsg(expenses.length + "件の収支と、" + rules.length + "件の繰り返し予定を保存しました", true);
+  }
+
+  document.getElementById("export-btn").addEventListener("click", exportBackup);
+  document.getElementById("reminder-backup-btn").addEventListener("click", exportBackup);
+
+  // ===== 復元（JSONから読み込み） =====
+  const importFile = document.getElementById("import-file");
+  document.getElementById("import-btn").addEventListener("click", () => importFile.click());
+
+  // 1件分のデータが正しい形かチェックする
+  function isValidExpense(e) {
+    return e && typeof e.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(e.date)
+      && Number.isFinite(e.amount) && e.amount > 0;
+  }
+
+  const restoreBox = document.getElementById("restore-confirm");
+  const restoreText = document.getElementById("restore-confirm-text");
+  let pendingRestore = null;
+
+  document.getElementById("restore-ok").addEventListener("click", () => {
+    if (!pendingRestore) return;
+    if (editingId !== null) endEdit();
+    if (editingRuleId !== null) endRuleEdit();
+    pushUndo("バックアップから復元しました");
+    expenses = pendingRestore.expenses;
+    if (pendingRestore.rules !== null) rules = pendingRestore.rules; // バックアップに予定が入っているときだけ置き換える
+    if (pendingRestore.accounts !== null) storedAccounts = pendingRestore.accounts.slice();
+    if (pendingRestore.initials !== null) { initialBal = pendingRestore.initials; saveInitial(); }
+    if (pendingRestore.transfers !== null) { transfers = pendingRestore.transfers; saveTransfers(); }
+    // 費目・口座：バックアップのデータで使われているものが、選択肢にないと困るので足す（今ある費目は残す）
+    if (pendingRestore.categories) {
+      ["expense", "income"].forEach(k => (pendingRestore.categories[k] || []).forEach(c => ensureCategory(k, c)));
+    }
+    expenses.forEach(e => { ensureCategory(e.type, e.category); ensureAccount(e.account); });
+    rules.forEach(r => { ensureCategory(r.type, r.category); ensureAccount(r.account); });
+    transfers.forEach(t => { ensureAccount(t.from); ensureAccount(t.to); });
+    pendingRestore = null;
+    restoreBox.style.display = "none";
+    saveExpenses();
+    saveRules();
+    saveCategories();
+    saveAccounts();
+    rebuildCategoryOptions();
+    render();
+    showBackupMsg(expenses.length + "件のデータを復元しました", true);
+  });
+
+  document.getElementById("restore-cancel").addEventListener("click", () => {
+    pendingRestore = null;
+    restoreBox.style.display = "none";
+    showBackupMsg("復元をキャンセルしました", false);
+  });
+
+  importFile.addEventListener("change", () => {
+    const file = importFile.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const data = JSON.parse(reader.result);
+        const list = Array.isArray(data) ? data : data.expenses;
+        if (!Array.isArray(list)) throw new Error("形式が違います");
+        const valid = list.filter(isValidExpense).map(e => ({
+          id: String(e.id || Date.now() + Math.random()),
+          type: e.type === "income" ? "income" : "expense",
+          date: e.date,
+          category: String(e.category || "その他"),
+          memo: String(e.memo || ""),
+          shop: String(e.shop || ""),
+          account: String(e.account || ""),
+          amount: Math.round(e.amount),
+          ruleId: e.ruleId ? String(e.ruleId) : undefined
+        }));
+        // 繰り返し予定（古いバックアップには入っていない）
+        const newRules = Array.isArray(data.rules) ? data.rules.map(sanitizeRule).filter(Boolean) : null;
+        if (valid.length === 0 && list.length > 0) throw new Error("読み込めるデータがありません");
+        // ダイアログ(confirm)は環境によってブロックされるため、画面内で確認する
+        const cats = data.categories && typeof data.categories === "object" ? {
+          expense: Array.isArray(data.categories.expense) ? data.categories.expense.map(String) : [],
+          income: Array.isArray(data.categories.income) ? data.categories.income.map(String) : []
+        } : null;
+        const accts = Array.isArray(data.accounts) ? data.accounts.map(String).filter(Boolean) : null;
+        let initials = null;
+        if (data.initialBalances && typeof data.initialBalances === "object") {
+          initials = {};
+          Object.keys(data.initialBalances).forEach(k => { const n = Number(data.initialBalances[k]); if (Number.isFinite(n)) initials[k] = Math.round(n); });
+        }
+        const newTransfers = Array.isArray(data.transfers) ? data.transfers.map(sanitizeTransfer).filter(Boolean) : null;
+        pendingRestore = { expenses: valid, rules: newRules, categories: cats, accounts: accts, initials: initials, transfers: newTransfers };
+        restoreText.textContent = "現在のデータ（収支" + expenses.length + "件、繰り返し予定" + rules.length + "件）を、バックアップの内容（収支" + valid.length + "件" +
+          (newRules ? "、繰り返し予定" + newRules.length + "件" : "。繰り返し予定は今のまま") + "）で置き換えます。よろしいですか？";
+        restoreBox.style.display = "block";
+        showBackupMsg("", true);
+      } catch (err) {
+        showBackupMsg("復元できませんでした：" + err.message, false);
+      }
+      importFile.value = ""; // 同じファイルをもう一度選べるようにする
+    };
+    reader.readAsText(file);
+  });
+
+  // ===== CSVの書き出し =====
+  // 「CSVの取り込み」と同じ形：1行目＝タイトル、空行、口座の表（口座名・初期残高・最終残高・通貨）、空行、収支の行
+  function csvCell(v, isText) {
+    let t = String(v === undefined || v === null ? "" : v);
+    if (isText && /^[=+\-@\t\r]/.test(t)) t = "'" + t; // Excelで式と解釈されないように
+    return '"' + t.replace(/"/g, '""') + '"';
+  }
+  // 日付 end（含む）までの口座の残高
+  function balanceUpTo(name, endDate) {
+    let b = initialBal[name] || 0;
+    expenses.forEach(e => { if ((e.account || "") === name && e.date <= endDate) b += isIncome(e) ? e.amount : -e.amount; });
+    transfers.forEach(t => { if (t.date <= endDate) { if (t.from === name) b -= t.amount; if (t.to === name) b += t.amount; } });
+    return b;
+  }
+  function exportCsv() {
+    const msgEl = document.getElementById("export-message");
+    const range = document.getElementById("export-range").value;
+    const withTransfers = document.getElementById("export-transfers").checked;
+    const m = monthSelect.value;
+    let from = "0000-01-01", to = "9999-12-31", title = "全期間";
+    if (range === "month") { from = m + "-01"; to = m + "-31"; title = m.slice(0, 4) + "年" + Number(m.slice(5)) + "月"; }
+    if (range === "year") { from = m.slice(0, 4) + "-01-01"; to = m.slice(0, 4) + "-12-31"; title = m.slice(0, 4) + "年"; }
+    const inRange = d => d >= from && d <= to;
+    const day = d => d.replace(/-/g, "/");
+
+    const data = [];
+    expenses.forEach((e, i) => { if (inRange(e.date)) data.push({ d: e.date, i: i, row: [day(e.date), e.shop || "", e.memo || "", isIncome(e) ? e.amount : "", isIncome(e) ? "" : e.amount, e.category, e.account || "", "JPY"] }); });
+    if (withTransfers) transfers.forEach((t, i) => {
+      if (!inRange(t.date)) return;
+      const memo = "振替（" + acctLabel(t.from) + "→" + acctLabel(t.to) + "）" + (t.memo ? " " + t.memo : "");
+      data.push({ d: t.date, i: 100000 + i * 2, row: [day(t.date), "", memo, "", t.amount, "振替", t.from, "JPY"] });
+      data.push({ d: t.date, i: 100000 + i * 2 + 1, row: [day(t.date), "", memo, t.amount, "", "振替", t.to, "JPY"] });
+    });
+    if (data.length === 0) { msgEl.style.color = "#c62828"; msgEl.textContent = "書き出すデータがありません（" + title + "）"; return; }
+    data.sort((a, b) => a.d.localeCompare(b.d) || a.i - b.i);
+
+    const lines = [];
+    lines.push([csvCell("家計"), csvCell(title)].join(","));
+    lines.push("");
+    lines.push(["口座名", "初期残高", "最終残高", "通貨"].map(c => csvCell(c)).join(","));
+    allAccounts().forEach(a => {
+      // 範囲のはじめの時点の残高を「初期残高」、終わりの時点の残高を「最終残高」にする
+      const startDay = new Date(from.startsWith("0000") ? "1970-01-01" : from);
+      const before = from.startsWith("0000") ? (initialBal[a] || 0) : balanceUpTo(a, new Date(startDay.getTime() - 86400000).toISOString().slice(0, 10));
+      const after = balanceUpTo(a, to);
+      lines.push([csvCell(a, true), before, after, csvCell("JPY")].join(","));
+    });
+    lines.push("");
+    lines.push(["日付", "お店の名前", "内容", "収入額", "支出額", "費目", "口座", "通貨"].map(c => csvCell(c)).join(","));
+    data.forEach(x => {
+      const r = x.row;
+      lines.push([csvCell(r[0]), csvCell(r[1], true), csvCell(r[2], true), r[3], r[4], csvCell(r[5], true), csvCell(r[6], true), csvCell(r[7])].join(","));
+    });
+    const blob = new Blob(["﻿" + lines.join("\r\n") + "\r\n"], { type: "text/csv;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "kakeibo-" + (range === "all" ? "all" : range === "year" ? m.slice(0, 4) : m) + "-" + today() + ".csv";
+    document.body.appendChild(a); a.click(); a.remove();
+    URL.revokeObjectURL(url);
+    msgEl.style.color = "#2e7d32";
+    msgEl.textContent = title + "の" + data.length + "行を書き出しました";
+  }
+  document.getElementById("export-csv-btn").addEventListener("click", exportCsv);
+
+  // ===== 年間まとめ（右側の「年間まとめ」タブ） =====
+  const sideTabKey = "kakeibo-side-tab";
+  function setSideTab(name) {
+    document.querySelectorAll(".stab-btn").forEach(b => b.classList.toggle("active", b.dataset.stab === name));
+    document.querySelectorAll(".stab-panel").forEach(p => p.classList.toggle("active", p.dataset.spanel === name));
+    try { localStorage.setItem(sideTabKey, name); } catch (e) {}
+    if (name === "year") renderYearSummary();
+  }
+  document.querySelector(".stab-bar").addEventListener("click", (event) => {
+    const btn = event.target.closest(".stab-btn");
+    if (btn) setSideTab(btn.dataset.stab);
+  });
+  // 年を移動：表示する月も、同じ月の別の年にそろえる
+  function shiftYear(d) {
+    const y = Number(monthSelect.value.slice(0, 4)) + d;
+    monthSelect.value = y + "-" + monthSelect.value.slice(5, 7);
+    render();
+  }
+  document.getElementById("year-prev").addEventListener("click", () => shiftYear(-1));
+  document.getElementById("year-next").addEventListener("click", () => shiftYear(1));
+
+  function renderYearSummary() {
+    if (!document.querySelector('.stab-panel[data-spanel="year"]').classList.contains("active")) return;
+    const Y = Number(monthSelect.value.slice(0, 4)), P = Y - 1;
+    const showPlan = planToggle.checked;
+    // 年・種類・カテゴリごとの合計（実績。予定を含める設定なら、今月以降の予定も）
+    const sums = {}; // sums[年][kind][カテゴリ]
+    const addTo = (e) => {
+      const y = Number(e.date.slice(0, 4));
+      if (y !== Y && y !== P) return;
+      const kind = isIncome(e) ? "income" : "expense";
+      const o = (sums[y] || (sums[y] = { income: {}, expense: {} }))[kind];
+      o[e.category] = (o[e.category] || 0) + e.amount;
+    };
+    expenses.forEach(addTo);
+    let hasPlan = false;
+    if (showPlan) [P, Y].forEach(y => { for (let m = 1; m <= 12; m++) plannedOfMonth(monthKey(y, m)).forEach(p => { addTo(p); hasPlan = true; }); });
+    const get = (y, kind) => (sums[y] && sums[y][kind]) || {};
+    const total = o => Object.keys(o).reduce((t, k) => t + o[k], 0);
+    const incY = total(get(Y, "income")), incP = total(get(P, "income"));
+    const expY = total(get(Y, "expense")), expP = total(get(P, "expense"));
+    document.getElementById("year-title").textContent = Y + "年" + (hasPlan ? "（予定を含む）" : "");
+    const fmt = v => v.toLocaleString("ja-JP");
+    // 差：収入が増えたら緑、支出が増えたら赤
+    const diff = (a, b, goodUp) => {
+      const d = a - b;
+      if (d === 0) return '<span class="hint">±0</span>';
+      const good = goodUp ? d > 0 : d < 0;
+      return `<span class="${good ? "pos" : "neg"}">${d > 0 ? "+" : ""}${fmt(d)}</span>`;
+    };
+    const head = `<thead><tr><th></th><th class="amount">${Y}年</th><th class="amount">${P}年</th><th class="amount">差</th></tr></thead>`;
+    let html = `<table class="year-tbl">${head}<tbody>
+      <tr><td>収入</td><td class="amount inc">${fmt(incY)}</td><td class="amount">${fmt(incP)}</td><td class="amount">${diff(incY, incP, true)}</td></tr>
+      <tr><td>支出</td><td class="amount">${fmt(expY)}</td><td class="amount">${fmt(expP)}</td><td class="amount">${diff(expY, expP, false)}</td></tr>
+      <tr><td><b>収支</b></td><td class="amount"><b>${balanceHtml(incY - expY).replace(/円/, "")}</b></td><td class="amount">${balanceHtml(incP - expP).replace(/円/, "")}</td><td class="amount">${diff(incY - expY, incP - expP, true)}</td></tr>
+    </tbody></table>`;
+    // 月平均の支出：今年は今月まで、それ以外の年は12か月で割る（予定を含むときは出さない）
+    const nowY = new Date().getFullYear();
+    const monthsY = Y === nowY ? new Date().getMonth() + 1 : 12;
+    if (expY > 0 && !hasPlan) html += `<div class="hint" style="margin-top:4px;">支出の月平均：${fmt(Math.round(expY / monthsY))}円（${monthsY}か月）</div>`;
+    const catTable = (kind, label, goodUp) => {
+      const a = get(Y, kind), b = get(P, kind);
+      const names = Array.from(new Set(Object.keys(a).concat(Object.keys(b)))).sort((x, y) => (a[y] || 0) - (a[x] || 0) || (b[y] || 0) - (b[x] || 0));
+      if (names.length === 0) return "";
+      return `<div class="year-sub">${label}のカテゴリ別</div><table class="year-tbl">${head}<tbody>` + names.map(c =>
+        `<tr><td>${escapeHtml(c)}</td><td class="amount">${fmt(a[c] || 0)}</td><td class="amount">${fmt(b[c] || 0)}</td><td class="amount">${diff(a[c] || 0, b[c] || 0, goodUp)}</td></tr>`).join("") + "</tbody></table>";
+    };
+    html += catTable("expense", "支出", false) + catTable("income", "収入", true);
+    if (incY + expY + incP + expP === 0) html = '<div class="empty">この年のデータがありません</div>';
+    document.getElementById("year-body").innerHTML = '<div class="year-scroll">' + html + '</div><div class="hint" style="margin-top:6px;">口座・カテゴリの絞り込みには連動せず、全データの集計です。差は前年との比較です。</div>';
+  }
+
+  // ===== 取り消し（元に戻す） =====
+  // 削除・CSVの取り込み・復元・カテゴリの変更などの前に、データ全体の写しを取っておき、「元に戻す」で戻す。
+  // 写しは画面を開いている間だけ（最大10回分）。ページを閉じたり再読み込みしたりすると消える。
+  const undoStack = [];
+  const UNDO_MAX = 10;
+  let undoBarTimer = null;
+  function takeSnapshot() {
+    return JSON.stringify({
+      expenses: expenses, rules: rules, transfers: transfers, cats: { expense: catLists.expense, income: catLists.income },
+      accounts: storedAccounts, initial: initialBal, exCats: Array.from(excludedCats), exAccts: Array.from(excludedAccts)
+    });
+  }
+  function showUndoBar(text, withButton) {
+    document.getElementById("undo-bar-text").textContent = text;
+    document.getElementById("undo-bar-btn").style.display = withButton ? "" : "none";
+    document.getElementById("undo-bar").classList.add("on");
+    clearTimeout(undoBarTimer);
+    undoBarTimer = setTimeout(() => document.getElementById("undo-bar").classList.remove("on"), withButton ? 15000 : 4000);
+  }
+  function updateUndoLink() {
+    const last = undoStack[undoStack.length - 1];
+    document.getElementById("undo-link-wrap").style.display = last ? "" : "none";
+    document.getElementById("undo-link-text").textContent = last ? last.label + "（あと" + undoStack.length + "回分）" : "";
+  }
+  // データを変える「前」に呼ぶ。label は「○○しました」の形
+  function pushUndo(label) {
+    undoStack.push({ label: label, snap: takeSnapshot() });
+    if (undoStack.length > UNDO_MAX) undoStack.shift();
+    showUndoBar(label, true);
+    updateUndoLink();
+  }
+  function undoLast() {
+    const u = undoStack.pop();
+    if (!u) return;
+    const d = JSON.parse(u.snap);
+    expenses = d.expenses;
+    rules = d.rules.map(sanitizeRule).filter(Boolean);
+    transfers = d.transfers.map(sanitizeTransfer).filter(Boolean);
+    catLists.expense = d.cats.expense; catLists.income = d.cats.income;
+    storedAccounts = d.accounts; initialBal = d.initial;
+    excludedCats = new Set(d.exCats); excludedAccts = new Set(d.exAccts);
+    saveExpenses(); saveRules(); saveTransfers(); saveCategories(); saveAccounts(); saveInitial(); saveExcluded(); saveExcludedAccts();
+    if (editingId !== null) endEdit();
+    if (editingRuleId !== null) endRuleEdit();
+    if (editingTransferId !== null) resetTransferForm();
+    rebuildCategoryOptions();
+    updateUndoLink();
+    render();
+    showUndoBar("取り消しました：" + u.label, false);
+  }
+  document.getElementById("undo-bar-btn").addEventListener("click", undoLast);
+  document.getElementById("undo-link-btn").addEventListener("click", undoLast);
+  document.getElementById("undo-bar-close").addEventListener("click", () => document.getElementById("undo-bar").classList.remove("on"));
+
+  // カテゴリ別・口座別の開閉を覚える（初期は閉じた状態）
+  document.querySelectorAll("details[data-fold]").forEach(d => {
+    const key = "kakeibo-fold-" + d.dataset.fold;
+    try { d.open = localStorage.getItem(key) === "1"; } catch (e) {}
+    d.addEventListener("toggle", () => {
+      try { localStorage.setItem(key, d.open ? "1" : "0"); } catch (e) {}
+    });
+  });
+
+  try { if (localStorage.getItem(sideTabKey) === "year") setSideTab("year"); } catch (e) {}
+
+  // 最初の表示
+  render();
+</script>
+</body>
+</html>
