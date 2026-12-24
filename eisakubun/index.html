@@ -612,7 +612,19 @@ PROMPTS.eiken2 = [
   points:["equality 平等","cost 費用","freedom 自由","school identity 学校への帰属感"],
   model:"I think students should wear school uniforms. First, uniforms make students equal. If students wear their own clothes, some may feel bad because their clothes are cheaper than others'. Uniforms prevent this problem. Second, uniforms save time in the morning. Students do not need to decide what to wear every day, so they can get ready quickly. Some students want more freedom to express themselves, but they can do that on weekends. For these reasons, school uniforms are a good idea.",
   note:"構成：意見 → 理由1（平等）→ 理由2（時間の節約）→ 反対意見への反論 → 結論。",
-  phrases:[["make students equal","生徒を平等にする"],["express themselves","自分を表現する"],["get ready","支度をする"]] }
+  phrases:[["make students equal","生徒を平等にする"],["express themselves","自分を表現する"],["get ready","支度をする"]] },
+{ q:"Do you think public libraries should stay open later in the evening?",
+  ja:"公共図書館は夜遅くまで開けるべきか、意見と理由を2つ書いてください。",
+  points:["students and workers 学生と社会人","community 地域","cost 費用","safety 安全"],
+  model:"I think public libraries should stay open later in the evening. First, many students and workers cannot visit libraries during the day. If libraries were open until nine or ten o'clock, these people could study and borrow books after school or work. Second, libraries are safe, quiet places where people of all ages can spend time without spending money. Keeping them open longer would make communities stronger. Of course, this would cost money for staff and electricity, but the benefits for local people would be worth it.",
+  note:"構成：意見 → 理由1（昼間来られない人が使える）→ 理由2（地域の居場所）→ 費用への一言 → 結論。仮定法 If libraries were open ... が使えると表現の幅が広がります。",
+  phrases:[["stay open later","遅くまで開いている"],["people of all ages","あらゆる年齢の人々"],["be worth it","それだけの価値がある"]] },
+{ q:"Should schools have longer lunch breaks?",
+  ja:"学校の昼休みを長くすべきか、意見と理由を2つ書いてください。",
+  points:["health 健康","relax リラックス","friends 友達","concentration 集中"],
+  model:"I think schools should have longer lunch breaks. First, students need enough time to eat properly and relax. When lunch is too short, some students eat too quickly or leave food uneaten, which is not good for their health. Second, a longer break gives students time to talk with friends and refresh their minds. As a result, they can concentrate better in afternoon classes. Some people worry that the school day would become longer, but even fifteen extra minutes would make a difference. For these reasons, longer lunch breaks are a good idea.",
+  note:"構成：意見 → 理由1（ゆっくり食べられる）→ 理由2（午後の集中）→ 心配への反論 → 結論。",
+  phrases:[["eat properly","きちんと食べる"],["refresh their minds","気分をリフレッシュする"],["make a difference","違いを生む・効果がある"]] }
 ];
 PROMPTS.eikenpre1 = [
 { q:"Should Japan accept more immigrants?",
@@ -674,7 +686,19 @@ PROMPTS.eikenpre1 = [
   points:["identity アイデンティティ","tourism 観光","change 変化","education 教育"],
   model:"It is important to preserve traditional culture in a globalized world. First, traditional culture gives people a sense of identity. Festivals, crafts, and local customs connect people with their ancestors and with each other. Without them, communities would lose something that makes them unique. Second, traditional culture has economic value. Tourists from around the world visit Japan to experience tea ceremonies, shrines, and traditional crafts, and this supports local economies. Culture naturally changes over time, and not everything old must be kept exactly as it was. However, if we make no effort to preserve it, valuable traditions may disappear forever. Schools and local governments should therefore work together to pass traditions on to the next generation through festivals, classes, and community events.",
   note:"構成：意見 → 理由1（アイデンティティ）→ 理由2（経済的価値）→ 変化への言及 → 結論。",
-  phrases:[["a sense of identity","アイデンティティの感覚"],["connect people with ...","人々を〜と結びつける"],["disappear forever","永遠に消えてしまう"]] }
+  phrases:[["a sense of identity","アイデンティティの感覚"],["connect people with ...","人々を〜と結びつける"],["disappear forever","永遠に消えてしまう"]] },
+{ q:"Should governments tax sugary drinks to improve public health?",
+  ja:"健康増進のために甘い飲料へ課税すべきか、理由を2つ挙げて書いてください。",
+  points:["obesity 肥満","tax revenue 税収","freedom 自由","medical costs 医療費"],
+  model:"Governments should tax sugary drinks in order to improve public health. First, such drinks contain large amounts of sugar and are closely linked to obesity and diabetes, especially among children. If prices rise even slightly, many consumers will choose water or unsweetened tea instead, and manufacturers will have a strong incentive to reduce the sugar in their products. Second, the money raised by the tax can be used for health education, school lunches, and sports facilities in local communities. Critics argue that the tax unfairly burdens low-income families and limits personal freedom. However, the long-term medical costs of diet-related diseases are far greater, and those costs are shared by society as a whole. A modest tax, combined with clear labeling and education, is therefore a practical and fair way to encourage healthier choices without banning any product.",
+  note:"構成：意見 → 理由1（消費行動と製品改良への効果）→ 理由2（税収の使い道）→ 反対意見への反論 → 結論。",
+  phrases:[["be closely linked to ...","〜と密接に関連している"],["have a strong incentive to ...","〜する強い動機がある"],["as a whole","全体として"]] },
+{ q:"Is it acceptable for companies to monitor employees' online activity at work?",
+  ja:"会社が従業員の職場でのオンライン活動を監視することは許されるか、理由を2つ挙げて書いてください。",
+  points:["trust 信頼","privacy プライバシー","security セキュリティ","morale 士気"],
+  model:"I do not think it is acceptable for companies to monitor all of their employees' online activity at work. First, constant monitoring damages trust between employers and employees. When workers feel that every message is being watched, they become anxious and less willing to share ideas, which can reduce creativity and morale. Second, monitoring often collects personal information that has nothing to do with job performance, such as private messages sent during breaks. This raises serious privacy concerns. Admittedly, companies have a legitimate interest in protecting confidential data and preventing misuse of their systems. However, this goal can be achieved through clear rules, security software, and targeted checks when there is a specific reason for concern. Blanket surveillance treats every employee as a suspect and is likely to harm the workplace culture it is meant to protect.",
+  note:"構成：意見 → 理由1（信頼と士気）→ 理由2（プライバシー）→ 会社の正当な利益への言及と代替策 → 結論。",
+  phrases:[["damage trust","信頼を損なう"],["have nothing to do with ...","〜とは関係がない"],["blanket surveillance","一律の監視"]] }
 ];
 PROMPTS.eiken3 = [
 { q:"Do you think students should join a school club?", kind:"準2級・意見", target:[50,60],
@@ -736,7 +760,19 @@ PROMPTS.eiken3 = [
   points:["join 入る","instrument 楽器","practice 練習","after school 放課後"],
   model:"Hi! Yes, I want to join the music club with you. I want to play the guitar. By the way, when does the club practice after school? Please tell me. See you!",
   note:"回答2つ＋質問1つ。楽器には the を付けます（play the guitar）。",
-  phrases:[["join ... with me","私と一緒に〜に入る"],["play the guitar","ギターを弾く"],["when does ... practice?","いつ練習するの？"]] }
+  phrases:[["join ... with me","私と一緒に〜に入る"],["play the guitar","ギターを弾く"],["when does ... practice?","いつ練習するの？"]] },
+{ q:"Do you think children should help with housework?", kind:"準2級・意見", target:[50,60],
+  ja:"子どもが家事を手伝うべきか、理由を2つ書いてください。",
+  points:["life skills 生活の技能","family 家族","time 時間","experience 経験"],
+  model:"I think children should help with housework. First, they can learn important life skills, such as cooking and cleaning. Second, helping at home teaches children to think about their family and work together. Housework may take a little time, but it is good experience for the future, and parents will be happy too.",
+  note:"構成：意見 → 理由2つ → 結論。準2級は50〜60語が目安です。",
+  phrases:[["help with housework","家事を手伝う"],["life skills","生活の技能"],["work together","協力する"]] },
+{ q:"Reply to your friend's e-mail about a school festival.", kind:"3級・Eメール", target:[25,35],
+  ja:"友達からのメールです。\n\"Hi! When is your school festival? What will your class do there? I want to visit your school.\"\n2つの質問に答え、あなたからも1つ質問してください。",
+  points:["festival 文化祭","sell 売る","visit 訪れる","morning 午前"],
+  model:"Hi! Our school festival is on October 12. My class will sell pancakes, so please come and try one. By the way, can you come in the morning or afternoon? See you there!",
+  note:"3級のEメールは25〜35語。質問2つへの回答＋自分の質問1つを忘れずに。",
+  phrases:[["school festival","文化祭"],["try one","1つ食べてみる"],["See you there!","そこで会おうね！"]] }
 ];
 PROMPTS.univ = [
 { q:"Some people believe that failure is the best teacher. Do you agree? Give reasons and examples to support your opinion.",
@@ -798,7 +834,19 @@ PROMPTS.univ = [
   points:["event 出来事","feeling 気持ち","people 人々","lesson 教訓"],
   model:"One memorable day in my life was the day of my school's sports festival in my final year. Our class had lost every practice match in the relay race, and few of us expected to win. However, on the day itself, each runner did their best, and we finished in first place. When the result was announced, we hugged each other and cried with joy. I remember that day because it taught me the power of never giving up. Even when success seems unlikely, effort and teamwork can change the result.",
   note:"出来事は過去形で描写し、最後に現在形で意味づけをします。",
-  phrases:[["cry with joy","うれし泣きする"],["seem unlikely","ありそうにない"],["the power of ...ing","〜することの力"]] }
+  phrases:[["cry with joy","うれし泣きする"],["seem unlikely","ありそうにない"],["the power of ...ing","〜することの力"]] },
+{ q:"\"Reading fiction helps us understand other people.\" Discuss this statement.",
+  ja:"「小説を読むことは他者を理解する助けになる」という主張について、具体例を挙げて論じてください。",
+  points:["imagination 想像力","sympathy 共感","experience 経験","example 具体例"],
+  model:"I agree that reading fiction helps us understand other people. In a novel, we can enter a character's mind and see the world through different eyes. For example, when I read a story about an elderly man living alone, I began to notice how lonely my own grandfather might feel. Fiction also shows us lives in other countries and periods, which we could never experience directly. Of course, stories are not the same as real life, but they train our imagination and sympathy. In this way, fiction makes us more thoughtful toward the people around us.",
+  note:"主張への賛否 → 仕組みの説明 → 自分の具体例 → 留意点 → 結論、の流れです。",
+  phrases:[["through different eyes","違う目を通して"],["experience directly","直接経験する"],["be thoughtful toward ...","〜に思いやりがある"]] },
+{ q:"Describe a skill you would like to learn, and explain why you want to learn it.",
+  ja:"学びたい技能を1つ挙げ、なぜ学びたいのか説明してください。",
+  points:["practice 練習","patience 忍耐","joy 喜び","people 人々"],
+  model:"A skill I would like to learn is how to play a musical instrument, especially the violin. I have always admired the warm sound of the violin and the way players express feelings without words. Learning it would require daily practice and patience, but that process itself would teach me discipline. I would also like to join a local orchestra someday and make music with other people. Although I may never become a professional, being able to play even simple pieces would bring joy to my everyday life.",
+  note:"技能の提示 → 憧れの理由 → 学ぶ過程の価値 → 将来の展望、と展開します。",
+  phrases:[["admire","憧れる・感心する"],["express feelings","気持ちを表現する"],["bring joy to ...","〜に喜びをもたらす"]] }
 ];
 PROMPTS.daily = [
 { q:"What did you do last weekend?",
@@ -860,7 +908,19 @@ PROMPTS.daily = [
   points:["sunny 晴れ","cloudy 曇り","plan 予定","in the afternoon 午後に"],
   model:"It is sunny and warm today. The sky is clear, and a gentle wind is blowing. In the morning, I will clean my room and do my homework. In the afternoon, I plan to meet my friend at the park and play badminton. I hope it stays fine all day.",
   note:"天気は It is ... で始めます。予定は will / plan to で表します。",
-  phrases:[["a gentle wind","そよ風"],["in the afternoon","午後に"],["stay fine","晴れたままでいる"]] }
+  phrases:[["a gentle wind","そよ風"],["in the afternoon","午後に"],["stay fine","晴れたままでいる"]] },
+{ q:"What do you usually do on rainy days?",
+  ja:"雨の日は普段何をするか書いてください。",
+  points:["stay at home 家にいる","read 読む","tea お茶","relax リラックスする"],
+  model:"On rainy days, I usually stay at home and read books or watch movies. I make a cup of hot tea and sit near the window, listening to the sound of the rain. Sometimes I clean my room or cook something new. Rainy days feel slow and quiet, and I enjoy having time to relax.",
+  note:"習慣は現在形で。listening to ... の分詞構文で情景を添えられます。",
+  phrases:[["stay at home","家にいる"],["a cup of hot tea","温かいお茶1杯"],["have time to relax","くつろぐ時間がある"]] },
+{ q:"Tell me about a small thing that made you happy recently.",
+  ja:"最近うれしかった小さな出来事について書いてください。",
+  points:["recently 最近","smile 笑顔","thank 感謝する","kindness 親切"],
+  model:"Recently, a small thing made me very happy. On my way home, an elderly woman dropped her handkerchief, and I picked it up for her. She smiled and thanked me warmly. It was only a tiny moment, but her smile stayed in my mind all evening. Kindness can make an ordinary day special.",
+  note:"出来事は過去形で描写し、最後に現在形で感想をまとめます。",
+  phrases:[["on my way home","帰り道に"],["pick it up","それを拾う"],["stay in my mind","心に残る"]] }
 ];
 
 /* ================= 状態と保存 =================
