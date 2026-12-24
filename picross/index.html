@@ -1,0 +1,1504 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>カラーお絵かきロジック</title>
+<meta name="description" content="色付きの数字ヒントを頼りに絵を完成させる、カラーお絵かきロジック全10問。クリアするたびに街が発展します。" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    color-scheme: light dark;
+    --bg:#e7f1f9; --card:#ffffff; --ink:#22364a; --muted:#5d7285;
+    --line:#cfdde8; --accent:#e5484d; --accent-ink:#ffffff;
+    --teal:#0e8a7b; --amber:#e8930c;
+    --cell-empty:#fdfefe; --cell-line:#d7e3ec; --cell-line-strong:#9db4c6;
+    --clue-bg:#eef4f9; --hl:#fff3d6;
+    --sky1:#bfe6f7; --sky2:#eaf7ff; --hill:#a8dba8; --ground:#7cc47f; --road:#f2d492;
+    --shadow:0 6px 24px rgba(34,54,74,.12);
+    --toolbar-bg:rgba(255,255,255,.96);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#12202f; --card:#1c2f42; --ink:#e9f2f9; --muted:#a7bccb;
+      --line:#33506a; --accent:#ff6b6f;
+      --cell-empty:#22384d; --cell-line:#35506a; --cell-line-strong:#5b7d99;
+      --clue-bg:#182a3c; --hl:#4a3d1e;
+      --sky1:#1d3a55; --sky2:#2a4d6e; --hill:#2c5c46; --ground:#35704f; --road:#8a744a;
+      --shadow:0 6px 24px rgba(0,0,0,.35);
+      --toolbar-bg:rgba(28,47,66,.97);
+    }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Hiragino Sans","Yu Gothic",sans-serif;
+    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+  }
+  button{font-family:inherit; color:inherit; cursor:pointer; min-height:2.5rem}
+  button:focus-visible{outline:3px solid var(--amber); outline-offset:2px}
+  .wrap{max-width:780px; margin:0 auto; padding:18px 14px 28px}
+  header h1{margin:2px 0 4px; font-size:clamp(26px,6vw,38px); font-weight:800; letter-spacing:.02em}
+  header h1 .c1{color:var(--accent)} header h1 .c2{color:var(--teal)} header h1 .c3{color:var(--amber)}
+  .lead{margin:0 0 14px; color:var(--muted); font-size:15px; line-height:1.6}
+  .card{background:var(--card); border:1px solid var(--line); border-radius:18px; box-shadow:var(--shadow)}
+  /* ---- town ---- */
+  .town-card{padding:10px 10px 6px; margin-bottom:14px}
+  .town-head{display:flex; justify-content:space-between; align-items:baseline; gap:10px; padding:2px 6px 6px}
+  .town-head strong{font-size:16px}
+  .town-head span{color:var(--muted); font-size:13px; font-weight:700}
+  .town-svg{display:block; width:100%; height:auto; border-radius:12px}
+  .town-slot .built-item{display:none}
+  .town-slot.on .built-item{display:block; animation:pop .7s cubic-bezier(.2,1.6,.4,1); transform-box:fill-box; transform-origin:50% 100%}
+  .town-slot.on .placeholder{display:none}
+  .town-slot.no-anim .built-item{animation:none}
+  @keyframes pop{0%{transform:scale(.2); opacity:0}60%{transform:scale(1.12); opacity:1}100%{transform:scale(1)}}
+  /* ---- puzzle selector ---- */
+  .selector{display:grid; grid-template-columns:repeat(5,1fr); gap:8px; margin-bottom:14px}
+  .pz-btn{
+    border:2px solid var(--line); background:var(--card); border-radius:14px;
+    padding:8px 2px 7px; text-align:center; line-height:1.35; min-height:56px;
+  }
+  .pz-btn .no{display:block; font-weight:800; font-size:15px}
+  .pz-btn .meta{display:block; font-size:11px; color:var(--muted); font-weight:700}
+  .pz-btn .stars{display:block; font-size:10px; color:var(--amber); letter-spacing:1px}
+  .pz-btn[aria-current="true"]{border-color:var(--accent); box-shadow:0 0 0 2px color-mix(in srgb, var(--accent) 30%, transparent)}
+  .pz-btn.cleared{background:color-mix(in srgb, var(--teal) 12%, var(--card)); border-color:color-mix(in srgb, var(--teal) 55%, var(--line))}
+  .pz-btn.cleared .meta{color:var(--teal)}
+  /* ---- game ---- */
+  .game-card{padding:14px 12px 16px}
+  .status{display:flex; flex-wrap:wrap; align-items:center; gap:8px 10px; margin-bottom:10px}
+  .status .title{font-size:19px; font-weight:800; margin-right:auto}
+  .status .title small{font-size:13px; color:var(--muted); font-weight:700; margin-left:6px}
+  .tool-btn{
+    display:inline-flex; align-items:center; gap:6px;
+    border:2px solid var(--line); background:var(--card); border-radius:999px;
+    padding:6px 14px; font-weight:800; font-size:14px;
+  }
+  .tool-btn svg{width:17px; height:17px; flex:none}
+  .tool-btn:disabled{opacity:.45; cursor:default}
+  .tool-btn.warn{border-color:var(--accent); color:var(--accent)}
+  .message{min-height:1.5em; margin:0 2px 8px; font-size:14px; font-weight:700; color:var(--teal)}
+  /* ---- zoom ---- */
+  .zoombar{display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:0 0 10px}
+  .zoombar .zoom-label{font-size:13px; font-weight:800; color:var(--muted)}
+  .zoom-btn{
+    display:inline-flex; align-items:center; justify-content:center; gap:5px;
+    border:2px solid var(--line); background:var(--card); border-radius:999px;
+    padding:6px 14px; font-weight:800; font-size:15px; min-width:46px; line-height:1.2;
+  }
+  .zoom-btn svg{width:16px; height:16px; flex:none}
+  .zoom-btn:disabled{opacity:.4; cursor:default}
+  .zoom-btn[aria-pressed="true"]{border-color:var(--amber); background:var(--hl)}
+  .zoom-level{min-width:70px; font-variant-numeric:tabular-nums}
+  .zoom-hint{font-size:12.5px; font-weight:700; color:var(--muted)}
+  .board-scroll{
+    display:block; overflow-x:auto; overflow-y:hidden;
+    -webkit-overflow-scrolling:touch; overscroll-behavior-x:contain; padding-bottom:4px;
+  }
+  .board.pan-tool, .board.pan-tool .cell{cursor:grab}
+  .board.is-panning, .board.is-panning .cell{cursor:grabbing}
+  .board{
+    display:grid; user-select:none; -webkit-user-select:none;
+    touch-action:none; width:100%; max-width:700px; margin:0 auto; min-width:0;
+  }
+  .col-clues,.row-clues,.cells,.col-clue,.row-clue{min-width:0}
+  .corner{border-radius:8px 0 0 0; background:var(--clue-bg)}
+  .col-clues{display:grid}
+  .col-clue{
+    display:flex; flex-direction:column; justify-content:flex-end; align-items:center;
+    background:var(--clue-bg); padding:2px 0; gap:2px;
+  }
+  .col-clue.hl,.row-clue.hl{background:var(--hl)}
+  .row-clues{display:grid}
+  .row-clue{
+    display:flex; flex-direction:row; justify-content:flex-end; align-items:center;
+    background:var(--clue-bg); padding:0 3px; gap:2px;
+  }
+  .chip{
+    display:flex; align-items:center; justify-content:center; flex:none;
+    border-radius:4px; font-weight:800; line-height:1;
+    box-shadow:inset 0 0 0 1px rgba(0,0,0,.14);
+    transition:opacity .25s, filter .25s;
+  }
+  .chip.done{opacity:.22; filter:grayscale(.7)}
+  .cells{display:grid; border:2px solid var(--cell-line-strong); border-radius:0 0 8px 0; overflow:hidden; background:var(--cell-empty)}
+  .cell{
+    border:0; border-right:1px solid var(--cell-line); border-bottom:1px solid var(--cell-line);
+    background:var(--cell-empty); padding:0; min-height:0; aspect-ratio:1/1;
+    display:flex; align-items:center; justify-content:center; position:relative;
+    font-weight:800; color:#8aa0b3; line-height:1;
+  }
+  .cell.b5r{border-right:2px solid var(--cell-line-strong)}
+  .cell.b5b{border-bottom:2px solid var(--cell-line-strong)}
+  .cell.hl{background:var(--hl)}
+  .cell.painted{box-shadow:inset 0 0 0 1px rgba(0,0,0,.10)}
+  .cell.flash{animation:flash .9s ease}
+  @keyframes flash{0%,100%{box-shadow:inset 0 0 0 1px rgba(0,0,0,.10)}30%{box-shadow:inset 0 0 0 3px var(--amber), 0 0 0 3px var(--amber)}}
+  /* ---- toolbar ---- */
+  .toolbar{
+    margin:0 0 12px; background:var(--clue-bg); border:1px solid var(--line);
+    border-radius:18px; padding:10px 12px;
+    display:flex; flex-wrap:wrap; align-items:center; gap:8px;
+  }
+  .toolbar .sel-label{font-size:13px; font-weight:800; color:var(--muted); margin-right:2px}
+  .swatch{
+    width:44px; height:44px; min-height:44px; border-radius:50%; flex:none;
+    border:3px solid rgba(0,0,0,.16); padding:0; position:relative;
+    display:flex; align-items:center; justify-content:center; font-weight:800; font-size:17px;
+  }
+  .swatch[aria-pressed="true"]{border-color:var(--ink); box-shadow:0 0 0 3px var(--card), 0 0 0 6px var(--amber)}
+  .swatch.tool{background:var(--clue-bg); color:var(--muted)}
+  .toolbar .divider{width:2px; align-self:stretch; background:var(--line); border-radius:2px; margin:2px 2px}
+  /* ---- how to ---- */
+  .howto{margin-top:16px; padding:16px 18px 8px}
+  .howto h2{margin:0 0 10px; font-size:18px}
+  .howto p,.howto li{font-size:14.5px; line-height:1.75}
+  .howto ul{margin:0 0 10px; padding-left:1.3em}
+  .howto .note{color:var(--muted); font-size:13px}
+  .ex-chip{display:inline-flex; align-items:center; justify-content:center; width:22px; height:22px; border-radius:5px; font-weight:800; font-size:13px; vertical-align:-5px; box-shadow:inset 0 0 0 1px rgba(0,0,0,.14); margin:0 1px}
+  footer{margin-top:18px; text-align:center; color:var(--muted); font-size:12.5px; line-height:1.7}
+  /* ---- save warning / save code ---- */
+  .save-warning{
+    margin:0 0 14px; padding:12px 16px; border-radius:14px; font-weight:700;
+    font-size:14.5px; line-height:1.65;
+    background:color-mix(in srgb, var(--amber) 18%, var(--card));
+    border:2px solid var(--amber); color:var(--ink);
+  }
+  .savecard{margin-top:16px; padding:16px 18px 14px}
+  .savecard h2{margin:0 0 8px; font-size:18px}
+  .savecard p{font-size:14.5px; line-height:1.75; margin:0 0 10px}
+  .savecard .save-status{font-weight:800; color:var(--teal)}
+  .savecard .save-status.bad{color:var(--accent)}
+  .savecard textarea{
+    width:100%; min-height:64px; resize:vertical; border:2px solid var(--line);
+    border-radius:12px; background:var(--clue-bg); color:var(--ink);
+    font-family:ui-monospace,Menlo,Consolas,monospace; font-size:12.5px;
+    line-height:1.5; padding:10px 12px; word-break:break-all;
+  }
+  .savecard .btns{display:flex; flex-wrap:wrap; gap:10px; margin-top:10px}
+  .savecard .note{color:var(--muted); font-size:13px; margin:10px 0 0}
+  .savecard .ghost-btn.warn{border-color:var(--accent); color:var(--accent)}
+  /* ---- modal ---- */
+  .overlay{
+    position:fixed; inset:0; background:rgba(18,32,47,.55); z-index:20;
+    display:none; align-items:center; justify-content:center; padding:18px;
+    padding-bottom:calc(18px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+  }
+  .overlay.open{display:flex}
+  .modal{
+    background:var(--card); border-radius:22px; box-shadow:var(--shadow);
+    max-width:400px; width:100%; padding:24px 22px 20px; text-align:center; position:relative; overflow:hidden;
+  }
+  .modal h2{margin:0 0 4px; font-size:24px; font-weight:800}
+  .modal .pic-name{margin:0 0 14px; color:var(--muted); font-weight:700; font-size:15px}
+  .mini-art{display:grid; margin:0 auto 16px; width:min(220px,60vw); border:2px solid var(--cell-line-strong); border-radius:10px; overflow:hidden}
+  .mini-art div{aspect-ratio:1/1}
+  .modal .town-msg{margin:0 0 18px; font-weight:800; color:var(--teal); font-size:15px; line-height:1.6}
+  .modal .btns{display:flex; gap:10px; justify-content:center; flex-wrap:wrap}
+  .primary-btn{
+    background:var(--accent); color:var(--accent-ink); border:0; border-radius:999px;
+    padding:10px 22px; font-weight:800; font-size:15px; min-height:46px;
+  }
+  .ghost-btn{
+    background:transparent; color:var(--ink); border:2px solid var(--line); border-radius:999px;
+    padding:10px 20px; font-weight:800; font-size:15px; min-height:46px;
+  }
+  .confetti{position:absolute; top:-12px; width:9px; height:14px; border-radius:2px; animation:fall 2.4s ease-in forwards; pointer-events:none}
+  @keyframes fall{to{transform:translateY(560px) rotate(680deg); opacity:.15}}
+  @media (max-width:560px){
+    .wrap{padding:14px 8px 24px}
+    .game-card{padding:12px 6px 14px}
+    .selector{gap:6px}
+    .pz-btn .no{font-size:13.5px}
+    .swatch{width:42px; height:42px; min-height:42px}
+    .toolbar{gap:7px; padding:9px 10px}
+    .toolbar .sel-label{display:none}
+    .zoombar{gap:6px}
+    .zoombar .zoom-label{display:none}
+    .zoom-btn{padding:6px 11px; min-width:44px}
+    .zoom-level{min-width:64px}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .town-slot.on .built-item{animation:none}
+    .confetti{display:none}
+    .cell.flash{animation:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1><span class="c1">カラー</span><span class="c2">お絵かき</span><span class="c3">ロジック</span></h1>
+    <p class="lead">色付きの数字ヒントを頼りにマスを塗って、絵を完成させましょう。全10問をクリアすると、街が少しずつ発展していきます。</p>
+  </header>
+
+  <p class="save-warning" id="saveWarning" role="alert" hidden>この開き方では、進み具合をこのブラウザに保存できません。ページを閉じると最初からになってしまいます。プライベートブラウズをやめて開き直すか、下の「セーブコード」を控えておいてください。</p>
+
+  <section class="card town-card" aria-label="発展する街">
+    <div class="town-head"><strong>みんなの街</strong><span id="townCount">発展 0 / 10</span></div>
+    <svg class="town-svg" viewBox="0 0 800 210" role="img" aria-label="クリアするたびに建物が増えていく街の様子">
+      <defs>
+        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" style="stop-color:var(--sky1)"/><stop offset="1" style="stop-color:var(--sky2)"/>
+        </linearGradient>
+      </defs>
+      <rect x="0" y="0" width="800" height="210" fill="url(#sky)"/>
+      <circle cx="48" cy="36" r="20" fill="#ffd94d"/>
+      <g fill="#ffffff" opacity=".85">
+        <ellipse cx="180" cy="34" rx="34" ry="12"/><ellipse cx="205" cy="26" rx="24" ry="11"/>
+        <ellipse cx="520" cy="28" rx="30" ry="11"/><ellipse cx="543" cy="21" rx="20" ry="9"/>
+        <ellipse cx="700" cy="44" rx="26" ry="10"/>
+      </g>
+      <path d="M0 168 Q140 128 300 160 T800 150 V210 H0 Z" style="fill:var(--hill)"/>
+      <rect x="0" y="180" width="800" height="30" style="fill:var(--ground)"/>
+      <rect x="0" y="188" width="800" height="9" style="fill:var(--road)"/>
+      <!-- slots: outer g positions, inner .built-item animates -->
+      <g class="town-slot" data-slot="0" transform="translate(45,182)">
+        <g class="placeholder"><rect x="-26" y="-58" width="52" height="58" rx="9" fill="none" stroke="#ffffff" stroke-width="2" stroke-dasharray="5 5" opacity=".75"/><text y="-24" text-anchor="middle" font-size="15" font-weight="800" fill="#ffffff" opacity=".8">?</text></g>
+        <g class="built-item">
+          <rect x="-3" y="-24" width="7" height="24" rx="2" fill="#8a5a33"/>
+          <circle cx="0" cy="-42" r="19" fill="#2e9e5b"/><circle cx="-15" cy="-30" r="13" fill="#35b567"/><circle cx="15" cy="-30" r="13" fill="#35b567"/>
+          <circle cx="-9" cy="-44" r="3.4" fill="#e5484d"/><circle cx="8" cy="-36" r="3.4" fill="#e5484d"/><circle cx="1" cy="-54" r="3.4" fill="#e5484d"/>
+        </g>
+      </g>
+      <g class="town-slot" data-slot="1" transform="translate(118,182)">
+        <g class="placeholder"><rect x="-30" y="-40" width="60" height="40" rx="9" fill="none" stroke="#ffffff" stroke-width="2" stroke-dasharray="5 5" opacity=".75"/><text y="-14" text-anchor="middle" font-size="15" font-weight="800" fill="#ffffff" opacity=".8">?</text></g>
+        <g class="built-item">
+          <ellipse cx="0" cy="-4" rx="30" ry="8" fill="#8a5a33"/>
+          <g stroke="#2e9e5b" stroke-width="3" stroke-linecap="round">
+            <path d="M-20 -6 V-20"/><path d="M-7 -7 V-25"/><path d="M7 -7 V-22"/><path d="M20 -6 V-18"/>
+          </g>
+          <circle cx="-20" cy="-25" r="6.5" fill="#e5484d"/><circle cx="-7" cy="-31" r="7" fill="#f27bb5"/>
+          <circle cx="7" cy="-28" r="6.5" fill="#f5c518"/><circle cx="20" cy="-23" r="6" fill="#f08c2e"/>
+        </g>
+      </g>
+      <g class="town-slot" data-slot="2" transform="translate(192,182)">
+        <g class="placeholder"><rect x="-27" y="-58" width="54" height="58" rx="9" fill="none" stroke="#ffffff" stroke-width="2" stroke-dasharray="5 5" opacity=".75"/><text y="-24" text-anchor="middle" font-size="15" font-weight="800" fill="#ffffff" opacity=".8">?</text></g>
+        <g class="built-item">
+          <rect x="-21" y="-36" width="42" height="36" fill="#f3e2b8"/>
+          <polygon points="-26,-36 0,-58 26,-36" fill="#e5484d"/>
+          <rect x="-6" y="-21" width="12" height="21" rx="2" fill="#8a5a33"/>
+          <rect x="-17" y="-30" width="9" height="9" fill="#2f6fd0"/><rect x="8" y="-30" width="9" height="9" fill="#2f6fd0"/>
+        </g>
+      </g>
+      <g class="town-slot" data-slot="3" transform="translate(272,182)">
+        <g class="placeholder"><rect x="-30" y="-64" width="60" height="64" rx="9" fill="none" stroke="#ffffff" stroke-width="2" stroke-dasharray="5 5" opacity=".75"/><text y="-28" text-anchor="middle" font-size="15" font-weight="800" fill="#ffffff" opacity=".8">?</text></g>
+        <g class="built-item">
+          <rect x="-25" y="-44" width="50" height="44" fill="#f3e2b8"/>
+          <rect x="-27" y="-46" width="54" height="6" rx="3" fill="#8a5a33"/>
+          <ellipse cx="0" cy="-58" rx="15" ry="9" fill="#e8a94e"/>
+          <path d="M-8 -61 l5 5 M0 -63 l5 5 M8 -61 l5 5" stroke="#b97a2e" stroke-width="2.4" stroke-linecap="round"/>
+          <g><rect x="-27" y="-36" width="54" height="10" fill="#e5484d"/>
+          <rect x="-18" y="-36" width="9" height="10" fill="#ffffff"/><rect x="0" y="-36" width="9" height="10" fill="#ffffff"/><rect x="18" y="-36" width="9" height="10" fill="#ffffff"/></g>
+          <rect x="-19" y="-20" width="13" height="13" fill="#2f6fd0"/>
+          <rect x="6" y="-22" width="13" height="22" rx="2" fill="#8a5a33"/>
+        </g>
+      </g>
+      <g class="town-slot" data-slot="4" transform="translate(352,182)">
+        <g class="placeholder"><rect x="-30" y="-64" width="60" height="64" rx="9" fill="none" stroke="#ffffff" stroke-width="2" stroke-dasharray="5 5" opacity=".75"/><text y="-28" text-anchor="middle" font-size="15" font-weight="800" fill="#ffffff" opacity=".8">?</text></g>
+        <g class="built-item">
+          <rect x="-25" y="-44" width="50" height="44" fill="#fbe3ee"/>
+          <rect x="-27" y="-46" width="54" height="6" rx="3" fill="#0e8a7b"/>
+          <circle cx="0" cy="-60" r="12" fill="#ffffff" stroke="#0e8a7b" stroke-width="2.5"/>
+          <path d="M-6 -63 h11 v4 a5 5 0 0 1 -5 5 h-1 a5 5 0 0 1 -5 -5 Z" fill="#8a5a33"/>
+          <path d="M5 -62 a3.4 3.4 0 0 1 0 6.8" fill="none" stroke="#8a5a33" stroke-width="2"/>
+          <g><rect x="-27" y="-36" width="54" height="10" fill="#0e8a7b"/>
+          <rect x="-18" y="-36" width="9" height="10" fill="#ffffff"/><rect x="0" y="-36" width="9" height="10" fill="#ffffff"/><rect x="18" y="-36" width="9" height="10" fill="#ffffff"/></g>
+          <rect x="-19" y="-20" width="13" height="13" fill="#35a7e8"/>
+          <rect x="6" y="-22" width="13" height="22" rx="2" fill="#5d3d22"/>
+        </g>
+      </g>
+      <g class="town-slot" data-slot="5" transform="translate(428,182)">
+        <g class="placeholder"><rect x="-24" y="-96" width="48" height="96" rx="9" fill="none" stroke="#ffffff" stroke-width="2" stroke-dasharray="5 5" opacity=".75"/><text y="-44" text-anchor="middle" font-size="15" font-weight="800" fill="#ffffff" opacity=".8">?</text></g>
+        <g class="built-item">
+          <rect x="-13" y="-72" width="26" height="72" fill="#f3e2b8"/>
+          <polygon points="-17,-72 0,-96 17,-72" fill="#2f6fd0"/>
+          <circle cx="0" cy="-98" r="3.4" fill="#f5c518"/>
+          <circle cx="0" cy="-56" r="10" fill="#ffffff" stroke="#8a5a33" stroke-width="2.5"/>
+          <path d="M0 -56 V-63 M0 -56 L5 -53" stroke="#333a45" stroke-width="2.4" stroke-linecap="round"/>
+          <rect x="-6" y="-20" width="12" height="20" rx="6" fill="#2f6fd0"/>
+        </g>
+      </g>
+      <g class="town-slot" data-slot="6" transform="translate(508,182)">
+        <g class="placeholder"><rect x="-40" y="-46" width="80" height="46" rx="9" fill="none" stroke="#ffffff" stroke-width="2" stroke-dasharray="5 5" opacity=".75"/><text y="-16" text-anchor="middle" font-size="15" font-weight="800" fill="#ffffff" opacity=".8">?</text></g>
+        <g class="built-item">
+          <rect x="-42" y="-9" width="84" height="11" rx="5" fill="#35a7e8"/>
+          <path d="M-38 -8 Q0 -44 38 -8" fill="none" stroke="#e5484d" stroke-width="7" stroke-linecap="round"/>
+          <path d="M-38 -16 H38" stroke="#b93236" stroke-width="4" stroke-linecap="round"/>
+          <g stroke="#e5484d" stroke-width="3.4"><path d="M-24 -16 V-25"/><path d="M0 -16 V-30"/><path d="M24 -16 V-25"/></g>
+          <rect x="-30" y="-14" width="7" height="12" fill="#8a5a33"/><rect x="23" y="-14" width="7" height="12" fill="#8a5a33"/>
+        </g>
+      </g>
+      <g class="town-slot" data-slot="7" transform="translate(588,182)">
+        <g class="placeholder"><rect x="-26" y="-88" width="52" height="88" rx="9" fill="none" stroke="#ffffff" stroke-width="2" stroke-dasharray="5 5" opacity=".75"/><text y="-40" text-anchor="middle" font-size="15" font-weight="800" fill="#ffffff" opacity=".8">?</text></g>
+        <g class="built-item">
+          <polygon points="-8,-66 -44,-78 -44,-54" fill="#ffd94d" opacity=".55"/>
+          <polygon points="8,-66 44,-78 44,-54" fill="#ffd94d" opacity=".55"/>
+          <polygon points="-15,0 -10,-56 10,-56 15,0" fill="#ffffff"/>
+          <polygon points="-13.4,-16 -12,-32 12,-32 13.4,-16" fill="#e5484d"/>
+          <polygon points="-11.2,-40 -10.4,-52 10.4,-52 11.2,-40" fill="#e5484d"/>
+          <rect x="-8" y="-68" width="16" height="12" fill="#ffd94d" stroke="#333a45" stroke-width="2"/>
+          <polygon points="-11,-68 0,-80 11,-68" fill="#333a45"/>
+          <rect x="-5" y="-14" width="10" height="14" rx="4" fill="#333a45"/>
+        </g>
+      </g>
+      <g class="town-slot" data-slot="8" transform="translate(672,182)">
+        <g class="placeholder"><rect x="-40" y="-96" width="80" height="96" rx="9" fill="none" stroke="#ffffff" stroke-width="2" stroke-dasharray="5 5" opacity=".75"/><text y="-44" text-anchor="middle" font-size="15" font-weight="800" fill="#ffffff" opacity=".8">?</text></g>
+        <g class="built-item">
+          <path d="M0 -52 L-20 0 M0 -52 L20 0" stroke="#333a45" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="0" cy="-56" r="38" fill="none" stroke="#f27bb5" stroke-width="4.5"/>
+          <g stroke="#f5c518" stroke-width="2.6">
+            <path d="M0 -94 V-18"/><path d="M-38 -56 H38"/><path d="M-27 -83 L27 -29"/><path d="M27 -83 L-27 -29"/>
+          </g>
+          <circle cx="0" cy="-56" r="5.5" fill="#333a45"/>
+          <g>
+            <circle cx="0" cy="-94" r="6" fill="#e5484d"/><circle cx="27" cy="-83" r="6" fill="#f5c518"/>
+            <circle cx="38" cy="-56" r="6" fill="#2f6fd0"/><circle cx="27" cy="-29" r="6" fill="#2e9e5b"/>
+            <circle cx="0" cy="-18" r="6" fill="#f27bb5"/><circle cx="-27" cy="-29" r="6" fill="#f08c2e"/>
+            <circle cx="-38" cy="-56" r="6" fill="#35a7e8"/><circle cx="-27" cy="-83" r="6" fill="#9b6dd6"/>
+          </g>
+        </g>
+      </g>
+      <g class="town-slot" data-slot="9" transform="translate(756,182)">
+        <g class="placeholder"><rect x="-38" y="-84" width="76" height="84" rx="9" fill="none" stroke="#ffffff" stroke-width="2" stroke-dasharray="5 5" opacity=".75"/><text y="-38" text-anchor="middle" font-size="15" font-weight="800" fill="#ffffff" opacity=".8">?</text></g>
+        <g class="built-item">
+          <rect x="-36" y="-56" width="17" height="56" fill="#e9ddc4"/>
+          <rect x="19" y="-56" width="17" height="56" fill="#e9ddc4"/>
+          <rect x="-24" y="-44" width="48" height="44" fill="#f3e2b8"/>
+          <g fill="#e9ddc4">
+            <rect x="-36" y="-64" width="6" height="9"/><rect x="-27" y="-64" width="6" height="9"/>
+            <rect x="19" y="-64" width="6" height="9"/><rect x="28" y="-64" width="6" height="9"/>
+            <rect x="-18" y="-52" width="7" height="9"/><rect x="-4" y="-52" width="7" height="9"/><rect x="11" y="-52" width="7" height="9"/>
+          </g>
+          <polygon points="-24,-44 0,-66 24,-44" fill="#e5484d"/>
+          <path d="M0 -66 V-80" stroke="#333a45" stroke-width="2.6"/>
+          <polygon points="0,-80 15,-75.5 0,-71" fill="#e5484d"/>
+          <path d="M-27.5 -64 V-76 M27.5 -64 V-76" stroke="#333a45" stroke-width="2.2"/>
+          <polygon points="-27.5,-76 -17,-72.5 -27.5,-69" fill="#f5c518"/>
+          <polygon points="27.5,-76 38,-72.5 27.5,-69" fill="#f5c518"/>
+          <rect x="-31" y="-46" width="7" height="10" rx="3" fill="#f5c518"/>
+          <rect x="24" y="-46" width="7" height="10" rx="3" fill="#f5c518"/>
+          <path d="M-8 0 V-18 a8 8 0 0 1 16 0 V0 Z" fill="#333a45"/>
+        </g>
+      </g>
+    </svg>
+  </section>
+
+  <nav class="selector" id="selector" aria-label="問題を選ぶ"></nav>
+
+  <main class="card game-card">
+    <div class="status">
+      <div class="title" id="puzzleTitle">第1問<small id="puzzleMeta"></small></div>
+      <button class="tool-btn" id="hintBtn" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-4 10.5c.8.7 1 1.5 1 2.5h6c0-1 .2-1.8 1-2.5A6 6 0 0 0 12 3Z"/></svg>
+        <span id="hintLabel">ヒント 残り5</span>
+      </button>
+      <button class="tool-btn" id="undoBtn" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5 4 9l4 4"/><path d="M4 9h9a6 6 0 0 1 0 12h-3"/></svg>
+        もどす
+      </button>
+      <button class="tool-btn" id="resetBtn" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 3v5h-5"/></svg>
+        <span id="resetLabel">リセット</span>
+      </button>
+    </div>
+    <p class="message" id="message" aria-live="polite"></p>
+    <div class="toolbar" id="toolbar" aria-label="色と道具を選ぶ">
+      <span class="sel-label" id="selLabel">色を選ぶ</span>
+      <span id="palette" style="display:contents"></span>
+      <span class="divider" aria-hidden="true"></span>
+      <button class="swatch tool" id="xTool" type="button" aria-pressed="false" aria-label="バツ印（塗らないマスの目印）" title="バツ印">×</button>
+      <button class="swatch tool" id="eraseTool" type="button" aria-pressed="false" aria-label="消しゴム" title="消しゴム">
+        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="m7 20-4-4L15.5 3.5a2.1 2.1 0 0 1 3 0l2 2a2.1 2.1 0 0 1 0 3L11 18"/><path d="M7 20h13"/></svg>
+      </button>
+    </div>
+    <div class="zoombar" aria-label="盤面の拡大">
+      <span class="zoom-label">拡大</span>
+      <button class="zoom-btn" id="zoomOutBtn" type="button" aria-label="盤面を縮小する">−</button>
+      <button class="zoom-btn zoom-level" id="zoomLevelBtn" type="button" aria-label="全体表示に戻す" title="全体表示に戻す">100%</button>
+      <button class="zoom-btn" id="zoomInBtn" type="button" aria-label="盤面を拡大する">＋</button>
+      <button class="zoom-btn" id="zoomFitBtn" type="button">全体</button>
+      <button class="zoom-btn" id="panTool" type="button" aria-pressed="false" aria-label="移動（ドラッグで盤面を動かす）">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M3 12h18"/><path d="m8.5 6.5 3.5-3.5 3.5 3.5M8.5 17.5l3.5 3.5 3.5-3.5M6.5 8.5 3 12l3.5 3.5M17.5 8.5 21 12l-3.5 3.5"/></svg>
+        移動
+      </button>
+      <span class="zoom-hint" id="zoomHint" hidden>「移動」でドラッグ、または数字の部分をドラッグすると盤面を動かせます</span>
+    </div>
+    <div class="board-scroll" id="boardScroll">
+      <div class="board" id="board" role="grid" aria-label="お絵かきロジックの盤面"></div>
+    </div>
+  </main>
+
+  <section class="card howto">
+    <h2>遊び方</h2>
+    <ul>
+      <li>数字は、その行・列で<strong>連続して塗るマスの数</strong>です。数字の背景色が、塗る色を表します。</li>
+      <li>たとえば <span class="ex-chip" style="background:#e5484d;color:#fff">3</span><span class="ex-chip" style="background:#2f6fd0;color:#fff">2</span> は「赤を3マス、青を2マス」の順に並ぶという意味です。<strong>違う色同士は、くっついて並んでもかまいません。</strong>同じ色の数字が並ぶときだけ、間に1マス以上空きます。</li>
+      <li>盤面の上の色を選んでマスをタップ、またはなぞって塗ります。同じ色のマスをタップすると消えます。</li>
+      <li><strong>×印</strong>は「ここは塗らない」という目印です。×でなぞっても、<strong>すでに塗ったマスは消えません</strong>。PCでは右クリックでも×を付けられます。</li>
+      <li>その数字の分のマスを正しく塗り終えると、<strong>その数字だけが暗く</strong>なります。</li>
+      <li>マスが小さくて塗りにくいときは、盤面の上の<strong>「＋」ボタンで拡大</strong>できます（最大300%）。拡大中は<strong>「移動」</strong>を選んでドラッグするか、数字の部分をドラッグすると盤面を動かせます。「全体」または％表示を押すと元の大きさに戻ります。</li>
+      <li>行き詰まったら<strong>ヒント</strong>（1問につき5回まで）。正解のマスを1つ教えてくれます。タイマーはありませんので、ゆっくりどうぞ。</li>
+      <li>クリアするたびに、上の街に建物が1つ増えていきます。全10問で街が完成します。</li>
+    </ul>
+    <p class="note">進み具合は、このブラウザの中の2か所に自動で保存されます。ページを閉じても、次に開いたときに続きから遊べます。ただしプライベートブラウズで開いた場合や、ブラウザのデータを消した場合は保存が残りません。そのときは下のセーブコードが頼りになります。絵柄はすべてオリジナルです。</p>
+  </section>
+
+  <section class="card savecard" aria-label="進み具合の保存">
+    <h2>進み具合の保存</h2>
+    <p class="save-status" id="saveStatus">保存の状態を確認しています…</p>
+    <p>ブラウザの保存が消えてしまっても戻せるように、今の進み具合を文字の「セーブコード」にできます。コードをメモやメールなどに控えておき、戻したいときに貼り付けて「コードから復元する」を押してください。別のブラウザや別の端末へ移すときにも使えます。</p>
+    <textarea id="saveCodeText" aria-label="セーブコード" placeholder="ここにセーブコードが表示されます。復元するときは、控えておいたコードをここに貼り付けてください。" spellcheck="false"></textarea>
+    <div class="btns">
+      <button class="primary-btn" id="makeCodeBtn" type="button">セーブコードを作ってコピー</button>
+      <button class="ghost-btn" id="restoreCodeBtn" type="button"><span id="restoreCodeLabel">コードから復元する</span></button>
+    </div>
+    <p class="note" id="saveCodeMsg" aria-live="polite"></p>
+    <p class="note">Safariでは、プライベートブラウズで開くと保存が残りません。通常のタブで開くか、共有ボタンから「ホーム画面に追加」して開くと、保存が消えにくくなります。</p>
+  </section>
+
+  <footer>カラーお絵かきロジック 全10問（10×10・15×15・20×20）</footer>
+</div>
+
+<div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal" id="modal">
+    <h2 id="modalTitle">クリア！</h2>
+    <p class="pic-name" id="modalPic"></p>
+    <div class="mini-art" id="miniArt" aria-hidden="true"></div>
+    <p class="town-msg" id="modalTown"></p>
+    <div class="btns">
+      <button class="primary-btn" id="nextBtn" type="button">次の問題へ</button>
+      <button class="ghost-btn" id="closeBtn" type="button">閉じる</button>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+var COLORS = {
+  G:{hex:"#2e9e5b", name:"緑",   dark:false},
+  g:{hex:"#8fd14f", name:"黄緑", dark:true},
+  R:{hex:"#e5484d", name:"赤",   dark:false},
+  P:{hex:"#f27bb5", name:"ピンク",dark:false},
+  Y:{hex:"#f5c518", name:"黄",   dark:true},
+  O:{hex:"#f08c2e", name:"橙",   dark:false},
+  B:{hex:"#2f6fd0", name:"青",   dark:false},
+  b:{hex:"#35a7e8", name:"そらいろ", dark:true},
+  N:{hex:"#8a5a33", name:"茶",   dark:false},
+  C:{hex:"#f3e2b8", name:"クリーム",dark:true},
+  /* Formerly white parts (awning stripes, clock face, lighthouse stripes) are
+     painted a dark neutral gray so a painted cell is clearly distinguishable
+     from an empty one. Together with the neutral light gray (S, no blue tint)
+     and the vivid sky blue (b, #35a7e8), gray vs. light blue stays obvious
+     even in small clue chips — same scheme as the original version.
+     Keys stay unchanged so progress saved in the browser still loads. */
+  W:{hex:"#5f6368", name:"グレー", dark:false},
+  S:{hex:"#a6a6a6", name:"うすグレー", dark:true},
+  K:{hex:"#333a45", name:"黒",   dark:false}
+};
+var PUZZLES = [
+  {name:"大きな木", town:"木が植わりました", stars:1, art:[
+    "...GGGG...","..GGGGGG..",".GgGGGGgG.",".GGRGGGRG.","GGGGGGGGGG",
+    ".GgGRRGgG.","..GGGGGG..","....NN....","....NN....","..gggggg.."]},
+  {name:"チューリップ", town:"花壇ができました", stars:2, art:[
+    ".RR....RR.",".RRR..RRR.",".RRRRRRRR.","..RRRRRR..","...RRRR...",
+    "....GG....",".GG.GG.GG.",".GG.GG.GG.",".GGGGGGGG.","...gggg..."]},
+  {name:"おうち", town:"家が建ちました", stars:2, art:[
+    "....RR....","...RRRR...","..RRRRRR..",".RRRRRRRR.","RRRRRRRRRR",
+    ".CCCNNCCC.",".CBCCNNCC.",".CBCCNNCC.",".CCCNNCCC.",".gggggggg."]},
+  {name:"パン屋さん", town:"パン屋さんが開店しました", stars:3, art:[
+    ".....NNNNN.....","....NYYYYYN....","...NYYOOYYYN...","...NYYYYYYYN...",
+    "....NYYYYYN....",".....NNNNN.....","..CCCCCCCCCCC..","..RWRWRWRWRWR..",
+    "..CCCCCCCCCCC..","..CCBBBCCBBBCC.","..CCBBBCCNNNCC.","..CCBBBCCNNNCC.",
+    "..CCCCCCCNNNCC.","..CCCCCCCNNNCC.",".ggggggggggggg."]},
+  {name:"カフェ", town:"カフェが開店しました", stars:3, art:[
+    "....bb...bb....","...bb...bb.....","....bb...bb....","..CCCCCCCCCC...",
+    "..CNNNNNNNNC.C.","..CCCCCCCCCC.C.","...CCCCCCCC.CC.","...CCCCCCCC....",
+    "....CCCCCC.....",".....CCCC......","..bbbbbbbbbb...",".bbbbbbbbbbbb..",
+    "...............","..RR..PP..RR...",".ggggggggggggg."]},
+  {name:"時計台", town:"時計台が建ちました", stars:3, art:[
+    ".......Y.......","......YYY......",".....BBBBB.....","....BBBBBBB....",
+    "...BBBBBBBBB...","....CCCCCCC....","....CWWWWWC....","....WWKKKWW....",
+    "....WKKKKKW....","....WWWKWWW....","....CWWWWWC....","....CCCCCCC....",
+    "....CCBBBCC....","....CCBBBCC....","...ggggggggg..."]},
+  {name:"橋", town:"橋がかかりました", stars:3, art:[
+    ".YY............","YYYY....bb.....",".YY...bbbbbb...","..R.........R..",
+    "..R..R...R..R..","..RRRRRRRRRRR..",".RRRRRRRRRRRRR.","RRRRRRRRRRRRRRR",
+    "..NN..NN..NN...","..NN..NN..NN...","bbbbbbbbbbbbbbb","bBBbbBBbbBBbbBb",
+    "bbbbbbbbbbbbbbb","bbBBbbBBbbBBbbb","bbbbbbbbbbbbbbb"]},
+  {name:"灯台", town:"灯台に明かりが灯りました", stars:4, art:[
+    "bbbb...YYYY...bbbb..","bbbbb.KKKKKK.bbbbb..","YYY...KKKKKKKK...YY.",
+    ".YYYY.WWWWWWWW.YYYY.","YYY...RRRKRRRR...YYY",".....WWWWWWWW.......",
+    "....RRRRRRRRR.......","....WWWKWWWWW.......","....RRRRRRRRR.......",
+    "...WWWWWWWWWWW......","...RRRKRRRRRRR......","...WWWWWWWWWWW......",
+    "..RRRRRRRRRRRRR.....","..WWWWWWKKWWWWW.....",".KKKKKKKKKKKKKKKKK..",
+    "bbbbbbbbbbbbbbbbbbbb","bBBbbBBbbBBbbBBbbBBb","bbbbbbbbbbbbbbbbbbbb",
+    "bbBBbbBBbbBBbbBBbbBb","bbbbbbbbbbbbbbbbbbbb"]},
+  {name:"観覧車", town:"観覧車が回り始めました", stars:4, art:[
+    "......PPPPPPPP......","....PPPPPPPPPPPP....","...PPbbbbbbbbbbPP...",
+    "..PbbbRRbbbbYYbbbP..",".PbRRRRbbbbYYYYbbP..",".PbbRRbbbbbbYYbbbP..",
+    "PbbbbbbYYbbYYbbbbbP.","PbbbbbYYbbbbYYbbbbP.","PbbbbYYbbKKbbYYbbbP.",
+    "PbbYYbbbbKKbbbbYYbP.","PbbbbYYbbKKbbYYbbbP.","PbbbbbYYbbbbYYbbbbP.",
+    "PbbbbbbYYbbYYbbbbbP.",".PbbGGbbbbbbBBbbbP..",".PbGGGGbbbbBBBBbbP..",
+    "..PbbbGGbbbbBBbbbP..","...PPbbbbbbbbbbPP...","....PPPPPPPPPPPP....",
+    "......KPPPPPPK......","....gggggggggggg...."]},
+  {name:"お城", town:"お城が完成しました", stars:4, art:[
+    "...R............R...","...RR...........RR..","...K............K...",
+    "..KKK..........KKK..","..KYK..........KYK..","..KKK....RR....KKK..",
+    "..KKK...RRRR...KKK..","..KKK..RRRRRR..KKK..","..CCCCCCCCCCCCCCCC..",
+    "..CCCCCCCCCCCCCCCC..","..CBBCCCCCCCCCCBBC..","..CBBCCCCKKCCCCBBC..",
+    "..CCCCCCCKKCCCCCCC..","..CCCCCCCKKCCCCCCC..","..CCCCCCCKKCCCCCCC..",
+    "..CCCCCCCKKCCCCCCC..","gggggggKKKKggggggggg","gggggggKKKKggggggggg",
+    "..GG....KK....GG....",".GGGG...KK...GGGG..."]}
+];
+var HINTS_PER_PUZZLE = 5;
+
+function runsOf(line){
+  var out=[], i=0;
+  while(i<line.length){
+    if(line[i]==="."){ i++; continue; }
+    var j=i;
+    while(j<line.length && line[j]===line[i]) j++;
+    out.push({color:line[i], len:j-i, start:i, end:j-1});
+    i=j;
+  }
+  return out;
+}
+PUZZLES.forEach(function(p){
+  p.n = p.art.length;
+  p.rowRuns = p.art.map(runsOf);
+  p.colRuns = [];
+  for(var c=0;c<p.n;c++){
+    var col="";
+    for(var r=0;r<p.n;r++) col+=p.art[r][c];
+    p.colRuns.push(runsOf(col));
+  }
+  var seen={}, order=[];
+  p.art.join("").split("").forEach(function(ch){
+    if(ch!=="." && !seen[ch]){ seen[ch]=1; order.push(ch); }
+  });
+  p.colors = order;
+});
+
+var states = PUZZLES.map(function(p){
+  return {
+    grid: p.art.map(function(){ return new Array(p.n).fill(""); }),
+    hints: HINTS_PER_PUZZLE,
+    undo: [],
+    cleared: false
+  };
+});
+var current = 0;
+var tool = {type:"paint", color:PUZZLES[0].colors[0]};
+var lastColor = PUZZLES[0].colors[0];
+/* ---- zoom (board magnification) ---- */
+var ZOOM_LEVELS = [1, 1.25, 1.5, 1.75, 2, 2.5, 3];
+var zoomIndex = 0;
+var zoomLevel = ZOOM_LEVELS[0];
+
+/* ---- progress saved in the visitor's browser (public version) ----
+   Saved in two places (localStorage + IndexedDB) because Safari can drop
+   one of them (private browsing, site-data cleanup, storage eviction).
+   Whichever copy is newer wins on load. A save code (below) is the manual
+   fallback that survives even a full data wipe or a change of browser. */
+var STORAGE_KEY = "karaoekaki-logic-progress-v1";
+var lastSavedAt = 0;      // timestamp of the state currently in memory
+var userEdited = false;   // true once the player changes anything this visit
+var lsOk = null, idbOk = null; // null = not known yet
+var idbChecked = false;   // initial IndexedDB read finished
+var pendingIdbJson = null;
+
+function buildPayload(){
+  return {
+    v: 1,
+    t: Date.now(),
+    current: current,
+    zoom: zoomLevel,
+    puzzles: states.map(function(st){
+      return {
+        grid: st.grid.map(function(row){
+          return row.map(function(v){ return v === "" ? "." : v; }).join("");
+        }),
+        hints: st.hints,
+        cleared: !!st.cleared
+      };
+    })
+  };
+}
+function writeLocal(json){
+  try{
+    localStorage.setItem(STORAGE_KEY, json);
+    return localStorage.getItem(STORAGE_KEY) === json; // verify it stuck
+  }catch(e){ return false; }
+}
+var idbDb = null, idbOpening = null;
+function idbOpen(cb){
+  if(idbDb){ cb(idbDb); return; }
+  if(idbOpening){ idbOpening.push(cb); return; }
+  if(!window.indexedDB){ cb(null); return; }
+  idbOpening = [cb];
+  var done = function(db){
+    idbDb = db;
+    var cbs = idbOpening; idbOpening = null;
+    cbs.forEach(function(f){ f(db); });
+  };
+  try{
+    var req = indexedDB.open("karaoekaki-logic", 1);
+    req.onupgradeneeded = function(){
+      try{ req.result.createObjectStore("progress"); }catch(e){}
+    };
+    req.onsuccess = function(){ done(req.result); };
+    req.onerror = function(){ done(null); };
+    req.onblocked = function(){ done(null); };
+  }catch(e){ done(null); }
+}
+function writeIdb(json){
+  if(!idbChecked){ pendingIdbJson = json; return; } // don't clobber the copy we haven't read yet
+  idbOpen(function(db){
+    if(!db){ idbOk = false; updateSaveUI(); return; }
+    try{
+      var tx = db.transaction("progress", "readwrite");
+      tx.objectStore("progress").put(json, "v1");
+      tx.oncomplete = function(){ idbOk = true; updateSaveUI(); };
+      tx.onerror = function(){ idbOk = false; updateSaveUI(); };
+      tx.onabort = function(){ idbOk = false; updateSaveUI(); };
+    }catch(e){ idbOk = false; updateSaveUI(); }
+  });
+}
+function saveProgress(){
+  var data = buildPayload();
+  lastSavedAt = data.t;
+  var json = JSON.stringify(data);
+  lsOk = writeLocal(json);
+  writeIdb(json);
+  updateSaveUI();
+}
+function applyPayload(data){
+  if(!data || !Array.isArray(data.puzzles)) return 0;
+  PUZZLES.forEach(function(p, idx){
+    var saved = data.puzzles[idx];
+    if(!saved || !Array.isArray(saved.grid) || saved.grid.length !== p.n) return;
+    var grid = [];
+    for(var r=0;r<p.n;r++){
+      var row = saved.grid[r];
+      if(typeof row !== "string" || row.length !== p.n) return;
+      var cells = [];
+      for(var c=0;c<p.n;c++){
+        var ch = row[c];
+        if(ch === ".") cells.push("");
+        else if(ch === "X" || COLORS[ch]) cells.push(ch);
+        else return;
+      }
+      grid.push(cells);
+    }
+    states[idx].grid = grid;
+    states[idx].undo = [];
+    if(typeof saved.hints === "number" && isFinite(saved.hints)){
+      states[idx].hints = Math.max(0, Math.min(HINTS_PER_PUZZLE, Math.floor(saved.hints)));
+    }
+    states[idx].cleared = !!saved.cleared;
+  });
+  if(typeof data.zoom === "number"){
+    var zi = ZOOM_LEVELS.indexOf(data.zoom);
+    if(zi >= 0){ zoomIndex = zi; zoomLevel = ZOOM_LEVELS[zi]; }
+  }
+  if(typeof data.t === "number" && isFinite(data.t)) lastSavedAt = data.t;
+  if(typeof data.current === "number" && data.current >= 0 && data.current < PUZZLES.length){
+    return Math.floor(data.current);
+  }
+  return 0;
+}
+function loadProgress(){
+  try{
+    var raw = localStorage.getItem(STORAGE_KEY);
+    lsOk = true;
+    if(!raw) return 0;
+    return applyPayload(JSON.parse(raw));
+  }catch(e){
+    lsOk = false; // unavailable (e.g. private mode) or corrupted: start fresh
+    return 0;
+  }
+}
+/* After the first render, check the IndexedDB copy: if localStorage was
+   wiped but IndexedDB survived (or vice versa), restore the newer one. */
+function initStorageCheck(){
+  var finished = false;
+  var finish = function(idbJson){
+    if(finished) return;
+    finished = true;
+    idbChecked = true;
+    var restored = false;
+    if(idbJson){
+      idbOk = true;
+      try{
+        var data = JSON.parse(idbJson);
+        if(data && typeof data.t === "number" && data.t > lastSavedAt && !userEdited){
+          var idx = applyPayload(data);
+          refreshTown(true);
+          loadPuzzle(idx); // also writes the restored state back to both stores
+          setMessage("保存されていた進み具合を復元しました。");
+          restored = true;
+        }
+      }catch(e){ /* corrupted copy: ignore it */ }
+    }
+    if(!restored && pendingIdbJson) writeIdb(pendingIdbJson);
+    pendingIdbJson = null;
+    updateSaveUI();
+  };
+  idbOpen(function(db){
+    if(!db){ idbOk = false; finish(null); return; }
+    try{
+      var req = db.transaction("progress", "readonly").objectStore("progress").get("v1");
+      req.onsuccess = function(){ finish(typeof req.result === "string" ? req.result : null); };
+      req.onerror = function(){ idbOk = false; finish(null); };
+    }catch(e){ idbOk = false; finish(null); }
+  });
+  setTimeout(function(){ finish(null); }, 3000); // never block saving on a hung DB
+}
+function updateSaveUI(){
+  var status = document.getElementById("saveStatus");
+  var warning = document.getElementById("saveWarning");
+  if(!status || !warning) return;
+  var bothBad = lsOk === false && idbOk === false;
+  warning.hidden = !bothBad;
+  if(bothBad){
+    status.textContent = "このブラウザには保存できませんでした。セーブコードを控えておいてください。";
+    status.classList.add("bad");
+  }else if(lsOk || idbOk){
+    var when = lastSavedAt ? new Date(lastSavedAt) : null;
+    status.textContent = "このブラウザに保存しました" +
+      (when ? "（" + when.getHours() + ":" + ("0" + when.getMinutes()).slice(-2) + "）" : "") + "。";
+    status.classList.remove("bad");
+  }
+}
+/* Ask the browser to keep this site's storage (best effort, no prompt in
+   Safari/Chrome). Requested on the first tap, as some browsers require a
+   user gesture or engagement before granting it. */
+var persistAsked = false;
+document.addEventListener("pointerdown", function(){
+  if(persistAsked) return;
+  persistAsked = true;
+  try{
+    if(navigator.storage && navigator.storage.persist) navigator.storage.persist();
+  }catch(e){}
+}, true);
+window.addEventListener("pagehide", function(){
+  if(idbChecked || userEdited) saveProgress();
+});
+document.addEventListener("visibilitychange", function(){
+  if(document.visibilityState === "hidden" && (idbChecked || userEdited)) saveProgress();
+});
+
+/* ---- save code: progress as copyable text ---- */
+function codeChecksum(s){
+  var h = 0;
+  for(var i=0;i<s.length;i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+  return h.toString(36);
+}
+function makeSaveCode(){
+  var data = buildPayload();
+  var compact = {
+    v: 1, c: data.current, z: data.zoom,
+    p: data.puzzles.map(function(pz){
+      return [pz.grid.join("/"), pz.hints, pz.cleared ? 1 : 0];
+    })
+  };
+  var b64 = btoa(JSON.stringify(compact))
+    .replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  return "KOLOGIC1." + b64 + "." + codeChecksum(b64);
+}
+function parseSaveCode(text){
+  var s = String(text || "").replace(/\s+/g, "");
+  var m = s.match(/^KOLOGIC1\.([A-Za-z0-9\-_]+)\.([a-z0-9]+)$/);
+  if(!m || codeChecksum(m[1]) !== m[2]) return null;
+  var compact;
+  try{
+    var b64 = m[1].replace(/-/g, "+").replace(/_/g, "/");
+    while(b64.length % 4) b64 += "=";
+    compact = JSON.parse(atob(b64));
+  }catch(e){ return null; }
+  if(!compact || compact.v !== 1 || !Array.isArray(compact.p) ||
+     compact.p.length !== PUZZLES.length) return null;
+  var puzzles = [];
+  for(var i=0;i<PUZZLES.length;i++){
+    var entry = compact.p[i], n = PUZZLES[i].n;
+    if(!Array.isArray(entry) || typeof entry[0] !== "string") return null;
+    var rows = entry[0].split("/");
+    if(rows.length !== n) return null;
+    for(var r=0;r<n;r++){
+      if(rows[r].length !== n || /[^.XA-Za-z]/.test(rows[r])) return null;
+      for(var c=0;c<n;c++){
+        var ch = rows[r][c];
+        if(ch !== "." && ch !== "X" && !COLORS[ch]) return null;
+      }
+    }
+    puzzles.push({
+      grid: rows,
+      hints: (typeof entry[1] === "number") ? entry[1] : HINTS_PER_PUZZLE,
+      cleared: !!entry[2]
+    });
+  }
+  return {
+    v: 1, t: Date.now(),
+    current: (typeof compact.c === "number") ? compact.c : 0,
+    zoom: compact.z, puzzles: puzzles
+  };
+}
+function refreshTown(restored){
+  states.forEach(function(st, idx){
+    var slot = document.querySelector('.town-slot[data-slot="' + idx + '"]');
+    if(!slot) return;
+    if(st.cleared && restored) slot.classList.add("no-anim");
+    slot.classList.toggle("on", !!st.cleared);
+  });
+}
+
+var boardEl = document.getElementById("board");
+var messageEl = document.getElementById("message");
+var cellEls = [], rowClueEls = [], colClueEls = [];
+var rowChipEls = [], colChipEls = [];
+
+function setMessage(t){ messageEl.textContent = t || ""; }
+function starsText(s){ var t=""; for(var i=0;i<s;i++) t+="★"; return t; }
+
+function buildSelector(){
+  var nav = document.getElementById("selector");
+  nav.innerHTML = "";
+  PUZZLES.forEach(function(p, idx){
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "pz-btn" + (states[idx].cleared ? " cleared" : "");
+    b.setAttribute("aria-current", idx===current ? "true" : "false");
+    var label = states[idx].cleared ? ("✓ " + p.name) : (p.n + "×" + p.n);
+    b.innerHTML = '<span class="no">第' + (idx+1) + '問</span>' +
+      '<span class="meta">' + label + '</span>' +
+      '<span class="stars" aria-label="難易度' + p.stars + '">' + starsText(p.stars) + '</span>';
+    b.addEventListener("click", function(){ userEdited = true; loadPuzzle(idx); });
+    nav.appendChild(b);
+  });
+}
+
+function chipEl(run, size){
+  var s = document.createElement("span");
+  s.className = "chip";
+  s.textContent = run.len;
+  s.style.width = size + "px";
+  s.style.height = size + "px";
+  s.style.fontSize = Math.max(9, Math.round(size*0.68)) + "px";
+  s.style.background = COLORS[run.color].hex;
+  s.style.color = COLORS[run.color].dark ? "#333a45" : "#ffffff";
+  s.title = COLORS[run.color].name + " " + run.len + "マス";
+  return s;
+}
+
+function loadPuzzle(idx){
+  current = idx;
+  var p = PUZZLES[idx], st = states[idx];
+  if(tool.type==="paint" && p.colors.indexOf(tool.color)<0) tool.color = p.colors[0];
+  if(p.colors.indexOf(lastColor)<0) lastColor = p.colors[0];
+  if(tool.type==="paint") lastColor = tool.color;
+  document.getElementById("puzzleTitle").firstChild.textContent = "第" + (idx+1) + "問";
+  document.getElementById("puzzleMeta").textContent =
+    p.n + "×" + p.n + "　" + starsText(p.stars) + (st.cleared ? "　✓ " + p.name : "");
+  buildSelector();
+  buildPalette();
+  buildBoard();
+  updateZoomUI();
+  updateStatus();
+  setMessage(st.cleared ? "クリア済みです。リセットすればもう一度遊べます。" : "");
+  resetArm(false);
+  saveProgress();
+}
+
+function buildPalette(){
+  var p = PUZZLES[current];
+  var pal = document.getElementById("palette");
+  pal.innerHTML = "";
+  p.colors.forEach(function(ch){
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "swatch";
+    b.style.background = COLORS[ch].hex;
+    b.setAttribute("aria-pressed", (tool.type==="paint" && tool.color===ch) ? "true" : "false");
+    b.setAttribute("aria-label", COLORS[ch].name + "で塗る");
+    b.title = COLORS[ch].name;
+    b.addEventListener("click", function(){
+      tool = {type:"paint", color:ch};
+      lastColor = ch;
+      refreshToolUI();
+    });
+    pal.appendChild(b);
+  });
+  refreshToolUI();
+}
+function refreshToolUI(){
+  var pal = document.getElementById("palette");
+  var p = PUZZLES[current];
+  Array.prototype.forEach.call(pal.children, function(b, i){
+    b.setAttribute("aria-pressed", (tool.type==="paint" && tool.color===p.colors[i]) ? "true" : "false");
+  });
+  document.getElementById("xTool").setAttribute("aria-pressed", tool.type==="x" ? "true" : "false");
+  document.getElementById("eraseTool").setAttribute("aria-pressed", tool.type==="erase" ? "true" : "false");
+  document.getElementById("panTool").setAttribute("aria-pressed", tool.type==="pan" ? "true" : "false");
+  boardEl.classList.toggle("pan-tool", tool.type==="pan");
+  document.getElementById("selLabel").textContent =
+    tool.type==="paint" ? COLORS[tool.color].name + "で塗る" :
+    tool.type==="x" ? "×印を付ける" :
+    tool.type==="pan" ? "ドラッグで移動" : "消しゴム";
+}
+document.getElementById("xTool").addEventListener("click", function(){ tool={type:"x"}; refreshToolUI(); });
+document.getElementById("eraseTool").addEventListener("click", function(){ tool={type:"erase"}; refreshToolUI(); });
+document.getElementById("panTool").addEventListener("click", function(){
+  tool = tool.type==="pan" ? {type:"paint", color:lastColor} : {type:"pan"};
+  refreshToolUI();
+});
+
+/* ---------- zoom controls ---------- */
+function updateZoomUI(){
+  document.getElementById("zoomLevelBtn").textContent = Math.round(zoomLevel*100) + "%";
+  document.getElementById("zoomOutBtn").disabled = zoomIndex <= 0;
+  document.getElementById("zoomInBtn").disabled = zoomIndex >= ZOOM_LEVELS.length-1;
+  document.getElementById("zoomHint").hidden = zoomLevel <= 1;
+}
+function setZoom(idx){
+  idx = Math.max(0, Math.min(ZOOM_LEVELS.length-1, idx));
+  if(idx === zoomIndex){ updateZoomUI(); return; }
+  var container = boardEl.parentElement;
+  var oldZoom = zoomLevel;
+  // Keep the same left edge in view, so the row numbers stay visible when
+  // zooming in from the full-board view.
+  var leftX = container.scrollLeft;
+  var focused = document.activeElement;
+  var focusCell = (focused && focused.classList && focused.classList.contains("cell"))
+    ? {r:+focused.dataset.r, c:+focused.dataset.c} : null;
+  zoomIndex = idx;
+  zoomLevel = ZOOM_LEVELS[idx];
+  buildBoard();
+  if(focusCell && cellEls[focusCell.r] && cellEls[focusCell.r][focusCell.c]){
+    cellEls[focusCell.r][focusCell.c].focus({preventScroll:true});
+  }
+  container.scrollLeft = Math.max(0, leftX * (zoomLevel/oldZoom));
+  updateZoomUI();
+  saveProgress();
+}
+document.getElementById("zoomInBtn").addEventListener("click", function(){ setZoom(zoomIndex+1); });
+document.getElementById("zoomOutBtn").addEventListener("click", function(){ setZoom(zoomIndex-1); });
+document.getElementById("zoomFitBtn").addEventListener("click", function(){ setZoom(0); });
+document.getElementById("zoomLevelBtn").addEventListener("click", function(){ setZoom(0); });
+var lastWheelZoom = 0;
+boardEl.parentElement.addEventListener("wheel", function(e){
+  if(!e.ctrlKey && !e.metaKey) return;
+  e.preventDefault();
+  var now = Date.now();
+  if(now - lastWheelZoom < 160) return;
+  lastWheelZoom = now;
+  setZoom(zoomIndex + (e.deltaY < 0 ? 1 : -1));
+}, {passive:false});
+
+var lastBoardAvail = 0;
+function buildBoard(){
+  var p = PUZZLES[current], n = p.n;
+  var avail = boardEl.parentElement.clientWidth || 700;
+  lastBoardAvail = avail;
+  var boardW = Math.round(Math.min(avail, 700) * zoomLevel);
+  var chipCap = (n<=10 ? 24 : n<=15 ? 19 : 16) * zoomLevel;
+  var maxRow = Math.max.apply(null, p.rowRuns.map(function(r){return r.length;}));
+  var maxCol = Math.max.apply(null, p.colRuns.map(function(r){return r.length;}));
+  // Balance clue-chip size against cell size, especially when a row has many runs.
+  var chip = Math.floor(0.72*(boardW - 2*maxRow - 8) / (n + 0.72*maxRow));
+  chip = Math.max(Math.round(10*zoomLevel), Math.min(chipCap, chip));
+  var rowClueW = maxRow*(chip+2)+8;
+  var colClueH = maxCol*(chip+2)+6;
+  boardEl.innerHTML = "";
+  boardEl.style.width = boardW + "px";
+  boardEl.style.maxWidth = zoomLevel > 1 ? "none" : "700px";
+  boardEl.style.margin = zoomLevel > 1 ? "0" : "0 auto";
+  boardEl.style.gridTemplateColumns = rowClueW + "px minmax(0,1fr)";
+  boardEl.style.gridTemplateRows = colClueH + "px auto";
+
+  var corner = document.createElement("div");
+  corner.className = "corner";
+  boardEl.appendChild(corner);
+
+  var colWrap = document.createElement("div");
+  colWrap.className = "col-clues";
+  colWrap.style.gridTemplateColumns = "repeat(" + n + ",minmax(0,1fr))";
+  colClueEls = []; colChipEls = [];
+  p.colRuns.forEach(function(runs){
+    var d = document.createElement("div");
+    d.className = "col-clue";
+    var chips = runs.map(function(run){
+      var c = chipEl(run, chip);
+      d.appendChild(c);
+      return c;
+    });
+    colWrap.appendChild(d);
+    colClueEls.push(d); colChipEls.push(chips);
+  });
+  boardEl.appendChild(colWrap);
+
+  var rowWrap = document.createElement("div");
+  rowWrap.className = "row-clues";
+  rowWrap.style.gridTemplateRows = "repeat(" + n + ",1fr)";
+  rowClueEls = []; rowChipEls = [];
+  p.rowRuns.forEach(function(runs){
+    var d = document.createElement("div");
+    d.className = "row-clue";
+    var chips = runs.map(function(run){
+      var c = chipEl(run, chip);
+      d.appendChild(c);
+      return c;
+    });
+    rowWrap.appendChild(d);
+    rowClueEls.push(d); rowChipEls.push(chips);
+  });
+  boardEl.appendChild(rowWrap);
+
+  var cellsWrap = document.createElement("div");
+  cellsWrap.className = "cells";
+  cellsWrap.style.gridTemplateColumns = "repeat(" + n + ",minmax(0,1fr))";
+  cellEls = [];
+  for(var r=0;r<n;r++){
+    cellEls.push([]);
+    for(var c=0;c<n;c++){
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "cell" + (c%5===4 && c<n-1 ? " b5r" : "") + (r%5===4 && r<n-1 ? " b5b" : "");
+      b.dataset.r = r; b.dataset.c = c;
+      b.setAttribute("role","gridcell");
+      b.setAttribute("aria-label", (r+1) + "行" + (c+1) + "列");
+      b.style.fontSize = Math.round((n<=10 ? 18 : n<=15 ? 15 : 12) * zoomLevel) + "px";
+      cellsWrap.appendChild(b);
+      cellEls[r].push(b);
+    }
+  }
+  boardEl.appendChild(cellsWrap);
+  renderAllCells();
+  updateClueDim();
+}
+
+function renderCell(r,c){
+  var v = states[current].grid[r][c];
+  var el = cellEls[r][c];
+  if(v && v!=="X"){
+    el.style.background = COLORS[v].hex;
+    el.textContent = "";
+    el.classList.add("painted");
+  }else{
+    el.style.background = "";
+    el.textContent = v==="X" ? "×" : "";
+    el.classList.remove("painted");
+  }
+}
+function renderAllCells(){
+  var n = PUZZLES[current].n;
+  for(var r=0;r<n;r++) for(var c=0;c<n;c++) renderCell(r,c);
+}
+
+function updateClueDim(){
+  var p = PUZZLES[current], grid = states[current].grid;
+  p.rowRuns.forEach(function(runs, r){
+    runs.forEach(function(run, k){
+      var done = true;
+      for(var c=run.start;c<=run.end;c++) if(grid[r][c]!==run.color){ done=false; break; }
+      rowChipEls[r][k].classList.toggle("done", done);
+    });
+  });
+  p.colRuns.forEach(function(runs, c){
+    runs.forEach(function(run, k){
+      var done = true;
+      for(var r=run.start;r<=run.end;r++) if(grid[r][c]!==run.color){ done=false; break; }
+      colChipEls[c][k].classList.toggle("done", done);
+    });
+  });
+}
+
+function updateStatus(){
+  var st = states[current];
+  document.getElementById("hintLabel").textContent = "ヒント 残り" + st.hints;
+  document.getElementById("hintBtn").disabled = st.hints<=0;
+  document.getElementById("undoBtn").disabled = st.undo.length===0;
+  refreshTown(false);
+  var clearedCount = states.filter(function(s){return s.cleared;}).length;
+  document.getElementById("townCount").textContent =
+    clearedCount===PUZZLES.length ? "街が完成しました！" : "発展 " + clearedCount + " / " + PUZZLES.length;
+}
+
+/* ---------- painting ---------- */
+var stroke = null; // {mode, color, changes:Map key->{r,c,prev}}
+
+function applyToCell(r,c){
+  var st = states[current];
+  var cur = st.grid[r][c];
+  var next = cur;
+  if(stroke.mode==="paint") next = stroke.color;
+  else if(stroke.mode==="unpaint") next = (cur===stroke.color) ? "" : cur;
+  else if(stroke.mode==="x") next = (cur==="" ) ? "X" : cur; // painted cells are never erased by ×
+  else if(stroke.mode==="unx") next = (cur==="X") ? "" : cur;
+  else if(stroke.mode==="erase") next = "";
+  if(next===cur) return;
+  var key = r+","+c;
+  if(!stroke.changes.has(key)) stroke.changes.set(key, {r:r, c:c, prev:cur});
+  st.grid[r][c] = next;
+  renderCell(r,c);
+}
+
+function highlight(r,c){
+  var n = PUZZLES[current].n;
+  for(var i=0;i<n;i++){
+    rowClueEls[i].classList.toggle("hl", i===r);
+    colClueEls[i].classList.toggle("hl", i===c);
+    for(var j=0;j<n;j++){
+      cellEls[i][j].classList.toggle("hl", (i===r||j===c) && !(i===r&&j===c));
+    }
+  }
+}
+function clearHighlight(){
+  var n = PUZZLES[current].n;
+  for(var i=0;i<n;i++){
+    rowClueEls[i].classList.remove("hl");
+    colClueEls[i].classList.remove("hl");
+    for(var j=0;j<n;j++) cellEls[i][j].classList.remove("hl");
+  }
+}
+
+function cellFromEvent(e){
+  var el = document.elementFromPoint(e.clientX, e.clientY);
+  if(el && el.classList && el.classList.contains("cell")){
+    return {r:+el.dataset.r, c:+el.dataset.c};
+  }
+  return null;
+}
+
+/* Dragging with the pan tool (or from the clue area) moves the zoomed board. */
+var panState = null;
+function startPan(e){
+  var container = boardEl.parentElement;
+  panState = {x:e.clientX, y:e.clientY, sl:container.scrollLeft, sy:window.scrollY};
+  try{ boardEl.setPointerCapture(e.pointerId); }catch(err){}
+  boardEl.classList.add("is-panning");
+}
+function endPan(){
+  panState = null;
+  boardEl.classList.remove("is-panning");
+}
+
+boardEl.addEventListener("contextmenu", function(e){ e.preventDefault(); });
+boardEl.addEventListener("pointerdown", function(e){
+  if(tool.type==="pan" || e.button===1){
+    e.preventDefault();
+    startPan(e);
+    return;
+  }
+  var pos = cellFromEvent(e);
+  if(!pos){
+    // Dragging from the numbers / corner pans instead of painting.
+    if(zoomLevel > 1){ e.preventDefault(); startPan(e); }
+    return;
+  }
+  e.preventDefault();
+  var st = states[current];
+  var cur = st.grid[pos.r][pos.c];
+  var mode, color = tool.color;
+  if(e.button===2){ mode = (cur==="X") ? "unx" : "x"; }
+  else if(tool.type==="paint") mode = (cur===tool.color) ? "unpaint" : "paint";
+  else if(tool.type==="x") mode = (cur==="X") ? "unx" : "x";
+  else mode = "erase";
+  stroke = {mode:mode, color:color, changes:new Map()};
+  try{ boardEl.setPointerCapture(e.pointerId); }catch(err){}
+  highlight(pos.r, pos.c);
+  applyToCell(pos.r, pos.c);
+  updateClueDim();
+});
+boardEl.addEventListener("pointermove", function(e){
+  if(panState){
+    var container = boardEl.parentElement;
+    container.scrollLeft = panState.sl - (e.clientX - panState.x);
+    window.scrollTo(0, panState.sy - (e.clientY - panState.y));
+    return;
+  }
+  var pos = cellFromEvent(e);
+  if(!pos){ if(!stroke) clearHighlight(); return; }
+  highlight(pos.r, pos.c);
+  if(stroke){
+    applyToCell(pos.r, pos.c);
+    updateClueDim();
+  }
+});
+function endStroke(){
+  if(!stroke) return;
+  var st = states[current];
+  var net = [];
+  stroke.changes.forEach(function(ch){
+    if(st.grid[ch.r][ch.c] !== ch.prev) net.push(ch);
+  });
+  stroke = null;
+  if(net.length){
+    userEdited = true;
+    st.undo.push(net);
+    if(st.undo.length>200) st.undo.shift();
+    setMessage("");
+    saveProgress();
+  }
+  updateStatus();
+  checkClear();
+}
+boardEl.addEventListener("pointerup", function(){ endPan(); endStroke(); });
+boardEl.addEventListener("pointercancel", function(){ endPan(); endStroke(); });
+boardEl.addEventListener("pointerleave", function(){ if(!stroke) clearHighlight(); });
+
+boardEl.addEventListener("keydown", function(e){
+  var el = document.activeElement;
+  if(!el || !el.classList || !el.classList.contains("cell")) return;
+  var r = +el.dataset.r, c = +el.dataset.c, n = PUZZLES[current].n;
+  if(e.key==="+" || e.key==="="){ e.preventDefault(); setZoom(zoomIndex+1); return; }
+  if(e.key==="-" || e.key==="_"){ e.preventDefault(); setZoom(zoomIndex-1); return; }
+  if(e.key==="0"){ e.preventDefault(); setZoom(0); return; }
+  var nr=r, nc=c;
+  if(e.key==="ArrowUp") nr=Math.max(0,r-1);
+  else if(e.key==="ArrowDown") nr=Math.min(n-1,r+1);
+  else if(e.key==="ArrowLeft") nc=Math.max(0,c-1);
+  else if(e.key==="ArrowRight") nc=Math.min(n-1,c+1);
+  else if(e.key==="Enter" || e.key===" "){
+    e.preventDefault();
+    var st = states[current], cur = st.grid[r][c];
+    var mode = tool.type==="paint" ? (cur===tool.color?"unpaint":"paint")
+             : tool.type==="x" ? (cur==="X"?"unx":"x") : "erase";
+    stroke = {mode:mode, color:tool.color, changes:new Map()};
+    applyToCell(r,c);
+    updateClueDim();
+    endStroke();
+    return;
+  }else return;
+  e.preventDefault();
+  cellEls[nr][nc].focus();
+  highlight(nr,nc);
+});
+
+/* ---------- buttons ---------- */
+document.getElementById("undoBtn").addEventListener("click", function(){
+  userEdited = true;
+  var st = states[current];
+  var net = st.undo.pop();
+  if(!net) return;
+  net.forEach(function(ch){
+    st.grid[ch.r][ch.c] = ch.prev;
+    renderCell(ch.r, ch.c);
+  });
+  updateClueDim();
+  updateStatus();
+  saveProgress();
+  setMessage("1手もどしました。");
+});
+
+var resetArmed = false, resetTimer = null;
+function resetArm(on){
+  resetArmed = on;
+  document.getElementById("resetLabel").textContent = on ? "本当に消す？" : "リセット";
+  document.getElementById("resetBtn").classList.toggle("warn", on);
+  if(resetTimer) clearTimeout(resetTimer);
+  if(on) resetTimer = setTimeout(function(){ resetArm(false); }, 3000);
+}
+document.getElementById("resetBtn").addEventListener("click", function(){
+  if(!resetArmed){ resetArm(true); return; }
+  resetArm(false);
+  userEdited = true;
+  var st = states[current], n = PUZZLES[current].n;
+  st.grid = PUZZLES[current].art.map(function(){ return new Array(n).fill(""); });
+  st.undo = [];
+  st.hints = HINTS_PER_PUZZLE;
+  renderAllCells();
+  updateClueDim();
+  updateStatus();
+  saveProgress();
+  setMessage("盤面をリセットしました。");
+});
+
+document.getElementById("hintBtn").addEventListener("click", function(){
+  userEdited = true;
+  var p = PUZZLES[current], st = states[current];
+  if(st.hints<=0) return;
+  var missing = [], wrong = [];
+  for(var r=0;r<p.n;r++) for(var c=0;c<p.n;c++){
+    var sol = p.art[r][c], cur = st.grid[r][c];
+    if(sol!=="." && cur!==sol) missing.push({r:r,c:c,color:sol});
+    else if(sol==="." && cur && cur!=="X") wrong.push({r:r,c:c});
+  }
+  if(!missing.length && !wrong.length){
+    setMessage("もう完成しています。");
+    return;
+  }
+  var pick, nextVal, msg;
+  if(missing.length){
+    pick = missing[Math.floor(Math.random()*missing.length)];
+    nextVal = pick.color;
+    msg = "ヒント：" + (pick.r+1) + "行" + (pick.c+1) + "列は「" + COLORS[pick.color].name + "」です。";
+  }else{
+    pick = wrong[Math.floor(Math.random()*wrong.length)];
+    nextVal = "X";
+    msg = "ヒント：" + (pick.r+1) + "行" + (pick.c+1) + "列は塗らないマスです。";
+  }
+  st.undo.push([{r:pick.r, c:pick.c, prev:st.grid[pick.r][pick.c]}]);
+  st.grid[pick.r][pick.c] = nextVal;
+  st.hints--;
+  renderCell(pick.r, pick.c);
+  highlight(pick.r, pick.c);
+  var el = cellEls[pick.r][pick.c];
+  el.classList.remove("flash");
+  void el.offsetWidth;
+  el.classList.add("flash");
+  updateClueDim();
+  updateStatus();
+  saveProgress();
+  setMessage(msg);
+  checkClear();
+});
+
+/* ---------- clear ---------- */
+function isSolved(){
+  var p = PUZZLES[current], grid = states[current].grid;
+  for(var r=0;r<p.n;r++) for(var c=0;c<p.n;c++){
+    var sol = p.art[r][c], cur = grid[r][c];
+    if(sol!=="."){ if(cur!==sol) return false; }
+    else if(cur && cur!=="X") return false;
+  }
+  return true;
+}
+function checkClear(){
+  if(!isSolved()) return;
+  var p = PUZZLES[current], st = states[current];
+  var firstTime = !st.cleared;
+  st.cleared = true;
+  saveProgress();
+  document.querySelector('.town-slot[data-slot="' + current + '"]').classList.add("on");
+  document.getElementById("puzzleMeta").textContent =
+    p.n + "×" + p.n + "　" + starsText(p.stars) + "　✓ " + p.name;
+  buildSelector();
+  updateStatus();
+  var clearedCount = states.filter(function(s){return s.cleared;}).length;
+  document.getElementById("modalPic").textContent = "第" + (current+1) + "問「" + p.name + "」";
+  document.getElementById("modalTown").textContent =
+    clearedCount===PUZZLES.length ? "街が完成しました！おめでとうございます。" :
+    firstTime ? p.town + "（発展 " + clearedCount + " / " + PUZZLES.length + "）" :
+    "もう一度クリアしました。";
+  var mini = document.getElementById("miniArt");
+  mini.innerHTML = "";
+  mini.style.gridTemplateColumns = "repeat(" + p.n + ",1fr)";
+  p.art.join("").split("").forEach(function(ch){
+    var d = document.createElement("div");
+    d.style.background = ch==="." ? "var(--cell-empty)" : COLORS[ch].hex;
+    mini.appendChild(d);
+  });
+  var next = nextUncleared();
+  document.getElementById("nextBtn").style.display = next>=0 ? "" : "none";
+  var overlay = document.getElementById("overlay");
+  overlay.classList.add("open");
+  spawnConfetti();
+  document.getElementById(next>=0 ? "nextBtn" : "closeBtn").focus();
+}
+function nextUncleared(){
+  for(var k=1;k<=PUZZLES.length;k++){
+    var idx = (current+k)%PUZZLES.length;
+    if(!states[idx].cleared) return idx;
+  }
+  return -1;
+}
+function spawnConfetti(){
+  var modal = document.getElementById("modal");
+  modal.querySelectorAll(".confetti").forEach(function(el){ el.remove(); });
+  var cols = ["#e5484d","#f5c518","#2e9e5b","#2f6fd0","#f27bb5","#f08c2e"];
+  for(var i=0;i<42;i++){
+    var s = document.createElement("span");
+    s.className = "confetti";
+    s.style.left = Math.random()*100 + "%";
+    s.style.background = cols[i%cols.length];
+    s.style.animationDelay = (Math.random()*0.7) + "s";
+    modal.appendChild(s);
+  }
+}
+function closeModal(){ document.getElementById("overlay").classList.remove("open"); }
+document.getElementById("closeBtn").addEventListener("click", closeModal);
+document.getElementById("nextBtn").addEventListener("click", function(){
+  var next = nextUncleared();
+  closeModal();
+  if(next>=0){
+    loadPuzzle(next);
+    document.querySelector(".game-card").scrollIntoView({behavior:"smooth", block:"start"});
+  }
+});
+document.getElementById("overlay").addEventListener("click", function(e){
+  if(e.target===this) closeModal();
+});
+document.addEventListener("keydown", function(e){
+  if(e.key==="Escape") closeModal();
+});
+
+var resizeTimer = null;
+window.addEventListener("resize", function(){
+  if(resizeTimer) clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(function(){
+    var avail = boardEl.parentElement.clientWidth || 0;
+    if(Math.abs(avail - lastBoardAvail) > 30 && !stroke) buildBoard();
+  }, 200);
+});
+
+/* ---------- save code buttons ---------- */
+var restoreArmed = false, restoreTimer = null;
+function restoreArm(on){
+  restoreArmed = on;
+  document.getElementById("restoreCodeLabel").textContent =
+    on ? "本当に今の進み具合を上書きする？" : "コードから復元する";
+  document.getElementById("restoreCodeBtn").classList.toggle("warn", on);
+  if(restoreTimer) clearTimeout(restoreTimer);
+  if(on) restoreTimer = setTimeout(function(){ restoreArm(false); }, 4000);
+}
+document.getElementById("makeCodeBtn").addEventListener("click", function(){
+  var text = document.getElementById("saveCodeText");
+  var msg = document.getElementById("saveCodeMsg");
+  text.value = makeSaveCode();
+  restoreArm(false);
+  var copied = function(){
+    msg.textContent = "セーブコードをコピーしました。メモなどに貼り付けて控えておいてください。";
+  };
+  var manual = function(){
+    text.focus(); text.select();
+    msg.textContent = "上のコードを選択しました。コピーしてメモなどに控えておいてください。";
+  };
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text.value).then(copied, manual);
+  }else manual();
+});
+document.getElementById("restoreCodeBtn").addEventListener("click", function(){
+  var text = document.getElementById("saveCodeText");
+  var msg = document.getElementById("saveCodeMsg");
+  var data = parseSaveCode(text.value);
+  if(!data){
+    restoreArm(false);
+    msg.textContent = "コードが読み取れませんでした。控えたコード全体を貼り付けてください。";
+    return;
+  }
+  if(!restoreArmed){ restoreArm(true); return; }
+  restoreArm(false);
+  userEdited = true;
+  var idx = applyPayload(data);
+  refreshTown(true);
+  loadPuzzle(idx);
+  setMessage("セーブコードから進み具合を復元しました。");
+  msg.textContent = "復元しました。このブラウザにも保存済みです。";
+  document.querySelector(".game-card").scrollIntoView({behavior:"smooth", block:"start"});
+});
+document.getElementById("saveCodeText").addEventListener("input", function(){ restoreArm(false); });
+
+var restoredPuzzle = loadProgress();
+refreshTown(true);
+loadPuzzle(restoredPuzzle);
+initStorageCheck();
+</script>
+</body>
+</html>
