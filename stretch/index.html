@@ -107,8 +107,8 @@ h1{font-size:30px;line-height:1.25;text-align:center;margin:7px 0 6px}
     <h1>座りっぱなしストレッチ</h1>
     <p class="sub">時間と、やりたいところを選んでね。</p>
     <div class="duration" role="group" aria-label="時間を選ぶ">
-      <button type="button" data-minutes="1" aria-pressed="false">1分</button>
-      <button type="button" data-minutes="3" aria-pressed="true">3分</button>
+      <button type="button" data-minutes="1" aria-pressed="true">1分</button>
+      <button type="button" data-minutes="3" aria-pressed="false">3分</button>
     </div>
     <div id="courses"></div>
     <div class="ready" id="ready">
@@ -182,7 +182,8 @@ const COURSES={
 };
 const $=id=>document.getElementById(id);
 const params=new URLSearchParams(location.search);
-let selectedMinutes=params.get("minutes")==="1"?1:3;
+let selectedMinutes=params.get("minutes")==="3"?3:params.get("minutes")==="1"?1:(localStorage.getItem("stretch-minutes")==="3"?3:1);
+localStorage.setItem("stretch-minutes",selectedMinutes);
 let moveSeconds=30;
 let activeMoves=[];
 let selected=params.get("course");
@@ -234,7 +235,7 @@ function renderCourses(){
 function renderDuration(){
   document.querySelectorAll("[data-minutes]").forEach(btn=>{
     btn.setAttribute("aria-pressed",Number(btn.dataset.minutes)===selectedMinutes);
-    btn.onclick=()=>{selectedMinutes=Number(btn.dataset.minutes);renderDuration();renderCourses();renderReady();};
+    btn.onclick=()=>{selectedMinutes=Number(btn.dataset.minutes);localStorage.setItem("stretch-minutes",selectedMinutes);renderDuration();renderCourses();renderReady();};
   });
 }
 function renderReady(){
