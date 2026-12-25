@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="首肩・腰・目の3コースから選んで、座ったまま3分ガイドするストレッチページです。">
+<title>座りっぱなし3分ストレッチ</title>
+<style>
+:root{
+  color-scheme:light dark;
+  --bg:#eef4f1; --card:#ffffff; --muted:#68766f; --text:#24312b;
+  --accent:#4f8a72; --accent-soft:#dcebe3; --line:#d7e1db; --stage:#e4efe8;
+  --shadow:0 14px 36px rgba(36,49,43,.12);
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#17201c;--card:#222d28;--muted:#a9b8b0;--text:#edf4f0;--accent:#7db99e;--accent-soft:#2d4037;--line:#3a4a42;--stage:#2a3831;--shadow:0 14px 36px rgba(0,0,0,.28)}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic UI",sans-serif}
+main{width:min(100%,460px);margin:0 auto;padding:max(18px,env(safe-area-inset-top)) 14px max(24px,env(safe-area-inset-bottom))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:28px;padding:22px 18px;box-shadow:var(--shadow)}
+.kicker{text-align:center;color:var(--muted);font-size:12px;letter-spacing:.1em}
+h1{font-size:30px;line-height:1.25;text-align:center;margin:7px 0 6px}
+.sub{text-align:center;color:var(--muted);line-height:1.6;margin:0 0 18px}
+.course{display:flex;align-items:center;gap:13px;width:100%;text-align:left;border:1px solid var(--line);background:var(--accent-soft);color:var(--text);border-radius:19px;padding:15px;margin:10px 0;font:inherit;cursor:pointer}
+.course[aria-pressed="true"]{outline:3px solid var(--accent);outline-offset:2px}
+.mark{width:46px;height:46px;flex:0 0 46px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:#fff;font-weight:800;font-size:18px}
+.course b{display:block;font-size:19px;margin-bottom:2px}
+.course span span{color:var(--muted);font-size:13px;line-height:1.45}
+.ready{display:none;background:var(--stage);border-radius:16px;padding:13px;margin:14px 0;text-align:center;line-height:1.55}
+.ready.show{display:block}
+.primary,.secondary{border-radius:999px;padding:13px 16px;font:inherit;font-weight:800;cursor:pointer}
+.primary{border:1px solid var(--accent);background:var(--accent);color:#fff}
+.secondary{border:1px solid var(--line);background:var(--card);color:var(--text)}
+.ready .primary{width:100%;margin-top:9px}
+.sound{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:16px 2px 4px;color:var(--muted);font-size:14px}
+.switch{position:relative;width:52px;height:30px;flex:0 0 52px}
+.switch input{position:absolute;opacity:0;inset:0;cursor:pointer}
+.track{position:absolute;inset:0;border-radius:999px;background:var(--line);transition:.2s}
+.track::after{content:"";position:absolute;width:24px;height:24px;left:3px;top:3px;border-radius:50%;background:#fff;box-shadow:0 1px 5px rgba(0,0,0,.25);transition:.2s}
+.switch input:checked + .track{background:var(--accent)}
+.switch input:checked + .track::after{transform:translateX(22px)}
+.note{text-align:center;color:var(--muted);font-size:12px;line-height:1.65;margin:16px 4px 0}
+.hidden{display:none!important}
+.progress{height:9px;background:var(--accent-soft);border-radius:999px;overflow:hidden;margin:12px 0 16px}
+.progress i{display:block;height:100%;width:0;background:var(--accent);border-radius:999px;transition:width .25s linear}
+.move-title{font-size:28px;font-weight:850;text-align:center;line-height:1.32;margin:4px 0}
+.how{text-align:center;color:var(--muted);font-size:16px;line-height:1.6;margin:7px 4px 0}
+.stage{height:218px;margin:14px 0 6px;border-radius:21px;background:var(--stage);display:grid;place-items:center;overflow:hidden}
+.stage svg{width:min(270px,82vw);height:198px;overflow:visible}
+.steps{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin:10px 0}
+.step{background:var(--accent-soft);border-radius:13px;padding:8px 5px;text-align:center;color:var(--muted);font-size:12px;line-height:1.45}
+.step b{display:block;color:var(--text);font-size:13px}
+.timer{display:flex;align-items:end;justify-content:space-between;gap:8px;margin-top:12px;color:var(--muted);font-size:13px}
+.big{font-size:52px;font-weight:850;line-height:1;color:var(--text);font-variant-numeric:tabular-nums}
+.next{text-align:center;background:var(--accent-soft);border-radius:14px;padding:10px;margin:13px 0;font-size:14px}
+.actions{display:flex;gap:8px}
+.actions button{flex:1}
+.finish{text-align:center;padding:28px 4px 10px}
+.finish .symbol{width:76px;height:76px;margin:0 auto 16px;border-radius:50%;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent);font-size:38px;font-weight:850}
+.finish h2{font-size:29px;margin:0 0 8px}
+.finish p{color:var(--muted);line-height:1.65}
+.finish .actions{margin-top:20px}
+.skin{fill:#f2c9a4}.hair{fill:#5b4636}.shirt{fill:var(--accent)}
+.line{stroke:var(--text);stroke-width:5;stroke-linecap:round;fill:none}
+.thin{stroke:var(--muted);stroke-width:3;stroke-linecap:round;fill:none;stroke-dasharray:5 6}
+.arrow{stroke:var(--accent);stroke-width:6;stroke-linecap:round;stroke-linejoin:round;fill:none}
+.paused .stage *{animation-play-state:paused!important}
+.anim-breathe{animation:breathe 4s ease-in-out infinite}
+@keyframes breathe{0%,100%{transform:translateY(3px)}50%{transform:translateY(-3px)}}
+.head{transform-origin:125px 84px}
+.anim-neck-right{animation:neckRight 8s ease-in-out infinite}
+@keyframes neckRight{0%,15%,88%,100%{transform:rotate(0)}42%,65%{transform:rotate(18deg)}}
+.anim-neck-left{animation:neckLeft 8s ease-in-out infinite}
+@keyframes neckLeft{0%,15%,88%,100%{transform:rotate(0)}42%,65%{transform:rotate(-18deg)}}
+.face{animation:faceTurn 8s ease-in-out infinite}
+@keyframes faceTurn{0%,18%,82%,100%{transform:translateX(0)}38%,48%{transform:translateX(9px)}62%,72%{transform:translateX(-9px)}}
+.shoulder-l{animation:shoulderRoll 4s ease-in-out infinite}
+.shoulder-r{animation:shoulderRoll 4s ease-in-out infinite}
+@keyframes shoulderRoll{0%,100%{transform:translate(0,0)}30%{transform:translate(-2px,-10px)}62%{transform:translate(6px,2px)}}
+.chest{transform-origin:125px 128px;animation:chestOpen 6s ease-in-out infinite}
+@keyframes chestOpen{0%,20%,85%,100%{transform:scaleX(1)}45%,65%{transform:scaleX(1.08)}}
+.upper{transform-origin:125px 154px}
+.anim-twist-left{animation:twistLeft 8s ease-in-out infinite}
+@keyframes twistLeft{0%,15%,88%,100%{transform:rotate(0)}42%,65%{transform:rotate(-10deg)}}
+.anim-twist-right{animation:twistRight 8s ease-in-out infinite}
+@keyframes twistRight{0%,15%,88%,100%{transform:rotate(0)}42%,65%{transform:rotate(10deg)}}
+.anim-side-left{animation:sideLeft 8s ease-in-out infinite}
+@keyframes sideLeft{0%,15%,88%,100%{transform:rotate(0)}42%,65%{transform:rotate(-13deg)}}
+.anim-side-right{animation:sideRight 8s ease-in-out infinite}
+@keyframes sideRight{0%,15%,88%,100%{transform:rotate(0)}42%,65%{transform:rotate(13deg)}}
+.pelvis{animation:pelvisMove 6s ease-in-out infinite}
+@keyframes pelvisMove{0%,100%{transform:translateX(-7px) rotate(-2deg)}50%{transform:translateX(7px) rotate(2deg)}}
+.eye-stage{background:var(--stage)}
+.eye-symbol{font-size:64px;line-height:1;color:var(--accent);font-weight:800}
+@media (max-width:360px){.card{padding:19px 14px}h1{font-size:27px}.move-title{font-size:25px}.big{font-size:46px}.stage{height:198px}}
+@media (prefers-reduced-motion:reduce){.stage *{animation:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <section class="card" id="home">
+    <div class="kicker">座りっぱなしの合間に</div>
+    <h1>3分ストレッチ</h1>
+    <p class="sub">やりたいところを1つ選んでね。<br>6つの動きを30秒ずつガイドするよ。</p>
+    <div id="courses"></div>
+    <div class="ready" id="ready">
+      <div id="readyText"></div>
+      <button class="primary" id="startSelected" type="button">このコースを始める</button>
+    </div>
+    <label class="sound">
+      <span>切り替えの音と振動</span>
+      <span class="switch"><input type="checkbox" id="sound"><span class="track"></span></span>
+    </label>
+    <p class="note">痛みやしびれがあるときは中止してね。<br>記録や連続日数は付けていません。途中終了も大丈夫です。</p>
+  </section>
+
+  <section class="card hidden" id="session" aria-live="polite">
+    <div class="kicker" id="sessionKicker"></div>
+    <div class="progress" aria-hidden="true"><i id="progressBar"></i></div>
+    <div class="move-title" id="moveTitle"></div>
+    <p class="how" id="moveHow"></p>
+    <div class="stage" id="stage"></div>
+    <div class="steps" id="steps"></div>
+    <div class="timer">
+      <span>この動き</span>
+      <span class="big" id="moveTime">0:30</span>
+      <span id="totalTime">全体 3:00</span>
+    </div>
+    <div class="next" id="nextMove"></div>
+    <div class="actions">
+      <button class="secondary" id="pause" type="button">一時停止</button>
+      <button class="primary" id="end" type="button">終わる</button>
+    </div>
+  </section>
+
+  <section class="card hidden" id="finish">
+    <div class="finish">
+      <div class="symbol" aria-hidden="true">✓</div>
+      <h2 id="finishTitle">おつかれさま</h2>
+      <p id="finishText">3分できました。少し休んでね。</p>
+      <div class="actions">
+        <button class="secondary" id="again" type="button">もう一度</button>
+        <button class="primary" id="backHome" type="button">最初に戻る</button>
+      </div>
+    </div>
+  </section>
+</main>
+<script>
+const COURSES={
+  neck:{name:"首肩コース",mark:"首",desc:"首・肩まわりをゆっくり動かす",moves:[
+    {title:"姿勢を整えて深呼吸",how:"背筋を伸ばし、肩の力を抜いて息を吐く",steps:[["始める姿勢","足裏を床へ"],["動かし方","ゆっくり息を吐く"],["注意","肩を上げない"]],anim:"breathe"},
+    {title:"首を右へゆっくり倒す",how:"右耳を右肩へ近づけるつもりで倒す",steps:[["始める姿勢","正面を見る"],["動かし方","4秒で倒す"],["戻し方","4秒で戻す"]],anim:"neckRight"},
+    {title:"首を左へゆっくり倒す",how:"左耳を左肩へ近づけるつもりで倒す",steps:[["始める姿勢","正面を見る"],["動かし方","4秒で倒す"],["戻し方","4秒で戻す"]],anim:"neckLeft"},
+    {title:"顔を右・左へ向ける",how:"あごを引いたまま、ゆっくり横を見る",steps:[["始める姿勢","肩は正面"],["動かし方","右を見て戻る"],["次に","左を見て戻る"]],anim:"faceTurn"},
+    {title:"両肩を後ろへ回す",how:"肩を耳へ近づけてから、後ろへ大きく回す",steps:[["始める姿勢","腕は下ろす"],["動かし方","上→後ろ→下"],["速さ","1回に約4秒"]],anim:"shoulderRoll"},
+    {title:"肩甲骨を寄せて胸を開く",how:"肘を少し後ろへ引き、胸を広げる",steps:[["始める姿勢","背筋を伸ばす"],["動かし方","4秒で寄せる"],["戻し方","4秒で緩める"]],anim:"chestOpen"}
+  ]},
+  waist:{name:"腰コース",mark:"腰",desc:"座ったまま腰まわりを動かす",moves:[
+    {title:"足裏を床に付けて姿勢を整える",how:"椅子に深く座り、背筋を伸ばして深呼吸する",steps:[["始める姿勢","足裏を床へ"],["動かし方","ゆっくり息を吐く"],["注意","力を入れすぎない"]],anim:"breathe"},
+    {title:"座ったまま左へひねる",how:"腰から上を左へ向け、膝は正面のまま",steps:[["始める姿勢","足裏を床へ"],["動かし方","4秒でひねる"],["戻し方","4秒で戻す"]],anim:"twistLeft"},
+    {title:"座ったまま右へひねる",how:"腰から上を右へ向け、膝は正面のまま",steps:[["始める姿勢","足裏を床へ"],["動かし方","4秒でひねる"],["戻し方","4秒で戻す"]],anim:"twistRight"},
+    {title:"左へ小さく体を倒す",how:"左手を椅子に添え、右の脇腹を伸ばす",steps:[["始める姿勢","正面を見る"],["動かし方","4秒で倒す"],["戻し方","4秒で戻す"]],anim:"sideLeft"},
+    {title:"右へ小さく体を倒す",how:"右手を椅子に添え、左の脇腹を伸ばす",steps:[["始める姿勢","正面を見る"],["動かし方","4秒で倒す"],["戻し方","4秒で戻す"]],anim:"sideRight"},
+    {title:"骨盤を前・後ろへ小さく動かす",how:"腰を丸める・反らすを小さく繰り返す",steps:[["始める姿勢","椅子に深く座る"],["動かし方","前へ倒す"],["次に","後ろへ丸める"]],anim:"pelvis"}
+  ]},
+  eye:{name:"目コース",mark:"目",desc:"画面から目を離して休める",moves:[
+    {title:"遠くを見る",how:"画面から目を離して、遠くをぼんやり眺める",steps:[["始める姿勢","画面を見ない"],["動かし方","遠くを見る"],["注意","力を入れない"]],anim:"eyeFar"},
+    {title:"ゆっくりまばたきする",how:"目を閉じて、ゆっくり開くことを繰り返す",steps:[["始める姿勢","目を休める"],["動かし方","閉じて開く"],["速さ","ゆっくり"]],anim:"eyeBlink"},
+    {title:"視線をゆっくり移す",how:"顔は動かさず、上・下・左・右を順に見る",steps:[["始める姿勢","顔は正面"],["動かし方","上→下"],["次に","左→右"]],anim:"eyeGaze"},
+    {title:"近くの指と遠くを交互に見る",how:"近くの指先と、遠くのものを交互に見る",steps:[["始める姿勢","指を立てる"],["動かし方","指を見る"],["次に","遠くを見る"]],anim:"eyeNearFar"},
+    {title:"両手で目を覆って休める",how:"目を押さず、両手で光を遮って休める",steps:[["始める姿勢","目を閉じる"],["動かし方","手で覆う"],["注意","押さない"]],anim:"eyePalms"},
+    {title:"もう一度遠くを見る",how:"遠くを眺めて、ゆっくりまばたきする",steps:[["始める姿勢","画面を見ない"],["動かし方","遠くを見る"],["仕上げ","ゆっくり瞬き"]],anim:"eyeFar"}
+  ]}
+};
+const MOVE_SECONDS=30;
+const $=id=>document.getElementById(id);
+const params=new URLSearchParams(location.search);
+let selected=params.get("course");
+if(!COURSES[selected]) selected=null;
+let currentCourse=null,moveIndex=0,remaining=MOVE_SECONDS,totalRemaining=MOVE_SECONDS*6;
+let timer=null,lastTick=null,paused=false,audioContext=null;
+
+function formatTime(sec){sec=Math.max(0,Math.ceil(sec));return Math.floor(sec/60)+":"+String(sec%60).padStart(2,"0")}
+function person(anim){
+  const headClass=anim==="neckRight"?"head anim-neck-right":anim==="neckLeft"?"head anim-neck-left":"head";
+  const upperClass=["twistLeft","twistRight","sideLeft","sideRight"].includes(anim)?"upper anim-"+anim.replace(/[A-Z]/g,m=>"-"+m.toLowerCase()):"";
+  const breathe=anim==="breathe"?"anim-breathe":"";
+  const chest=anim==="chestOpen"?"chest":"";
+  const pelvis=anim==="pelvis"?"pelvis":"";
+  const face=anim==="faceTurn"?"face":"";
+  let arrows="";
+  if(anim==="neckRight") arrows='<path class="arrow" d="M164 35 C184 48 192 66 190 88"/><path class="arrow" d="M190 88 l-13-3 M190 88 l-1-14"/>';
+  if(anim==="neckLeft") arrows='<path class="arrow" d="M86 35 C66 48 58 66 60 88"/><path class="arrow" d="M60 88 l13-3 M60 88 l1-14"/>';
+  if(anim==="faceTurn") arrows='<path class="arrow" d="M55 55 H88 M55 55 l12-7 M55 55 l12 7"/><path class="arrow" d="M195 55 H162 M195 55 l-12-7 M195 55 l-12 7"/>';
+  if(anim==="shoulderRoll") arrows='<path class="arrow" d="M48 72 C28 92 34 124 58 136"/><path class="arrow" d="M58 136 l-15-2 M58 136 l-5-14"/><path class="arrow" d="M202 72 C222 92 216 124 192 136"/><path class="arrow" d="M192 136 l15-2 M192 136 l5-14"/>';
+  if(anim==="chestOpen") arrows='<path class="arrow" d="M58 118 H34 M34 118 l12-7 M34 118 l12 7"/><path class="arrow" d="M192 118 H216 M216 118 l-12-7 M216 118 l-12 7"/>';
+  if(anim==="twistLeft"||anim==="sideLeft") arrows='<path class="arrow" d="M55 58 C38 82 42 108 62 124"/><path class="arrow" d="M62 124 l-15-3 M62 124 l-3-15"/>';
+  if(anim==="twistRight"||anim==="sideRight") arrows='<path class="arrow" d="M195 58 C212 82 208 108 188 124"/><path class="arrow" d="M188 124 l15-3 M188 124 l3-15"/>';
+  if(anim==="pelvis") arrows='<path class="arrow" d="M58 158 H88 M58 158 l12-7 M58 158 l12 7"/><path class="arrow" d="M192 158 H162 M192 158 l-12-7 M192 158 l-12 7"/>';
+  return `<svg viewBox="0 0 250 190" role="img" aria-label="動きの見本">${arrows}
+    <g class="${breathe}"><g class="${upperClass}">
+      <g class="${chest}"><path class="shirt" d="M70 190 C76 132 96 112 125 112 C154 112 174 132 180 190 Z"/></g>
+      <circle class="${anim==="shoulderRoll"?"shoulder-l":""}" cx="82" cy="124" r="17" fill="var(--accent)"/>
+      <circle class="${anim==="shoulderRoll"?"shoulder-r":""}" cx="168" cy="124" r="17" fill="var(--accent)"/>
+      <g class="${headClass}"><rect x="114" y="76" width="22" height="38" rx="9" class="skin"/><circle cx="125" cy="55" r="34" class="skin"/><path class="hair" d="M91 52 C94 24 156 24 159 52 C145 38 105 38 91 52Z"/><g class="${face}"><circle cx="113" cy="58" r="3"/><circle cx="137" cy="58" r="3"/><path class="line" style="stroke-width:3" d="M116 72 Q125 77 134 72"/></g></g>
+    </g></g>
+    <g class="${pelvis}"><rect x="82" y="158" width="86" height="14" rx="7" fill="var(--accent)"/></g>
+  </svg>`;
+}
+function eyeArt(anim){
+  const symbols={eyeFar:"遠",eyeBlink:"閉",eyeGaze:"視",eyeNearFar:"近⇄遠",eyePalms:"休"};
+  return `<div class="eye-symbol" aria-hidden="true">${symbols[anim]||"目"}</div>`;
+}
+function renderCourses(){
+  $("courses").innerHTML=Object.entries(COURSES).map(([key,c])=>`
+    <button class="course" type="button" data-course="${key}" aria-pressed="${selected===key}">
+      <span class="mark">${c.mark}</span><span><b>${c.name}</b><span>${c.desc}・3分</span></span>
+    </button>`).join("");
+  document.querySelectorAll("[data-course]").forEach(btn=>btn.addEventListener("click",()=>{
+    if(params.has("course")){selected=btn.dataset.course;renderCourses();renderReady();}
+    else startCourse(btn.dataset.course);
+  }));
+}
+function renderReady(){
+  if(selected&&params.has("course")){
+    $("readyText").textContent=COURSES[selected].name+"が選ばれているよ。準備ができたら始めてね。";
+    $("ready").classList.add("show");
+  }else $("ready").classList.remove("show");
+}
+function show(id){
+  ["home","session","finish"].forEach(x=>$(x).classList.toggle("hidden",x!==id));
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+function beep(final=false){
+  if(!$("sound").checked) return;
+  if(navigator.vibrate) navigator.vibrate(final?[120,80,180]:70);
+  try{
+    audioContext=audioContext||new (window.AudioContext||window.webkitAudioContext)();
+    const osc=audioContext.createOscillator(),gain=audioContext.createGain();
+    osc.frequency.value=final?880:660;gain.gain.setValueAtTime(.08,audioContext.currentTime);
+    gain.gain.exponentialRampToValueAtTime(.001,audioContext.currentTime+.35);
+    osc.connect(gain).connect(audioContext.destination);osc.start();osc.stop(audioContext.currentTime+.36);
+  }catch(e){}
+}
+function renderMove(){
+  const course=COURSES[currentCourse],move=course.moves[moveIndex];
+  $("sessionKicker").textContent=`${course.name}　${moveIndex+1} / ${course.moves.length}`;
+  $("moveTitle").textContent=move.title;
+  $("moveHow").textContent=move.how;
+  $("stage").innerHTML=currentCourse==="eye"?eyeArt(move.anim):person(move.anim);
+  $("stage").classList.toggle("eye-stage",currentCourse==="eye");
+  $("steps").innerHTML=move.steps.map(s=>`<div class="step"><b>${s[0]}</b>${s[1]}</div>`).join("");
+  $("nextMove").textContent=moveIndex+1<course.moves.length?`次は「${course.moves[moveIndex+1].title}」`:"次で終わりだよ";
+  updateTimer();
+}
+function updateTimer(){
+  $("moveTime").textContent=formatTime(remaining);
+  $("totalTime").textContent="全体 "+formatTime(totalRemaining);
+  const done=(MOVE_SECONDS*6-totalRemaining)/(MOVE_SECONDS*6)*100;
+  $("progressBar").style.width=Math.min(100,Math.max(0,done))+"%";
+}
+function tick(now){
+  if(paused)return;
+  if(lastTick===null)lastTick=now;
+  const elapsed=(now-lastTick)/1000;lastTick=now;
+  remaining-=elapsed;totalRemaining-=elapsed;
+  if(totalRemaining<=0){finish(true);return;}
+  if(remaining<=0){
+    moveIndex++;remaining=MOVE_SECONDS+remaining;beep(false);renderMove();
+  }else updateTimer();
+  timer=requestAnimationFrame(tick);
+}
+function startCourse(key){
+  currentCourse=key;selected=key;moveIndex=0;remaining=MOVE_SECONDS;totalRemaining=MOVE_SECONDS*6;
+  paused=false;lastTick=null;$("pause").textContent="一時停止";$("session").classList.remove("paused");
+  show("session");renderMove();
+  cancelAnimationFrame(timer);timer=requestAnimationFrame(tick);
+}
+function finish(completed){
+  cancelAnimationFrame(timer);timer=null;
+  if(completed)beep(true);
+  $("finishTitle").textContent=completed?"おつかれさま":"ここまででも十分だよ";
+  $("finishText").textContent=completed?"3分できました。少し休んでね。":"途中で終わっても大丈夫。また気が向いたときにどうぞ。";
+  show("finish");
+}
+$("startSelected").addEventListener("click",()=>{if(selected)startCourse(selected)});
+$("pause").addEventListener("click",()=>{
+  paused=!paused;lastTick=null;
+  $("pause").textContent=paused?"再開する":"一時停止";
+  $("session").classList.toggle("paused",paused);
+  if(!paused){cancelAnimationFrame(timer);timer=requestAnimationFrame(tick);}
+});
+$("end").addEventListener("click",()=>finish(false));
+$("again").addEventListener("click",()=>startCourse(currentCourse));
+$("backHome").addEventListener("click",()=>{show("home");renderCourses();renderReady();});
+renderCourses();renderReady();
+</script>
+</body>
+</html>
