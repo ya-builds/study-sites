@@ -224,18 +224,18 @@ function eyeArt(anim){
 function renderCourses(){
   $("courses").innerHTML=Object.entries(COURSES).map(([key,c])=>`
     <button class="course" type="button" data-course="${key}" aria-pressed="${selected===key}">
-      <span class="mark">${c.mark}</span><span><b>${c.name}</b><span>${c.desc}</span></span>
+      <span class="mark">${c.mark}</span><span><b>${c.name}</b><span>${c.desc}・${selectedMinutes}分</span></span>
     </button>`).join("");
   document.querySelectorAll("[data-course]").forEach(btn=>btn.addEventListener("click",()=>{
-    if(params.has("course")){selected=btn.dataset.course;function renderDuration(){
-  document.querySelectorAll("[data-minutes]").forEach(btn=>{
-    btn.setAttribute("aria-pressed",Number(btn.dataset.minutes)===selectedMinutes);
-    btn.onclick=()=>{selectedMinutes=Number(btn.dataset.minutes);renderDuration();renderReady();};
-  });
-}
-renderDuration();renderCourses();renderReady();}
+    if(params.has("course")){selected=btn.dataset.course;renderCourses();renderReady();}
     else startCourse(btn.dataset.course);
   }));
+}
+function renderDuration(){
+  document.querySelectorAll("[data-minutes]").forEach(btn=>{
+    btn.setAttribute("aria-pressed",Number(btn.dataset.minutes)===selectedMinutes);
+    btn.onclick=()=>{selectedMinutes=Number(btn.dataset.minutes);renderDuration();renderCourses();renderReady();};
+  });
 }
 function renderReady(){
   if(selected&&params.has("course")){
@@ -310,8 +310,8 @@ $("pause").addEventListener("click",()=>{
 });
 $("end").addEventListener("click",()=>finish(false));
 $("again").addEventListener("click",()=>startCourse(currentCourse));
-$("backHome").addEventListener("click",()=>{show("home");renderCourses();renderReady();});
-renderCourses();renderReady();
+$("backHome").addEventListener("click",()=>{show("home");renderDuration();renderCourses();renderReady();});
+renderDuration();renderCourses();renderReady();
 </script>
 </body>
 </html>
