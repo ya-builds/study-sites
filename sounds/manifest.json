@@ -1,0 +1,92 @@
+{
+  "sounds": [
+    {
+      "id": "rain",
+      "label": "雨",
+      "file": "rain.m4a",
+      "bytes": 1458164,
+      "seconds": 90,
+      "sha256": "b52c2c8096318fab75a2aa16f839da3f4878268405b5f8846b50fc424d396d37"
+    },
+    {
+      "id": "waves",
+      "label": "波",
+      "file": "waves.m4a",
+      "bytes": 1458147,
+      "seconds": 90,
+      "sha256": "0217b127c441ee829c4e8b4cd839f89391141a14d32d367592828bb4121799cb"
+    },
+    {
+      "id": "wind",
+      "label": "風",
+      "file": "wind.m4a",
+      "bytes": 1458529,
+      "seconds": 90,
+      "sha256": "68013d1d61c1e13d6ea7f31298011263ed15a7e842a00221f2792457f42cf8f0"
+    },
+    {
+      "id": "stream",
+      "label": "川のせせらぎ",
+      "file": "stream.m4a",
+      "bytes": 1457978,
+      "seconds": 90,
+      "sha256": "bf8548625ea67e77e03592374da56b60ae2eedcb511d2a1dbeb82cd6bab5d729"
+    },
+    {
+      "id": "forest",
+      "label": "森の音・鳥のさえずり",
+      "file": "forest.m4a",
+      "bytes": 1458132,
+      "seconds": 90,
+      "sha256": "c69d99da5ab9af239952bca08298f2b8913b170ecd48cc001687ba8d59bcfd1f"
+    },
+    {
+      "id": "white-noise",
+      "label": "ホワイトノイズ",
+      "file": "white-noise.m4a",
+      "bytes": 1458128,
+      "seconds": 90,
+      "sha256": "7b8ccaa6f2625f8df394e98c7041522c53416b0b122daf427a47a5e0c5b83175"
+    },
+    {
+      "id": "campfire",
+      "label": "焚き火",
+      "file": "campfire.m4a",
+      "bytes": 1457794,
+      "seconds": 90,
+      "sha256": "f6f78c68f1cfda86b25608f4b548eb2b332cf98b8912f1c2a49c82abfff7e3e9"
+    },
+    {
+      "id": "cafe",
+      "label": "カフェのざわめき",
+      "file": "cafe.m4a",
+      "bytes": 1458161,
+      "seconds": 90,
+      "sha256": "5216ce023be7b15eea11c2a989b4ca462d8d5548fadca98388d34e941552a2b9"
+    },
+    {
+      "id": "rainy-cafe",
+      "label": "雨の日のカフェ",
+      "file": "rainy-cafe.m4a",
+      "bytes": 1458146,
+      "seconds": 90,
+      "sha256": "7f8fd707acb85e57e5ef4040e9bf359a22eb653f3b23078c950d1b1978ad53f4"
+    },
+    {
+      "id": "library",
+      "label": "図書館",
+      "file": "library.m4a",
+      "bytes": 1458128,
+      "seconds": 90,
+      "sha256": "09789651f88bd837f6386df5c8a66f90dd2e1ff732e94320595fe7d20910ca97"
+    },
+    {
+      "id": "lively-cafe",
+      "label": "賑やかなカフェ",
+      "file": "lively-cafe.m4a",
+      "bytes": 1457467,
+      "seconds": 90,
+      "sha256": "85870622c4ef2e008edf3d8d2536c49ddb3ec7e3f7295cab315ea0476e036415"
+    }
+  ]
+}
