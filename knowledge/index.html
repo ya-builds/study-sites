@@ -42,6 +42,9 @@
   .lead summary{display:inline;color:var(--accent);font-weight:700;cursor:pointer;padding:6px 2px}
   .date{font-weight:700;font-size:15px;color:var(--sub)}
   .date b{color:var(--ink);font-size:17px}
+  .read-status{display:flex;gap:8px;margin:0 0 12px}
+  .read-status button{flex:1;background:var(--card);color:var(--accent);border:1.5px solid var(--line);border-radius:12px;
+    font:inherit;font-weight:900;font-size:14px;padding:8px 4px;min-height:44px;cursor:pointer}
   .tabbar{position:sticky;top:0;z-index:30;background:var(--bg);padding:10px 0 12px;border-bottom:1px solid var(--line)}
   .tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
   .tab{background:var(--card);color:var(--ink);border:1.5px solid var(--line);border-radius:14px;
@@ -121,8 +124,13 @@
   <div class="date" id="todayLine"></div>
   <h1>朝刊の活用術ナレッジ</h1>
   <p class="lead">朝刊の読み物3本（AI活用術・GitHub無料活用・Claude活用）をためて、後から探して見返せます。
-    <details><summary>くわしく</summary><span> 毎朝の朝刊で届く読み物だけを日付ごとに蓄積しています。見出しをタップすると本文が開き、出典リンクと関連記事も見られます。お気に入り・既読・後で読むは記事ごとの印としてこの端末に保存され、一覧の絞り込みにも使えます。テーマ別では、記事に付けたタグごとに横断して読めます。</span></details>
+    <details><summary>くわしく</summary><span> 毎朝の朝刊で届く読み物だけを日付ごとに蓄積しています。見出しをタップすると本文が開き、出典リンクと関連記事も見られます。お気に入り・既読・後で読むは記事ごとの印としてこの端末に保存され、一覧の絞り込みにも使えます。テーマ別では、記事に付けたタグごとに横断して読めます。未読の記事は本文を開くと既読になり、「後で読む」を付けた記事は開いても後で読むのまま残ります。</span></details>
   </p>
+
+  <div class="read-status" aria-label="未読と後で読むの件数">
+    <button id="unreadCountBtn" type="button">未読 0件</button>
+    <button id="laterCountBtn" type="button">後で読む 0件</button>
+  </div>
 
   <div class="tabbar">
     <div class="tabs" role="tablist" aria-label="ページ切り替え">
@@ -810,7 +818,19 @@ var IDB_KEY = "state-v1";
 var reconciled = false;
 var explicitEmptyAt = 0;
 
-function emptyState(){ return {marks:{}, lastExport:null, updatedAt:0}; }
+function emptyState(){ return {marks:{}, lastExport:null, updatedAt:0, readSeededAt:null}; }
+var READ_SEED_BEFORE = "2026-12-31";
+function seedReadMarks(target){
+  if(!target || target.readSeededAt) return false;
+  ARTICLES.forEach(function(a){
+    if(a.date >= READ_SEED_BEFORE) return;
+    var m = target.marks[a.id] || {fav:false, read:false, later:false};
+    if(!m.later) m.read = true;
+    if(m.fav || m.read || m.later) target.marks[a.id] = m;
+  });
+  target.readSeededAt = new Date().toISOString();
+  return true;
+}
 function normalizeState(raw){
   if(!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
   var src = raw;
@@ -821,12 +841,13 @@ function normalizeState(raw){
   Object.keys(marks).forEach(function(id){
     var m = marks[id];
     if(m && typeof m === "object"){
-      var c = {fav:!!m.fav, read:!!m.read, later:!!m.later};
+      var c = {fav:!!m.fav, read:!!m.read && !m.later, later:!!m.later};
       if(c.fav || c.read || c.later) clean[id] = c;
     }
   });
   return {marks:clean, lastExport:src.lastExport || null,
-          updatedAt:(typeof src.updatedAt === "number") ? src.updatedAt : 0};
+          updatedAt:(typeof src.updatedAt === "number") ? src.updatedAt : 0,
+          readSeededAt:src.readSeededAt || null};
 }
 function isEmptyState(s){ return !s || Object.keys(s.marks).length === 0; }
 function stateCount(s){ return s ? Object.keys(s.marks).length : 0; }
@@ -925,12 +946,14 @@ function reconcileStorage(){
       }else if((winner.updatedAt||0) > (state.updatedAt||0)){
         state = winner;
       }
+      if(seedReadMarks(state)) state.updatedAt = Date.now();
       writeLSState(state);
       idbPutState(state);
       renderAll();
-    }else if(!isEmptyState(state)){
-      writeLSState(state);
-      idbPutState(state);
+    }else{
+      if(seedReadMarks(state)) saveState(true, true);
+      else if(!isEmptyState(state)){ writeLSState(state); idbPutState(state); }
+      renderAll();
     }
   });
 }
@@ -1014,7 +1037,7 @@ function renderList(){
     var m = markOf(a.id);
     if(filterMark === "fav" && !m.fav) return false;
     if(filterMark === "later" && !m.later) return false;
-    if(filterMark === "unread" && m.read) return false;
+    if(filterMark === "unread" && (m.read || m.later)) return false;
     if(filterMark === "read" && !m.read) return false;
     if(q){
       var hay = (a.title+" "+a.summary+" "+a.body.join(" ")+" "+a.tags.join(" ")+" "+a.category+" "+a.date).toLowerCase();
@@ -1050,15 +1073,27 @@ function renderTheme(){
     return html + '</div>';
   }).join("");
 }
-function renderSettings(){
-  var fav=0, read=0, later=0;
-  Object.keys(state.marks).forEach(function(id){
-    var m = state.marks[id];
-    if(m.fav) fav++; if(m.read) read++; if(m.later) later++;
+function markCounts(){
+  var counts = {fav:0, read:0, later:0, unread:0};
+  ARTICLES.forEach(function(a){
+    var m = markOf(a.id);
+    if(m.fav) counts.fav++;
+    if(m.read) counts.read++;
+    else if(m.later) counts.later++;
+    else counts.unread++;
   });
-  document.getElementById("statFav").textContent = fav;
-  document.getElementById("statRead").textContent = read;
-  document.getElementById("statLater").textContent = later;
+  return counts;
+}
+function renderReadStatus(){
+  var counts = markCounts();
+  document.getElementById("unreadCountBtn").textContent = "未読 "+counts.unread+"件";
+  document.getElementById("laterCountBtn").textContent = "後で読む "+counts.later+"件";
+}
+function renderSettings(){
+  var counts = markCounts();
+  document.getElementById("statFav").textContent = counts.fav;
+  document.getElementById("statRead").textContent = counts.read;
+  document.getElementById("statLater").textContent = counts.later;
   document.getElementById("statTotal").textContent = ARTICLES.length;
   var note = document.getElementById("exportNote");
   if(state.lastExport){
@@ -1068,7 +1103,14 @@ function renderSettings(){
     note.textContent = "まだ書き出していません。端末を変えるときのために、たまに書き出しておくと安心です。";
   }
 }
-function renderAll(){ renderLatest(); renderList(); renderTheme(); renderSettings(); }
+function renderAll(){ renderReadStatus(); renderLatest(); renderList(); renderTheme(); renderSettings(); }
+function markReadOnOpen(id){
+  var m = markOf(id);
+  if(m.read || m.later) return;
+  m.read = true;
+  state.marks[id] = m;
+  saveState(true);
+}
 
 function switchPage(name){
   ["latest","list","theme","settings"].forEach(function(p){
@@ -1078,12 +1120,13 @@ function switchPage(name){
   window.scrollTo(0,0);
 }
 function openArticle(id){
+  markReadOnOpen(id);
   expanded[id] = true;
   filterCat = ""; filterMark = "";
   document.getElementById("searchInput").value = "";
   document.getElementById("tagSelect").value = "";
   syncChips();
-  renderList();
+  renderAll();
   switchPage("list");
   var el = document.getElementById("card-"+id);
   if(el) el.scrollIntoView({behavior:"smooth", block:"start"});
@@ -1103,14 +1146,17 @@ document.addEventListener("click", function(ev){
   if(t.hasAttribute("data-toggle")){
     var id = t.getAttribute("data-toggle");
     expanded[id] = !expanded[id];
-    renderLatest(); renderList();
+    if(expanded[id]) markReadOnOpen(id);
+    renderAll();
   }else if(t.hasAttribute("data-mark")){
     var mid = t.getAttribute("data-id"), key = t.getAttribute("data-mark");
     var m = markOf(mid);
     m[key] = !m[key];
+    if(key === "read" && m.read) m.later = false;
+    if(key === "later" && m.later) m.read = false;
     if(m.fav || m.read || m.later) state.marks[mid] = m; else delete state.marks[mid];
     saveState(true);
-    renderLatest(); renderList(); renderSettings();
+    renderAll();
   }else if(t.hasAttribute("data-open")){
     openArticle(t.getAttribute("data-open"));
   }else if(t.hasAttribute("data-tag")){
@@ -1127,6 +1173,16 @@ document.addEventListener("click", function(ev){
 ["latest","list","theme","settings"].forEach(function(p){
   document.getElementById("tab-"+p).onclick = function(){ switchPage(p); };
 });
+function showMarkList(mark){
+  filterCat = ""; filterMark = mark;
+  document.getElementById("searchInput").value = "";
+  document.getElementById("tagSelect").value = "";
+  syncChips();
+  renderAll();
+  switchPage("list");
+}
+document.getElementById("unreadCountBtn").onclick = function(){ showMarkList("unread"); };
+document.getElementById("laterCountBtn").onclick = function(){ showMarkList("later"); };
 document.getElementById("searchInput").addEventListener("input", renderList);
 document.getElementById("tagSelect").addEventListener("change", renderList);
 
@@ -1135,7 +1191,7 @@ document.getElementById("exportBtn").onclick = function(){
   var now = new Date();
   var pad = function(n){ return (n<10?"0":"")+n; };
   var fname = "chokan-knowledge-records-"+now.getFullYear()+pad(now.getMonth()+1)+pad(now.getDate())+".json";
-  var payload = {app:"zhao-kan-nohuo-yong-shu-naretuzi", version:1, exportedAt:now.toISOString(), marks:state.marks};
+  var payload = {app:"zhao-kan-nohuo-yong-shu-naretuzi", version:1, exportedAt:now.toISOString(), marks:state.marks, readSeededAt:state.readSeededAt};
   var text = JSON.stringify(payload,null,2);
   function markExported(){
     state.lastExport = new Date().toISOString(); saveState();
@@ -1172,6 +1228,7 @@ document.getElementById("importFile").addEventListener("change", function(ev){
       var data = JSON.parse(text);
       var norm = normalizeState(data);
       if(!norm) throw new Error("bad");
+      seedReadMarks(norm);
       pendingImport = norm;
       document.getElementById("importSummary").textContent =
         "印の記録 "+Object.keys(norm.marks).length+"件を読み込みます。今の記録は置き換えられます。よろしいですか？";
@@ -1184,6 +1241,7 @@ document.getElementById("importFile").addEventListener("change", function(ev){
 document.getElementById("importYes").onclick = function(){
   if(!pendingImport) return;
   state.marks = pendingImport.marks;
+  state.readSeededAt = pendingImport.readSeededAt || null;
   if(pendingImport.lastExport) state.lastExport = pendingImport.lastExport;
   saveState(true, true); pendingImport = null;
   document.getElementById("importConfirm").hidden = true;
