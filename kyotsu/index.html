@@ -147,6 +147,21 @@
   @media (prefers-color-scheme: dark){.tab[aria-selected="true"]{color:#0e1a20}.tab[aria-selected="true"] small{color:#0e1a20}}
   .subject-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:2px 0 12px}
   .subject-head h2{margin:0;font-size:22px}
+  .unit-circle{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:14px 16px;margin:0 0 16px}
+  .unit-circle summary{font-weight:900;color:var(--accent);cursor:pointer;padding:6px 0}
+  .uc-angle{font-family:"Zen Maru Gothic",sans-serif;font-size:22px;font-weight:900;margin:8px 0 4px}
+  .uc-values{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}
+  .uc-values div{background:var(--chip);border-radius:12px;padding:8px 6px;text-align:center;font-weight:900;font-size:14px}
+  .uc-values small{display:block;color:var(--sub);font-weight:700;font-size:12px}
+  .uc-svg{display:block;width:100%;height:auto;touch-action:none}
+  .uc-graph{margin-top:8px}
+  .uc-slider{width:100%;min-height:44px}
+  .uc-special{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin:6px 0 2px}
+  .uc-special button{background:var(--card);color:var(--ink);border:1.5px solid var(--line);border-radius:10px;font:inherit;font-weight:700;font-size:12.5px;padding:7px 0;min-height:40px;cursor:pointer}
+  .uc-special button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+  @media (prefers-color-scheme: dark){.uc-special button[aria-pressed="true"]{color:#0e1a20}}
+  @media(max-width:560px){.uc-special{grid-template-columns:repeat(4,1fr)}}
+
   .subject-head .viewing{font-size:13px}
   .qlist{display:grid;gap:16px}
   .qcard{padding:24px 24px 22px}
@@ -432,6 +447,21 @@
       <button class="back-btn" id="backToSubjectsBtn" type="button" hidden>教科別に戻る</button>
       <span class="viewing" id="qViewing"></span>
     </div>
+
+    <details class="unit-circle" id="unitCircleBox" hidden>
+      <summary>単位円スライダー（sin・cos・tan）</summary>
+      <p class="uc-angle" id="ucAngle"></p>
+      <div class="uc-values">
+        <div><small>sin</small><span id="ucSin"></span></div>
+        <div><small>cos</small><span id="ucCos"></span></div>
+        <div><small>tan</small><span id="ucTan"></span></div>
+      </div>
+      <svg class="uc-svg" id="ucCircle" viewBox="0 0 320 240" role="img" aria-label="単位円。点をドラッグすると角度が変わります"></svg>
+      <input class="uc-slider" id="ucSlider" type="range" min="0" max="360" step="1" value="60" aria-label="角度">
+      <div class="uc-special" id="ucSpecial" aria-label="特殊角"></div>
+      <svg class="uc-svg uc-graph" id="ucGraphSinCos" viewBox="0 0 320 130" role="img" aria-label="sinとcosのグラフ"></svg>
+      <svg class="uc-svg uc-graph" id="ucGraphTan" viewBox="0 0 320 110" role="img" aria-label="tanのグラフ"></svg>
+    </details>
     <p class="weak-reason" id="weakReason" hidden></p>
     <div class="qlist" id="qlist"></div>
     <button class="reveal-all" id="revealAllBtn" type="button">この教科の解答をすべて見る</button>
@@ -2292,7 +2322,117 @@ function setupClampTexts(){
 window.addEventListener("resize", setupClampTexts);
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(setupClampTexts);
 
+
+/* ---- 単位円スライダー（数学Ⅱ・記録なし） ---- */
+var ucDeg = 60;
+var UC_SPECIAL = {
+  0:["0","0","1","0"],30:["π/6","1/2","√3/2","1/√3"],45:["π/4","1/√2","1/√2","1"],
+  60:["π/3","√3/2","1/2","√3"],90:["π/2","1","0",null],120:["2π/3","√3/2","−1/2","−√3"],
+  135:["3π/4","1/√2","−1/√2","−1"],150:["5π/6","1/2","−√3/2","−1/√3"],
+  180:["π","0","−1","0"],210:["7π/6","−1/2","−√3/2","1/√3"],
+  225:["5π/4","−1/√2","−1/√2","1"],240:["4π/3","−√3/2","−1/2","√3"],
+  270:["3π/2","−1","0",null],300:["5π/3","−√3/2","1/2","−√3"],
+  315:["7π/4","−1/√2","1/√2","−1"],330:["11π/6","−1/2","√3/2","−1/√3"],
+  360:["2π","0","1","0"]
+};
+function ucFmt(v){ var t=v.toFixed(3); return t==="-0.000" ? "0.000" : t.replace("-","−"); }
+function ucValue(deg, exact, v){
+  if(exact===null) return "定義できない";
+  return ucFmt(v) + (exact!==undefined && deg in UC_SPECIAL ? "（"+exact+"）" : "");
+}
+function ucPath(fn, yMin, yMax, w, h, pad){
+  var d="", pen=false;
+  for(var deg=0; deg<=360; deg+=2){
+    var v=fn(deg*Math.PI/180);
+    if(!isFinite(v) || v<yMin || v>yMax){ pen=false; continue; }
+    var x=pad+(w-2*pad)*deg/360, y=pad+(h-2*pad)*(yMax-v)/(yMax-yMin);
+    d+=(pen?"L":"M")+x.toFixed(1)+" "+y.toFixed(1)+" "; pen=true;
+  }
+  return d;
+}
+function ucGraphBase(w,h,pad,yMin,yMax,label){
+  var y0=pad+(h-2*pad)*yMax/(yMax-yMin);
+  var x90=pad+(w-2*pad)*90/360, x270=pad+(w-2*pad)*270/360;
+  return '<line x1="'+pad+'" y1="'+y0+'" x2="'+(w-pad)+'" y2="'+y0+'" stroke="var(--line)" stroke-width="1.5"/>'
+    + '<line x1="'+pad+'" y1="'+pad+'" x2="'+pad+'" y2="'+(h-pad)+'" stroke="var(--line)" stroke-width="1.5"/>'
+    + (label==="tan" ? '<line x1="'+x90+'" y1="'+pad+'" x2="'+x90+'" y2="'+(h-pad)+'" stroke="var(--bad)" stroke-dasharray="4 4"/>'
+      + '<line x1="'+x270+'" y1="'+pad+'" x2="'+x270+'" y2="'+(h-pad)+'" stroke="var(--bad)" stroke-dasharray="4 4"/>' : '')
+    + '<text x="'+(pad+2)+'" y="'+(pad+10)+'" font-size="11" font-weight="700" fill="var(--sub)">'+label+'</text>'
+    + '<text x="'+(w-pad-24)+'" y="'+(h-2)+'" font-size="11" fill="var(--sub)">360°</text>';
+}
+function ucDrawGraphs(){
+  var w=320,h=130,pad=18;
+  $("ucGraphSinCos").innerHTML = ucGraphBase(w,h,pad,-1.2,1.2,"sin / cos")
+    + '<path d="'+ucPath(Math.sin,-1.2,1.2,w,h,pad)+'" fill="none" stroke="var(--accent)" stroke-width="2.5"/>'
+    + '<path d="'+ucPath(Math.cos,-1.2,1.2,w,h,pad)+'" fill="none" stroke="var(--good)" stroke-width="2.5"/>'
+    + '<circle id="ucMarkSin" r="5" fill="var(--accent)"/><circle id="ucMarkCos" r="5" fill="var(--good)"/>';
+  var h2=110;
+  $("ucGraphTan").innerHTML = ucGraphBase(w,h2,pad,-3,3,"tan")
+    + '<path d="'+ucPath(Math.tan,-3,3,w,h2,pad)+'" fill="none" stroke="var(--bad)" stroke-width="2.5"/>'
+    + '<circle id="ucMarkTan" r="5" fill="var(--bad)"/>';
+}
+function ucMark(id, deg, v, w, h, pad, yMin, yMax){
+  var el=$(id); if(!el) return;
+  if(!isFinite(v) || v<yMin || v>yMax){ el.setAttribute("visibility","hidden"); return; }
+  el.setAttribute("visibility","visible");
+  el.setAttribute("cx", pad+(w-2*pad)*deg/360);
+  el.setAttribute("cy", pad+(h-2*pad)*(yMax-v)/(yMax-yMin));
+}
+function ucSet(deg){
+  ucDeg = ((Math.round(deg)%360)+360)%360;
+  if(deg===360) ucDeg=360;
+  var rad=ucDeg*Math.PI/180, sn=Math.sin(rad), cs=Math.cos(rad), tn=Math.tan(rad);
+  var sp=UC_SPECIAL[ucDeg];
+  $("ucAngle").textContent = ucDeg+"°"+(sp ? "（"+sp[0]+"）" : "（"+(rad).toFixed(3)+" rad）");
+  $("ucSin").textContent = ucValue(ucDeg, sp?sp[1]:undefined, sn);
+  $("ucCos").textContent = ucValue(ucDeg, sp?sp[2]:undefined, cs);
+  $("ucTan").textContent = (ucDeg===90||ucDeg===270) ? "定義できない" : ucValue(ucDeg, sp?sp[3]:undefined, tn);
+  $("ucSlider").value = ucDeg;
+  document.querySelectorAll("#ucSpecial button").forEach(function(b){
+    b.setAttribute("aria-pressed", +b.getAttribute("data-deg")===ucDeg ? "true" : "false");
+  });
+  var cx=160, cy=120, r=92, x=cx+r*cs, y=cy-r*sn;
+  $("ucCircle").innerHTML =
+    '<line x1="20" y1="'+cy+'" x2="300" y2="'+cy+'" stroke="var(--line)" stroke-width="1.5"/>'
+    + '<line x1="'+cx+'" y1="12" x2="'+cx+'" y2="228" stroke="var(--line)" stroke-width="1.5"/>'
+    + '<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="none" stroke="var(--accent)" stroke-width="2.5"/>'
+    + '<line x1="'+cx+'" y1="'+cy+'" x2="'+x+'" y2="'+y+'" stroke="var(--ink)" stroke-width="2.5"/>'
+    + '<line x1="'+x+'" y1="'+y+'" x2="'+x+'" y2="'+cy+'" stroke="var(--accent)" stroke-dasharray="4 4"/>'
+    + '<line x1="'+x+'" y1="'+y+'" x2="'+cx+'" y2="'+y+'" stroke="var(--good)" stroke-dasharray="4 4"/>'
+    + '<circle id="ucPoint" cx="'+x+'" cy="'+y+'" r="11" fill="var(--bad)" stroke="var(--card)" stroke-width="3" style="cursor:grab"/>'
+    + '<text x="292" y="'+(cy-6)+'" font-size="12" font-weight="700" fill="var(--sub)">x</text>'
+    + '<text x="'+(cx+6)+'" y="20" font-size="12" font-weight="700" fill="var(--sub)">y</text>';
+  ucMark("ucMarkSin", ucDeg, sn, 320,130,18,-1.2,1.2);
+  ucMark("ucMarkCos", ucDeg, cs, 320,130,18,-1.2,1.2);
+  ucMark("ucMarkTan", ucDeg, tn, 320,110,18,-3,3);
+}
+(function ucInit(){
+  var box=$("ucSpecial");
+  [0,30,45,60,90,120,135,150,180,210,225,240,270,300,315,330].forEach(function(deg){
+    var b=document.createElement("button");
+    b.type="button"; b.textContent=deg+"°"; b.setAttribute("data-deg",deg);
+    b.setAttribute("aria-pressed","false");
+    b.addEventListener("click",function(){ ucSet(deg); });
+    box.appendChild(b);
+  });
+  $("ucSlider").addEventListener("input",function(){ ucSet(+this.value); });
+  var dragging=false;
+  function fromEvent(ev){
+    var rect=$("ucCircle").getBoundingClientRect();
+    var x=(ev.clientX-rect.left)/rect.width*320-160;
+    var y=120-(ev.clientY-rect.top)/rect.height*240;
+    ucSet(Math.atan2(y,x)*180/Math.PI);
+  }
+  $("ucCircle").addEventListener("pointerdown",function(ev){ dragging=true; this.setPointerCapture(ev.pointerId); fromEvent(ev); });
+  $("ucCircle").addEventListener("pointermove",function(ev){ if(dragging) fromEvent(ev); });
+  $("ucCircle").addEventListener("pointerup",function(){ dragging=false; });
+  $("ucCircle").addEventListener("pointercancel",function(){ dragging=false; });
+  ucDrawGraphs();
+  ucSet(60);
+})();
+
 function render(){
+  $("unitCircleBox").hidden = !(!randomMode && !reviewKind && SUBJECTS[viewSubject].name === "数学Ⅱ");
   var date = dateOfDay(viewN);
   $("todayLabel").innerHTML = "<b>" + fmtDate(dateOfDay(todayN)) + "</b> の問題";
   $("qViewing").textContent = (viewN === todayN)
