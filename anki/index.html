@@ -1593,6 +1593,113 @@
     { category: "行政書士", tags: ["行政書士・基礎知識"], words:
       "住民基本台帳とは何か|住民の居住関係を公証し、住民に関する記録を管理する台帳で、住民票の基礎になる" }
   ];
+  /* ---------- 週次追加プリセット（2027-01-01） ----------
+     各カテゴリ10枚ずつ追加する。県庁所在地は47都道府県すべて登録済みのため0枚（理由：重複なしでは追加できない）。
+     既存ユーザーには presetVersion 12 への移行でこの追加分だけを取り込み、
+     表示／非表示の設定や学習記録、消したカードはそのままにする。
+     デフォルト非表示の試験対策カテゴリ（IPA PM・IPA DB・PMP・宅建・行政書士）は非表示のままにする。 */
+  var WEEKLY3_PRESET_GROUPS = [
+    { category: "英単語", tags: ["高2英単語", "英検準2級plus", "英検2級", "共通テスト英単語"], words:
+      "currently|現在は・今のところ; actually|実際に・実は; basically|基本的に・根本的に; literally|文字どおりに・まさに; virtually|事実上・ほぼ; practically|実際には・ほぼ; relatively|比較的・相対的に; absolutely|絶対に・完全に; completely|完全に・すっかり; entirely|まったく・完全に" },
+    { category: "英熟語", tags: ["標準英熟語"], words:
+      "in short|要するに・手短に言えば; in detail|詳しく・詳細に; in common|共通して・共通の; in danger|危険な状態で; in trouble|困って・面倒なことになって; in return|お返しに・見返りに; in turn|順番に・今度は; in vain|無駄に・むなしく; in writing|書面で・文書で; in person|直接・本人が" },
+    { category: "古文単語", tags: ["古文・標準"], words:
+      "かたはらいたし|そばで見ていて気の毒だ・恥ずかしい; つれなし|冷淡だ・平気だ・素知らぬふりだ; あはれなり|しみじみと趣深い・かわいそうだ; きよらなり|清らかで美しい; さやかなり|はっきりしている・明るく澄んでいる; しるし|はっきりしている・明らかだ; すずろなり|何となく〜だ・むやみに〜だ; たふとし|尊い・ありがたい; ひさし|久しい・長い間である; めづらし|珍しい・すばらしい" },
+    { category: "漢字", tags: ["出題頻度低"], words:
+      "「齟齬」の読みは？|そご; 「蹉跌」の読みは？|さてつ; 「慇懃」の読みは？|いんぎん; 「矜持」の読みは？|きょうじ; 「嚆矢」の読みは？|こうし; 「俯瞰」の読みは？|ふかん; 「玩味」の読みは？|がんみ; 「剽窃」の読みは？|ひょうせつ; 「諧謔」の読みは？|かいぎゃく; 「彷徨」の読みは？|ほうこう" },
+    { category: "日本史年号", tags: ["日本史・古代"], words:
+      "藤原京へ遷都した年は？|694年; 養老律令が施行された年は？|757年" },
+    { category: "日本史年号", tags: ["日本史・中世"], words:
+      "親鸞が『教行信証』を著した年は？|1224年; 永仁の徳政令が出された年は？|1297年" },
+    { category: "日本史年号", tags: ["日本史・近世"], words:
+      "徳川吉宗が目安箱を設置した年は？|1721年; 松平定信が棄捐令を出した年は？|1789年" },
+    { category: "日本史年号", tags: ["日本史・近代"], words:
+      "学制が発布された年は？|1872年; 徴兵令が出された年は？|1873年" },
+    { category: "日本史年号", tags: ["日本史・現代"], words:
+      "大阪万国博覧会が開かれた年は？|1970年; 男女雇用機会均等法が成立した年は？|1985年" },
+    { category: "世界史年号", tags: ["世界史・古代"], words:
+      "クレイステネスがアテネで改革を行った年は？|紀元前508年; ユスティニアヌス法典が編纂された年は？|534年" },
+    { category: "世界史年号", tags: ["世界史・中世"], words:
+      "宋が建国された年は？|960年; シモン・ド・モンフォールが議会を開いた年は？|1265年" },
+    { category: "世界史年号", tags: ["世界史・近世"], words:
+      "オランダ東インド会社が設立された年は？|1602年; イギリスで清教徒革命が始まった年は？|1642年" },
+    { category: "世界史年号", tags: ["世界史・近代"], words:
+      "イギリスで第1回選挙法改正が行われた年は？|1832年; アメリカで大陸横断鉄道が完成した年は？|1869年" },
+    { category: "世界史年号", tags: ["世界史・現代"], words:
+      "世界貿易機関（WTO）が設立された年は？|1995年; ユーロの現金流通が始まった年は？|2002年" },
+    { category: "元素記号", tags: ["原子番号21以降", "出題頻度低"], words:
+      "Pr|プラセオジム|原子番号59; Sm|サマリウム|原子番号62; Tb|テルビウム|原子番号65; Ho|ホルミウム|原子番号67; Er|エルビウム|原子番号68; Tm|ツリウム|原子番号69; Lu|ルテチウム|原子番号71; Cm|キュリウム|原子番号96; Bk|バークリウム|原子番号97; Md|メンデレビウム|原子番号101" },
+    { category: "IPA PM", tags: ["PM・計画と見積り"], words:
+      "スプリントとは何か|一定期間で計画・実施・レビューを繰り返す反復の単位; コンフリクト・マネジメントとは何か|対立の原因を見極め、建設的な解決へ導くこと; ベンダー選定で確認する観点は？|技術力・実績・体制・価格・サポート・リスクなど" },
+    { category: "IPA PM", tags: ["PM・進捗と変更"], words:
+      "保守フェーズへの引継ぎで渡すものは？|設計書・運用手順・障害対応手順・連絡先・既知の問題など; 変更要求を却下した場合に残す記録は？|却下の理由・影響評価・判断者・通知先を記録し、関係者へ伝える; 進捗会議で決めるべきことは？|遅れの原因、対策、担当、期限、エスカレーションの要否" },
+    { category: "IPA PM", tags: ["PM・リスクと品質"], words:
+      "テスト完了基準を決める理由は？|どこまで確認すればリリースできるかを事前に合意し、際限ないテストや確認漏れを防ぐため; セキュリティレビューで確認する観点は？|認証・認可、入力検証、暗号化、ログ、脆弱性対策など" },
+    { category: "IPA PM", tags: ["PM・午後I（B-1）"], words:
+      "午後Iでベンダーとの役割分担を問われたときの観点は？|責任範囲、成果物、確認方法、問題発生時の連絡と判断の流れを示す" },
+    { category: "IPA PM", tags: ["PM・午後II（B-2）"], words:
+      "論述で定量的な効果を示すときの注意点は？|測定方法と前提を添え、目標と実績を同じ指標で比べる" },
+    { category: "IPA DB", tags: ["DB・設計と正規化"], words:
+      "パーティショニングとは何か|表を条件で分割して管理し、検索や保守を効率化する仕組み; クラスタ化索引とは何か|索引の順序に合わせて表の行を物理的に並べる方式; 監査証跡とは何か|誰がいつ何を変更したかを追跡できる記録" },
+    { category: "IPA DB", tags: ["DB・SQL"], words:
+      "LEFT JOINで右表に一致がない行はどうなるか|左表の行は残り、右表の列はNULLになる; NOT INのサブクエリにNULLが含まれるとどうなるか|条件が真にならず、行が返らなくなることがあるため注意する; 結合条件をON句に書く理由は？|どの行同士を結合するかを示し、WHERE句の絞り込みと区別するため" },
+    { category: "IPA DB", tags: ["DB・トランザクション"], words:
+      "二相コミットとは何か|分散トランザクションで準備と確定の2段階に分け、全参加者の整合性を保つ方式; ロックのタイムアウトとは何か|ロック待ちが上限時間を超えたら処理を打ち切る仕組み" },
+    { category: "IPA DB", tags: ["DB・運用と性能"], words:
+      "インデックスの断片化が進むとどうなるか|検索や更新の効率が落ちるため、再構築や再編成を検討する; スロークエリを監視する目的は？|実行時間の長いSQLを見つけ、索引やSQLの見直しにつなげるため" },
+    { category: "PMP", tags: ["PMP・People"], words:
+      "委任とは何か|権限と作業の一部を他者に任せることで、結果への説明責任は委任者が負う; ペルソナとは何か|想定する利用者像を具体化したもの; 顧客との信頼関係を築く行動の例は？|約束を守り、進捗や問題を早めに共有し、相手の関心を理解すること" },
+    { category: "PMP", tags: ["PMP・Process"], words:
+      "プロダクトバックログとは何か|製品に必要な項目を優先順位付きで並べた一覧; バーンレートとは何か|単位時間あたりに消費する予算の金額や割合; 作業の見える化の目的は？|進捗や滞留を誰でも把握でき、問題に早く気づくため" },
+    { category: "PMP", tags: ["PMP・Business Environment"], words:
+      "仮説検証とは何か|前提が正しいかを小さな実験やデータで確かめること; ピボットとは何か|学びをもとに方向性を大きく転換すること" },
+    { category: "PMP", tags: ["PMP・アジャイル"], words:
+      "バックログの優先順位付けで考える観点は？|価値、リスク、依存関係、学習効果など; アジャイルで小さくリリースする利点は？|早くフィードバックを得て、方向修正や価値提供を早める" },
+    { category: "英会話", tags: ["英会話・あいさつ"], words:
+      "行ってきます|I'm off!" },
+    { category: "英会話", tags: ["英会話・日常会話"], words:
+      "乾杯|Cheers!" },
+    { category: "英会話", tags: ["英会話・買い物"], words:
+      "領収書をください|Could I have a receipt, please?" },
+    { category: "英会話", tags: ["英会話・食事"], words:
+      "割り勘にしましょう|Let's split the bill." },
+    { category: "英会話", tags: ["英会話・旅行・移動"], words:
+      "落とし物をしました|I have lost something." },
+    { category: "英会話", tags: ["英会話・ホテル"], words:
+      "部屋をもう一泊延長できますか|Can I extend my stay for one more night?" },
+    { category: "英会話", tags: ["英会話・電話・予約"], words:
+      "予約の時間を変えられますか|Can I change my reservation time?" },
+    { category: "英会話", tags: ["英会話・仕事・学校"], words:
+      "資料を送ってもらえますか|Could you send me the materials?" },
+    { category: "英会話", tags: ["英会話・気持ち・意見"], words:
+      "不安です|I'm worried." },
+    { category: "英会話", tags: ["英会話・困ったとき"], words:
+      "翻訳してもらえますか|Could you translate this for me?" },
+    { category: "宅建", tags: ["宅建・宅建業法"], words:
+      "宅建業者の事務所に備えるものは？|標識、報酬額表、従業者名簿、帳簿など; 専任宅建士の設置基準は？|事務所ごとに、業務に従事する者5人に1人以上の割合; 専任宅建士が不足した場合の措置は？|不足した日から2週間以内に必要な措置をとる; 宅建業の免許の更新申請はいつまでに行うか|有効期間満了日の90日前から30日前までの間" },
+    { category: "宅建", tags: ["宅建・権利関係"], words:
+      "相隣関係とは何か|隣り合う土地の所有者同士の権利関係を調整する民法の規定; 地上権とは何か|他人の土地で工作物や竹木を所有するために土地を使用する物権; 仮登記とは何か|将来の本登記に備えて順位を保全するための登記" },
+    { category: "宅建", tags: ["宅建・法令上の制限"], words:
+      "建蔽率とは何か|敷地面積に対する建築面積の割合の上限; 耐火建築物とは何か|主要構造部が耐火構造で、火災に耐える性能を持つ建築物" },
+    { category: "宅建", tags: ["宅建・税・その他"], words:
+      "不動産登記の甲区・乙区に記録されるのは？|甲区は所有権に関する事項、乙区は所有権以外の権利に関する事項" },
+    { category: "行政書士", tags: ["行政書士・基礎法学"], words:
+      "行政契約とは何か|行政主体が行政目的のために結ぶ契約" },
+    { category: "行政書士", tags: ["行政書士・憲法"], words:
+      "憲法改正の国民投票で承認される条件は？|有効投票の過半数の賛成|憲法96条" },
+    { category: "行政書士", tags: ["行政書士・行政法総論・手続"], words:
+      "行政計画とは何か|行政が将来の目標とその実現手段を定める計画; 公物とは何か|国や公共団体が直接公共の用に供する物" },
+    { category: "行政書士", tags: ["行政書士・行政救済法"], words:
+      "差止めの訴えとは何か|行政庁が一定の処分をしようとしている場合に、その差止めを求める訴訟" },
+    { category: "行政書士", tags: ["行政書士・地方自治法"], words:
+      "解職請求（リコール）とは何か|住民が首長や議員の解職を求める直接請求の制度" },
+    { category: "行政書士", tags: ["行政書士・民法"], words:
+      "占有権とは何か|物を事実上支配していることにより認められる権利; 所有権とは何か|法令の制限内で物を自由に使用・収益・処分できる権利" },
+    { category: "行政書士", tags: ["行政書士・商法・会社法"], words:
+      "株式会社の設立登記はいつまでに行うか|本店所在地で、設立手続の終了後2週間以内" },
+    { category: "行政書士", tags: ["行政書士・基礎知識"], words:
+      "戸籍とは何か|日本国民の親族関係などを登録・公証する制度で、戸籍簿に編製される" }
+  ];
 
   function parsePresetGroups(groups, defaultCategory){
     var out = [], seen = {};
@@ -1620,9 +1727,10 @@
   function takkenExpansionPresetEntries(){ return parsePresetGroups(TAKKEN_EXPANSION_PRESET_GROUPS, ""); }
   function weeklyPresetEntries(){ return parsePresetGroups(WEEKLY_PRESET_GROUPS, ""); }
   function weekly2PresetEntries(){ return parsePresetGroups(WEEKLY2_PRESET_GROUPS, ""); }
+  function weekly3PresetEntries(){ return parsePresetGroups(WEEKLY3_PRESET_GROUPS, ""); }
   function gyoseiPresetEntries(){ return parsePresetGroups(GYOSEI_PRESET_GROUPS, ""); }
   function allPresetEntries(){
-    return presetEntries().concat(extraPresetEntries()).concat(freqPresetEntries()).concat(examPresetEntries()).concat(expansionPresetEntries()).concat(conversationPresetEntries()).concat(takkenPresetEntries()).concat(weeklyPresetEntries()).concat(gyoseiPresetEntries()).concat(weekly2PresetEntries());
+    return presetEntries().concat(extraPresetEntries()).concat(freqPresetEntries()).concat(examPresetEntries()).concat(expansionPresetEntries()).concat(conversationPresetEntries()).concat(takkenPresetEntries()).concat(weeklyPresetEntries()).concat(gyoseiPresetEntries()).concat(weekly2PresetEntries()).concat(weekly3PresetEntries());
   }
 
   /* ---------- 日付 ---------- */
@@ -3409,7 +3517,8 @@
   //       "freq"=頻出でない分＋試験対策＋追加分＋英会話＋宅建、"exam"=試験対策＋追加分＋英会話＋宅建、
   //       "expand"=追加分＋英会話＋宅建、"conversation"=英会話＋宅建、"takken"=宅建だけ（300枚）、
   //       "takken-expand"=宅建の増量分（150枚）だけ、"weekly"=週次追加分（2026-12-18、120枚）だけ、
-  //       "gyosei"=行政書士（310枚）だけ、"weekly2"=週次追加分（2026-12-25、130枚）だけ。
+  //       "gyosei"=行政書士（310枚）だけ、"weekly2"=週次追加分（2026-12-25、130枚）だけ、
+  //       "weekly3"=週次追加分（2027-01-01、130枚）だけ。
   //       更新時に消したカードを勝手に戻さないため、既存ユーザーには新しく増えた分だけを取り込む。
   // 試験対策の5カテゴリは対象が限られるため、そのカテゴリのカードがまだ無い端末では
   // 非表示で取り込む。使う人だけが設定で表示に切り替える（切り替えは端末ごとに保存される）。
@@ -3426,7 +3535,8 @@
       if(!byKey[k]) byKey[k] = c;
       if(!c.category && !uncategorized[front]) uncategorized[front] = c;
     });
-    var entries = mode === "weekly2" ? weekly2PresetEntries()
+    var entries = mode === "weekly3" ? weekly3PresetEntries()
+      : mode === "weekly2" ? weekly2PresetEntries()
       : mode === "gyosei" ? gyoseiPresetEntries()
       : mode === "weekly" ? weeklyPresetEntries()
       : mode === "takken-expand" ? takkenExpansionPresetEntries()
@@ -3438,12 +3548,14 @@
       : mode === "extra" ? extraPresetEntries().concat(freqPresetEntries()).concat(examPresetEntries()).concat(expansionPresetEntries()).concat(conversationPresetEntries())
       : allPresetEntries();
     // 宅建と週次追加分はどの旧版からの移行でも取り込む（"all" には含まれている）
-    if(mode !== "all" && mode !== "takken" && mode !== "takken-expand" && mode !== "weekly" && mode !== "weekly2") entries = entries.concat(takkenPresetEntries());
-    if(mode !== "all" && mode !== "weekly" && mode !== "gyosei" && mode !== "weekly2") entries = entries.concat(weeklyPresetEntries());
+    if(mode !== "all" && mode !== "takken" && mode !== "takken-expand" && mode !== "weekly" && mode !== "weekly2" && mode !== "weekly3") entries = entries.concat(takkenPresetEntries());
+    if(mode !== "all" && mode !== "weekly" && mode !== "gyosei" && mode !== "weekly2" && mode !== "weekly3") entries = entries.concat(weeklyPresetEntries());
     // 行政書士もどの旧版からの移行でも取り込む（"all" には含まれている）
-    if(mode !== "all" && mode !== "gyosei" && mode !== "weekly2") entries = entries.concat(gyoseiPresetEntries());
+    if(mode !== "all" && mode !== "gyosei" && mode !== "weekly2" && mode !== "weekly3") entries = entries.concat(gyoseiPresetEntries());
     // 週次追加分（2026-12-25）もどの旧版からの移行でも取り込む（"all" には含まれている）
-    if(mode !== "all" && mode !== "weekly2") entries = entries.concat(weekly2PresetEntries());
+    if(mode !== "all" && mode !== "weekly2" && mode !== "weekly3") entries = entries.concat(weekly2PresetEntries());
+    // 週次追加分（2027-01-01）もどの旧版からの移行でも取り込む（"all" には含まれている）
+    if(mode !== "all" && mode !== "weekly3") entries = entries.concat(weekly3PresetEntries());
     // 出題順が並び順に偏らないよう、決定的に混ぜてから追加する
     var seed = 20261217;
     function rand(){ seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; }
@@ -3484,7 +3596,7 @@
         state.hiddenCategories.push(cat);
       }
     });
-    state.presetVersion = 11;
+    state.presetVersion = 12;
     syncOrders();
     save();
     session = null;
@@ -4175,7 +4287,7 @@
       if(eraseArmed){
         clearTimeout(eraseTimer); eraseArmed = false;
         state = { cards: [], log: [], categoryOrder: [], tagOrder: ALL_PRESET_TAGS.slice(),
-                  hiddenCategories: [], hiddenTags: [], presetVersion: 11, defaultStudyMode: "flash",
+                  hiddenCategories: [], hiddenTags: [], presetVersion: 12, defaultStudyMode: "flash",
                   _erasedAt: Date.now() };
         filter.category = ""; filter.tag = ""; filter.quiz = false; manageCategory = ""; manageTag = "";
         // 消去は両方の保存先に反映する（片方に残って復元されないように）
@@ -4226,10 +4338,10 @@
     if(state.presetVersion < 3) mergeKanjiGradeTags(); // 漢字の学年別タグを「中学生以下」にまとめる
     if(state.presetVersion < 1){
       applyPreset("all"); // 全カテゴリを取り込む。既存カードと重なるものは作り直さず、タグだけ足す
-    } else if(state.presetVersion < 11){
+    } else if(state.presetVersion < 12){
       if(state.cards.length === 0 && state.categoryOrder.length === 0){
         // データ消去済みの状態では勝手にプリセットを戻さない
-        state.presetVersion = 11;
+        state.presetVersion = 12;
         ensurePresetTagOrder();
         syncOrders();
         save({ allowEmpty: true });
@@ -4251,8 +4363,10 @@
         applyPreset("weekly"); // 週次追加分（2026-12-18、120枚）と行政書士を取り込む（設定・記録・消したカードはそのまま）
       } else if(state.presetVersion < 10){
         applyPreset("gyosei"); // 行政書士（310枚）と週次追加分（2026-12-25、130枚）を取り込む（設定・記録・消したカードはそのまま）
+      } else if(state.presetVersion < 11){
+        applyPreset("weekly2"); // 週次追加分（2026-12-25、130枚）と2027-01-01分を取り込む（設定・記録・消したカードはそのまま）
       } else {
-        applyPreset("weekly2"); // 週次追加分（2026-12-25、130枚）だけを取り込む（設定・記録・消したカードはそのまま）
+        applyPreset("weekly3"); // 週次追加分（2027-01-01、130枚）だけを取り込む（設定・記録・消したカードはそのまま）
       }
     } else {
       syncOrders();
