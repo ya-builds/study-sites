@@ -389,6 +389,26 @@ footer a{display:inline-flex;align-items:center;min-height:36px}
 .report-status{margin:8px 2px 0;font-weight:900;color:var(--ok)}
 .report-status.manual{color:var(--sub)}
 .report-text{margin-top:8px;min-height:0}
+
+.join-lab{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:14px 16px;margin:16px 0}
+.join-lab summary{font-weight:900;color:var(--db);cursor:pointer;padding:6px 0}
+.jl-btns{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.jl-btns button{flex:1;min-width:70px;border:1.5px solid var(--line);background:var(--card2);color:var(--ink);border-radius:12px;font-weight:900;padding:8px 4px}
+.jl-btns button[aria-pressed="true"]{background:var(--db);border-color:var(--db);color:#fff}
+.jl-dup{display:flex;align-items:center;gap:8px;font-weight:800;margin:6px 0}
+.jl-dup input{width:22px;height:22px}
+.jl-tables{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+@media(max-width:560px){.jl-tables{grid-template-columns:1fr}}
+.jl-table-wrap{overflow-x:auto}
+.jl-table{border-collapse:collapse;width:100%;font-size:.9rem}
+.jl-table caption{text-align:left;font-weight:900;padding:4px 0}
+.jl-table th,.jl-table td{border:1px solid var(--line);padding:6px 8px;text-align:left;white-space:nowrap}
+.jl-table th{background:var(--chip)}
+.jl-null{color:var(--sub);font-style:italic}
+.jl-count{font-weight:900;margin:10px 0 4px}
+.jl-sql{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;overflow-x:auto;font-family:"IBM Plex Mono",monospace;font-size:.88rem;line-height:1.6}
+.jl-note{color:var(--sub);font-size:.88rem;margin:8px 0 0}
+.jl-venn{display:block;width:100%;max-width:420px;height:auto;margin:4px auto}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
 </head>
@@ -423,6 +443,31 @@ footer a{display:inline-flex;align-items:center;min-height:36px}
       <span class="score" id="score" aria-live="polite"></span>
     </div>
   </header>
+
+
+  <details class="join-lab" id="joinLab" hidden>
+    <summary>SQL JOIN ベン図実験（NULL・重複キー付き）</summary>
+    <div class="jl-btns" id="jlBtns" aria-label="JOINの種類">
+      <button type="button" data-join="INNER" aria-pressed="true">INNER</button>
+      <button type="button" data-join="LEFT" aria-pressed="false">LEFT</button>
+      <button type="button" data-join="RIGHT" aria-pressed="false">RIGHT</button>
+      <button type="button" data-join="FULL" aria-pressed="false">FULL</button>
+    </div>
+    <label class="jl-dup"><input type="checkbox" id="jlDup">重複キーあり（部署表に dept_id=10 をもう1行）</label>
+    <div class="jl-tables">
+      <div class="jl-table-wrap"><table class="jl-table"><caption>employees（社員）</caption>
+        <thead><tr><th>name</th><th>dept_id</th></tr></thead><tbody id="jlEmp"></tbody></table></div>
+      <div class="jl-table-wrap"><table class="jl-table"><caption>departments（部署）</caption>
+        <thead><tr><th>dept_id</th><th>dept_name</th></tr></thead><tbody id="jlDept"></tbody></table></div>
+    </div>
+    <svg class="jl-venn" id="jlVenn" viewBox="0 0 320 170" role="img" aria-label="ベン図。色の付いた部分が結果に入ります"></svg>
+    <p class="jl-count" id="jlCount"></p>
+    <div class="jl-table-wrap"><table class="jl-table">
+      <thead><tr><th>社員名</th><th>社員のdept_id</th><th>部署のdept_id</th><th>部署名</th></tr></thead>
+      <tbody id="jlResult"></tbody></table></div>
+    <pre class="jl-sql" id="jlSql"></pre>
+    <p class="jl-note" id="jlNote"></p>
+  </details>
 
   <main id="content"></main>
 
@@ -2640,7 +2685,67 @@ function bindManage(){
   });
 }
 
+
+/* ---- SQL JOIN ベン図実験（DB・記録なし） ---- */
+var jlJoin = "INNER";
+function jlCell(v){ return v===null ? '<td class="jl-null">NULL</td>' : "<td>"+v+"</td>"; }
+function jlRender(){
+  var emp=[["佐藤",10],["鈴木",20],["高橋",99]];
+  var dept=[[10,"営業部"],[20,"開発部"],[30,"総務部"]];
+  if(document.getElementById("jlDup").checked) dept.splice(1,0,[10,"営業部分室"]);
+  document.getElementById("jlEmp").innerHTML =
+    emp.map(function(r){return "<tr>"+jlCell(r[0])+jlCell(r[1])+"</tr>";}).join("");
+  document.getElementById("jlDept").innerHTML =
+    dept.map(function(r){return "<tr>"+jlCell(r[0])+jlCell(r[1])+"</tr>";}).join("");
+  var rows=[], matchedDept={};
+  emp.forEach(function(e){
+    var hits=dept.filter(function(d){return d[0]===e[1];});
+    hits.forEach(function(d){ matchedDept[dept.indexOf(d)]=true; rows.push([e[0],e[1],d[0],d[1]]); });
+    if(!hits.length && (jlJoin==="LEFT"||jlJoin==="FULL")) rows.push([e[0],e[1],null,null]);
+  });
+  if(jlJoin==="RIGHT"||jlJoin==="FULL"){
+    dept.forEach(function(d,i){ if(!matchedDept[i]) rows.push([null,null,d[0],d[1]]); });
+  }
+  document.getElementById("jlResult").innerHTML =
+    rows.map(function(r){return "<tr>"+r.map(jlCell).join("")+"</tr>";}).join("");
+  document.getElementById("jlCount").textContent = "結果は "+rows.length+" 行です。";
+  var leftOn = jlJoin==="LEFT"||jlJoin==="FULL";
+  var rightOn = jlJoin==="RIGHT"||jlJoin==="FULL";
+  document.getElementById("jlVenn").innerHTML =
+    '<defs><clipPath id="jlClipL"><circle cx="125" cy="85" r="62"/></clipPath>'
+    + '<clipPath id="jlClipR"><circle cx="195" cy="85" r="62"/></clipPath></defs>'
+    + '<circle cx="125" cy="85" r="62" fill="var(--db)" fill-opacity="'+(leftOn?0.35:0.06)+'"/>'
+    + '<circle cx="195" cy="85" r="62" fill="var(--pm)" fill-opacity="'+(rightOn?0.35:0.06)+'"/>'
+    + '<g clip-path="url(#jlClipL)"><circle cx="195" cy="85" r="62" fill="var(--accent)" fill-opacity="0.45"/></g>'
+    + '<circle cx="125" cy="85" r="62" fill="none" stroke="var(--db)" stroke-width="2.5"/>'
+    + '<circle cx="195" cy="85" r="62" fill="none" stroke="var(--pm)" stroke-width="2.5"/>'
+    + '<text x="82" y="80" font-size="14" font-weight="900" fill="var(--ink)">社員</text>'
+    + '<text x="212" y="80" font-size="14" font-weight="900" fill="var(--ink)">部署</text>'
+    + '<text x="146" y="80" font-size="12" font-weight="700" fill="var(--ink)">一致</text>';
+  var joinSql = jlJoin==="FULL" ? "FULL OUTER JOIN" : jlJoin+" JOIN";
+  document.getElementById("jlSql").textContent =
+    "SELECT e.name, e.dept_id, d.dept_id, d.dept_name\n"
+    + "FROM employees e\n"
+    + joinSql+" departments d\n"
+    + "  ON e.dept_id = d.dept_id;";
+  var notes=[];
+  if(jlJoin==="FULL") notes.push("FULL OUTER JOINは、データベース製品によってはそのまま書けない場合があります。");
+  if(document.getElementById("jlDup").checked)
+    notes.push("dept_idが主キーならこの重複は起きません。主キーでない列で結合すると、一致する組合せの数だけ行が増えます。");
+  document.getElementById("jlNote").textContent = notes.join(" ");
+  document.querySelectorAll("#jlBtns button").forEach(function(b){
+    b.setAttribute("aria-pressed", b.getAttribute("data-join")===jlJoin ? "true" : "false");
+  });
+}
+document.querySelectorAll("#jlBtns button").forEach(function(b){
+  b.addEventListener("click",function(){ jlJoin=b.getAttribute("data-join"); jlRender(); });
+});
+document.getElementById("jlDup").addEventListener("change", jlRender);
+jlRender();
+
 function render(){
+  document.getElementById("joinLab").hidden =
+    !(state.page==="practice" && state.mode==="daily" && state.exam==="db");
   var exam = state.exam;
   var examName = exam==="db" ? "データベーススペシャリスト" : "プロジェクトマネージャ";
   Array.prototype.forEach.call(document.querySelectorAll("[data-page]"), function(btn){
