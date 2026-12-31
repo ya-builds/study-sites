@@ -624,7 +624,19 @@ PROMPTS.eiken2 = [
   points:["health 健康","relax リラックス","friends 友達","concentration 集中"],
   model:"I think schools should have longer lunch breaks. First, students need enough time to eat properly and relax. When lunch is too short, some students eat too quickly or leave food uneaten, which is not good for their health. Second, a longer break gives students time to talk with friends and refresh their minds. As a result, they can concentrate better in afternoon classes. Some people worry that the school day would become longer, but even fifteen extra minutes would make a difference. For these reasons, longer lunch breaks are a good idea.",
   note:"構成：意見 → 理由1（ゆっくり食べられる）→ 理由2（午後の集中）→ 心配への反論 → 結論。",
-  phrases:[["eat properly","きちんと食べる"],["refresh their minds","気分をリフレッシュする"],["make a difference","違いを生む・効果がある"]] }
+  phrases:[["eat properly","きちんと食べる"],["refresh their minds","気分をリフレッシュする"],["make a difference","違いを生む・効果がある"]] },
+{ q:"Do you think schools should teach students how to manage money?",
+  ja:"学校でお金の管理の仕方を教えるべきか、意見と理由を2つ書いてください。",
+  points:["save 貯金する","budget 予算","debt 借金","future 将来"],
+  model:"I think schools should teach students how to manage money. First, many young people start working part-time and spend their pay without thinking about the future. If they learn how to save and make a simple budget, they can avoid wasteful spending. Second, understanding money helps students make better choices as adults, such as comparing prices and avoiding unnecessary debt. Some people say money is a private matter for families, but not every family can teach it well. For these reasons, schools should include money management in their lessons.",
+  note:"構成：意見 → 理由1（無駄遣いを避ける）→ 理由2（大人になってからの選択）→ 反対意見への反論 → 結論。",
+  phrases:[["manage money","お金を管理する"],["make a budget","予算を立てる"],["avoid unnecessary debt","不要な借金を避ける"]] },
+{ q:"Do you think people should use bicycles more in cities?",
+  ja:"都市でもっと自転車を使うべきか、意見と理由を2つ書いてください。",
+  points:["air pollution 大気汚染","traffic jams 交通渋滞","exercise 運動","bicycle lanes 自転車レーン"],
+  model:"I think people should use bicycles more in cities. First, bicycles do not produce air pollution, so using them instead of cars would make city air cleaner. Short trips by bicycle also reduce traffic jams. Second, cycling is good exercise and can help people stay healthy without spending much money. Of course, rainy days and long distances can be problems, and cities need safe bicycle lanes. However, if local governments improve roads and parking areas for bicycles, more people will choose them. For these reasons, bicycles should play a larger role in city life.",
+  note:"構成：意見 → 理由1（環境と渋滞）→ 理由2（健康）→ 問題点への言及と対策 → 結論。",
+  phrases:[["produce air pollution","大気汚染を生む"],["reduce traffic jams","交通渋滞を減らす"],["play a larger role","より大きな役割を果たす"]] }
 ];
 PROMPTS.eikenpre1 = [
 { q:"Should Japan accept more immigrants?",
@@ -698,7 +710,19 @@ PROMPTS.eikenpre1 = [
   points:["trust 信頼","privacy プライバシー","security セキュリティ","morale 士気"],
   model:"I do not think it is acceptable for companies to monitor all of their employees' online activity at work. First, constant monitoring damages trust between employers and employees. When workers feel that every message is being watched, they become anxious and less willing to share ideas, which can reduce creativity and morale. Second, monitoring often collects personal information that has nothing to do with job performance, such as private messages sent during breaks. This raises serious privacy concerns. Admittedly, companies have a legitimate interest in protecting confidential data and preventing misuse of their systems. However, this goal can be achieved through clear rules, security software, and targeted checks when there is a specific reason for concern. Blanket surveillance treats every employee as a suspect and is likely to harm the workplace culture it is meant to protect.",
   note:"構成：意見 → 理由1（信頼と士気）→ 理由2（プライバシー）→ 会社の正当な利益への言及と代替策 → 結論。",
-  phrases:[["damage trust","信頼を損なう"],["have nothing to do with ...","〜とは関係がない"],["blanket surveillance","一律の監視"]] }
+  phrases:[["damage trust","信頼を損なう"],["have nothing to do with ...","〜とは関係がない"],["blanket surveillance","一律の監視"]] },
+{ q:"Should governments place stricter limits on advertising aimed at children?",
+  ja:"政府は子ども向け広告をもっと厳しく制限すべきか、理由を2つ挙げて書いてください。",
+  points:["persuasive techniques 説得の手法","consumption 消費","privacy プライバシー","parental guidance 保護者の指導"],
+  model:"Governments should place stricter limits on advertising aimed at children. First, children are less able than adults to recognize persuasive techniques, so advertisements for toys, games, and unhealthy food can strongly influence what they ask their parents to buy. This may encourage excessive consumption and poor eating habits from an early age. Second, unrestricted advertising turns children's attention into a commercial product. Companies collect data about young users and design messages to keep them watching, which raises concerns about privacy and mental health. Critics argue that parents, not governments, should decide what children see. Parental guidance is important, but it is unrealistic to expect families to monitor every video, game, and social media post. Clear rules on advertising to children would therefore protect both family budgets and children's well-being without banning advertising altogether.",
+  note:"構成：意見 → 理由1（消費行動への影響）→ 理由2（注意と個人情報の商品化）→ 反対意見への反論 → 結論。",
+  phrases:[["aimed at children","子ども向けの"],["persuasive techniques","説得の手法"],["without banning ... altogether","〜を全面禁止することなく"]] },
+{ q:"Should governments prioritize reducing inequality over pursuing rapid economic growth?",
+  ja:"政府は急速な経済成長より格差の縮小を優先すべきか、理由を2つ挙げて書いてください。",
+  points:["inequality 格差","social trust 社会的信頼","stable incomes 安定した収入","total output 総生産"],
+  model:"Governments should prioritize reducing inequality over pursuing rapid economic growth. First, when wealth is concentrated among a small group, many citizens cannot afford good education, housing, or medical care, even if the national economy is expanding. Such gaps weaken social trust and may lead to crime and political instability. Second, reducing inequality can itself support long-term growth. If more people have stable incomes and access to training, they can start businesses, buy local products, and contribute new ideas. Supporters of growth-first policies argue that a larger economy eventually benefits everyone. In practice, however, those benefits often arrive slowly or not at all for low-income workers. A society should therefore measure success not only by total output, but also by whether ordinary people can live secure and dignified lives.",
+  note:"構成：意見 → 理由1（格差が社会を不安定にする）→ 理由2（格差縮小が長期成長にもつながる）→ 反対意見への反論 → 結論。",
+  phrases:[["prioritize ... over ...","〜より〜を優先する"],["be concentrated among ...","〜の間に集中している"],["secure and dignified lives","安心で尊厳のある暮らし"]] }
 ];
 PROMPTS.eiken3 = [
 { q:"Do you think students should join a school club?", kind:"準2級・意見", target:[50,60],
@@ -772,7 +796,19 @@ PROMPTS.eiken3 = [
   points:["festival 文化祭","sell 売る","visit 訪れる","morning 午前"],
   model:"Hi! Our school festival is on October 12. My class will sell pancakes, so please come and try one. By the way, can you come in the morning or afternoon? See you there!",
   note:"3級のEメールは25〜35語。質問2つへの回答＋自分の質問1つを忘れずに。",
-  phrases:[["school festival","文化祭"],["try one","1つ食べてみる"],["See you there!","そこで会おうね！"]] }
+  phrases:[["school festival","文化祭"],["try one","1つ食べてみる"],["See you there!","そこで会おうね！"]] },
+{ q:"Do you think it is good for students to keep a diary?", kind:"準2級・意見", target:[50,60],
+  ja:"学生が日記をつけるのはよいことか、理由を2つ書いてください。",
+  points:["feelings 気持ち","remember 思い出す","writing practice 書く練習","every day 毎日"],
+  model:"I think it is good for students to keep a diary. First, writing about their day helps them remember happy events and understand their feelings. Second, a diary is good practice for writing in English or Japanese. It takes only a few minutes, so students can continue it every day.",
+  note:"構成：意見 → 理由2つ → 結論。準2級は50〜60語が目安です。",
+  phrases:[["keep a diary","日記をつける"],["understand their feelings","自分の気持ちを理解する"],["only a few minutes","ほんの数分"]] },
+{ q:"Reply to your friend's e-mail about a birthday party.", kind:"3級・Eメール", target:[25,35],
+  ja:"友達からのメールです。\n\"Hi! I'm going to have a birthday party at my house on Sunday. Can you come? Please bring something to eat or drink.\"\n2つの質問・お願いに答え、あなたからも1つ質問してください。",
+  points:["invite 招待する","bring 持っていく","cookies クッキー","arrive 着く"],
+  model:"Hi! Thank you for inviting me to your birthday party. I can come on Sunday, and I will bring some cookies. By the way, what time should I arrive at your house? See you soon!",
+  note:"3級のEメールは25〜35語。回答2つ＋自分の質問1つを忘れずに。",
+  phrases:[["thank you for inviting me","招待してくれてありがとう"],["bring some cookies","クッキーを少し持っていく"],["what time should I arrive?","何時に着けばいいですか？"]] }
 ];
 PROMPTS.univ = [
 { q:"Some people believe that failure is the best teacher. Do you agree? Give reasons and examples to support your opinion.",
@@ -846,7 +882,19 @@ PROMPTS.univ = [
   points:["practice 練習","patience 忍耐","joy 喜び","people 人々"],
   model:"A skill I would like to learn is how to play a musical instrument, especially the violin. I have always admired the warm sound of the violin and the way players express feelings without words. Learning it would require daily practice and patience, but that process itself would teach me discipline. I would also like to join a local orchestra someday and make music with other people. Although I may never become a professional, being able to play even simple pieces would bring joy to my everyday life.",
   note:"技能の提示 → 憧れの理由 → 学ぶ過程の価値 → 将来の展望、と展開します。",
-  phrases:[["admire","憧れる・感心する"],["express feelings","気持ちを表現する"],["bring joy to ...","〜に喜びをもたらす"]] }
+  phrases:[["admire","憧れる・感心する"],["express feelings","気持ちを表現する"],["bring joy to ...","〜に喜びをもたらす"]] },
+{ q:"\"Convenience often comes at a cost.\" Discuss this statement.",
+  ja:"「便利さにはしばしば代償が伴う」という主張について、具体例を挙げて論じてください。",
+  points:["online shopping ネット通販","packaging waste 包装ごみ","ready-made meals 惣菜・弁当","consciously 意識して"],
+  model:"Convenience often comes at a cost. Online shopping, for example, saves time, but it can increase delivery traffic and packaging waste. Similarly, ready-made meals are useful for busy people, yet they may contain too much salt and reduce chances to cook with family members. This does not mean we should reject convenience completely. Rather, we should ask what we are giving up each time we choose the easiest option. When we use convenience wisely, it can give us more time for work, study, and rest. The important point is to choose it consciously, not automatically.",
+  note:"主張の提示 → 具体例2つ → 全否定ではないこと → 結論、の流れです。",
+  phrases:[["come at a cost","代償を伴う"],["packaging waste","包装ごみ"],["choose consciously","意識して選ぶ"]] },
+{ q:"Explain how technology has changed the way you communicate with your friends.",
+  ja:"テクノロジーが友達との連絡の取り方をどう変えたか説明してください。",
+  points:["face to face 顔を合わせて","short messages 短いメッセージ","misunderstandings 誤解","in person 直接会って"],
+  model:"Technology has changed the way I communicate with my friends. In the past, we usually talked face to face at school or called each other on the phone. Now we send short messages and photos throughout the day, so we can share small events immediately. This is convenient, especially when we live far apart. However, quick messages sometimes cause misunderstandings because we cannot see each other's expressions. I have learned that important matters are still better discussed in person. Technology has made communication faster, but it has not removed the need for careful listening.",
+  note:"過去と現在の対比 → 利点 → 注意点 → 結論、と展開します。",
+  phrases:[["face to face","顔を合わせて"],["live far apart","離れて暮らす"],["discuss in person","直接会って話し合う"]] }
 ];
 PROMPTS.daily = [
 { q:"What did you do last weekend?",
@@ -920,7 +968,19 @@ PROMPTS.daily = [
   points:["recently 最近","smile 笑顔","thank 感謝する","kindness 親切"],
   model:"Recently, a small thing made me very happy. On my way home, an elderly woman dropped her handkerchief, and I picked it up for her. She smiled and thanked me warmly. It was only a tiny moment, but her smile stayed in my mind all evening. Kindness can make an ordinary day special.",
   note:"出来事は過去形で描写し、最後に現在形で感想をまとめます。",
-  phrases:[["on my way home","帰り道に"],["pick it up","それを拾う"],["stay in my mind","心に残る"]] }
+  phrases:[["on my way home","帰り道に"],["pick it up","それを拾う"],["stay in my mind","心に残る"]] },
+{ q:"What is your favorite place in your neighborhood?",
+  ja:"近所で一番好きな場所について書いてください。",
+  points:["neighborhood 近所","bench ベンチ","pond 池","calm 落ち着いた"],
+  model:"My favorite place in my neighborhood is a small park near the station. There are tall trees, benches, and a quiet pond where ducks swim. I often walk there in the morning or read a book on weekends. The park is not large, but it always makes me feel calm and refreshed.",
+  note:"場所の提示 → 様子の描写 → 自分の使い方 → 感想、の順で書きます。",
+  phrases:[["in my neighborhood","私の近所に"],["a quiet pond","静かな池"],["feel calm and refreshed","落ち着いてすっきりした気分になる"]] },
+{ q:"Describe something you bought recently that you like.",
+  ja:"最近買って気に入っているものについて書いてください。",
+  points:["recently 最近","water bottle 水筒","light 軽い","useful 役に立つ"],
+  model:"Recently, I bought a blue water bottle, and I really like it. It keeps my tea warm in winter and my water cold in summer. The bottle is light, so I can carry it to school or work every day. It was not expensive, but it is very useful and I use it all the time.",
+  note:"買ったものの提示 → 気に入っている点 → 使い方、の順で書きます。keep ... warm / cold の形も覚えましょう。",
+  phrases:[["keep ... warm","〜を温かく保つ"],["carry it every day","毎日持ち歩く"],["all the time","いつも"]] }
 ];
 
 /* ================= 状態と保存 =================
