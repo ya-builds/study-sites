@@ -22,6 +22,7 @@
     --accent:#2e6b8a; --accent-soft:#dce9ef; --line:#cfdde4;
     --good:#1e7d4f; --good-bg:#e2f2e8; --bad:#b23a3a; --bad-bg:#f9e7e7;
     --chip:#eef4f7; --shadow:0 10px 30px rgba(27,52,66,.10);
+    --sin:#c94f6d; --tan:#1e8a5a;
   }
   @media (prefers-color-scheme: dark){
     :root{
@@ -29,6 +30,7 @@
       --accent:#7fb6cf; --accent-soft:#243a45; --line:#31434d;
       --good:#5fce96; --good-bg:#173528; --bad:#f08a8a; --bad-bg:#3a2121;
       --chip:#24333b; --shadow:0 10px 30px rgba(0,0,0,.35);
+      --sin:#f08aa5; --tan:#5fce96;
     }
   }
   *{box-sizing:border-box}
@@ -147,21 +149,6 @@
   @media (prefers-color-scheme: dark){.tab[aria-selected="true"]{color:#0e1a20}.tab[aria-selected="true"] small{color:#0e1a20}}
   .subject-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:2px 0 12px}
   .subject-head h2{margin:0;font-size:22px}
-  .unit-circle{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:14px 16px;margin:0 0 16px}
-  .unit-circle summary{font-weight:900;color:var(--accent);cursor:pointer;padding:6px 0}
-  .uc-angle{font-family:"Zen Maru Gothic",sans-serif;font-size:22px;font-weight:900;margin:8px 0 4px}
-  .uc-values{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}
-  .uc-values div{background:var(--chip);border-radius:12px;padding:8px 6px;text-align:center;font-weight:900;font-size:14px}
-  .uc-values small{display:block;color:var(--sub);font-weight:700;font-size:12px}
-  .uc-svg{display:block;width:100%;height:auto;touch-action:none}
-  .uc-graph{margin-top:8px}
-  .uc-slider{width:100%;min-height:44px}
-  .uc-special{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin:6px 0 2px}
-  .uc-special button{background:var(--card);color:var(--ink);border:1.5px solid var(--line);border-radius:10px;font:inherit;font-weight:700;font-size:12.5px;padding:7px 0;min-height:40px;cursor:pointer}
-  .uc-special button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
-  @media (prefers-color-scheme: dark){.uc-special button[aria-pressed="true"]{color:#0e1a20}}
-  @media(max-width:560px){.uc-special{grid-template-columns:repeat(4,1fr)}}
-
   .subject-head .viewing{font-size:13px}
   .qlist{display:grid;gap:16px}
   .qcard{padding:24px 24px 22px}
@@ -404,6 +391,75 @@
   body.compact-nav main,body.compact-nav .qcard{scroll-margin-top:118px}
   body.compact-nav #pageResults .qcard{scroll-margin-top:64px}
   .q-rail .q-rail-subjects{color:var(--accent);border-bottom:1px solid var(--line);border-radius:999px 999px 0 0}
+
+  /* 単位円スライダー（数学Ⅱの問題の上・折りたたみ） */
+  .uc-card{background:var(--card);border:1px solid var(--line);border-radius:20px;
+    box-shadow:var(--shadow);margin:0 0 16px;overflow:hidden}
+  .uc-card[hidden]{display:none}
+  .uc-toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;
+    background:none;border:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer;
+    font-family:"Zen Maru Gothic","Noto Sans JP",sans-serif;font-weight:900;font-size:17px;
+    padding:15px 20px;min-height:56px}
+  .uc-toggle-sub{font-family:"Noto Sans JP",sans-serif;font-weight:700;font-size:12.5px;
+    color:var(--sub);margin-left:10px;white-space:nowrap}
+  .uc-chevron{color:var(--accent);font-size:18px;flex:none}
+  .uc-body{border-top:1.5px dashed var(--line);padding:14px 20px 18px}
+  .uc-body[hidden]{display:none}
+  @media(max-width:560px){.uc-body{padding:12px 14px 16px}.uc-toggle{padding:14px 16px}}
+  .uc-angle-row{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .uc-angle{font-family:"Zen Maru Gothic",sans-serif;font-weight:900;font-size:26px;line-height:1.3}
+  .uc-hint{color:var(--sub);font-size:12.5px}
+  .uc-values{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0 6px}
+  .uc-value{background:var(--chip);border-radius:12px;padding:8px 6px 6px;text-align:center;min-width:0}
+  .uc-v-name{display:block;font-weight:900;font-size:13.5px}
+  .uc-v-sin .uc-v-name{color:var(--sin)} .uc-v-cos .uc-v-name{color:var(--accent)}
+  .uc-v-tan .uc-v-name{color:var(--tan)}
+  .uc-v-num{display:block;font-weight:900;font-size:clamp(17px,4.6vw,21px);line-height:1.4;
+    font-variant-numeric:tabular-nums;white-space:nowrap}
+  .uc-v-num.undefined{color:var(--bad);font-size:clamp(14px,3.8vw,17px)}
+  .uc-v-exact{display:block;color:var(--sub);font-weight:700;font-size:13px;min-height:1.45em;
+    font-variant-numeric:tabular-nums}
+  .uc-slider{width:100%;height:38px;margin:2px 0 0;accent-color:var(--accent);cursor:pointer}
+  .uc-special{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;margin:4px 0 14px}
+  .uc-special button{background:var(--card);color:var(--ink);border:1.5px solid var(--line);
+    border-radius:9px;font:inherit;font-weight:700;font-size:12.5px;padding:7px 0;min-height:38px;
+    cursor:pointer;font-variant-numeric:tabular-nums}
+  .uc-special button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+  @media (prefers-color-scheme: dark){.uc-special button[aria-pressed="true"]{color:#0e1a20}}
+  @media(max-width:560px){.uc-special{gap:4px}.uc-special button{font-size:11.5px;padding:7px 0}}
+  .uc-figs{display:grid;grid-template-columns:296px 1fr;gap:6px 20px;align-items:start}
+  @media(max-width:660px){.uc-figs{grid-template-columns:1fr}
+    .uc-fig-circle{max-width:320px;width:100%;margin:0 auto}}
+  .uc-fig{margin:0;min-width:0}
+  .uc-fig svg{display:block;width:100%;height:auto}
+  .uc-fig figcaption{color:var(--sub);font-size:12.5px;text-align:center;line-height:1.55}
+  .uc-fig .uc-legend{text-align:left;font-weight:900;color:var(--ink);font-size:13px;margin:0 0 2px}
+  .uc-dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+  .uc-dot.sin{background:var(--sin)} .uc-dot.cos{background:var(--accent)} .uc-dot.tan{background:var(--tan)}
+  #ucCircle{touch-action:none;cursor:grab}
+  #ucCircle:active{cursor:grabbing}
+  .uc-axis{stroke:var(--line);stroke-width:1.5}
+  .uc-grid{stroke:var(--line);stroke-width:1;stroke-dasharray:3 4}
+  .uc-circle-line{fill:none;stroke:var(--sub);stroke-width:1.8}
+  .uc-tangent{stroke:var(--tan);stroke-width:1.2;stroke-dasharray:3 4;opacity:.65}
+  .uc-proj{stroke:var(--sub);stroke-width:1.2;stroke-dasharray:3 3;opacity:.8}
+  .uc-radius{stroke:var(--ink);stroke-width:2}
+  .uc-arc{fill:none;stroke:var(--accent);stroke-width:2}
+  .uc-seg-sin{stroke:var(--sin);stroke-width:5;stroke-linecap:round}
+  .uc-seg-cos{stroke:var(--accent);stroke-width:5;stroke-linecap:round}
+  .uc-seg-tan{stroke:var(--tan);stroke-width:5;stroke-linecap:round}
+  .uc-ext{stroke:var(--tan);stroke-width:1.4;stroke-dasharray:4 3;opacity:.8}
+  .uc-point{fill:var(--ink);stroke:var(--card);stroke-width:2.5}
+  .uc-label{fill:var(--sub);font-size:12px;font-weight:700}
+  .uc-plabel{fill:var(--ink);font-size:13px;font-weight:900}
+  .uc-curve-sin{fill:none;stroke:var(--sin);stroke-width:2.6}
+  .uc-curve-cos{fill:none;stroke:var(--accent);stroke-width:2.6}
+  .uc-curve-tan{fill:none;stroke:var(--tan);stroke-width:2.6}
+  .uc-now{stroke:var(--ink);stroke-width:1.2;stroke-dasharray:4 4;opacity:.5}
+  .uc-asym{stroke:var(--bad);stroke-width:1.4;stroke-dasharray:5 4;opacity:.75}
+  .uc-asym-label{fill:var(--bad);font-size:11.5px;font-weight:900}
+  .uc-note{color:var(--sub);font-size:13px;margin:10px 0 0;line-height:1.65}
+  .uc-note.alert{color:var(--bad);font-weight:900}
 </style>
 </head>
 <body>
@@ -413,7 +469,7 @@
     <div class="switch-note">毎朝6時に新しい問題へ切り替わります</div>
   </div>
   <h1>共通テスト朝トレ 10教科</h1>
-  <p class="lead clamp-text">大学入学共通テストの範囲に合わせた10教科×5問です。「実施」で今日の問題と復習を解き、「実績」で間違いノート・ブックマークから解き直し、苦手・正解率・カレンダー・週次レポートで記録を活用し、「設定」で正解した問題の表示の切り替えと、記録の書き出し・読み込み・消去ができます。教科は情報・英語・数学・数学A・数学Ⅱ・生物・現代文・言語文化・歴史総合・公共です。教科タブで切り替えるほか、短時間でやるなら「未実施 ランダム5問」で全教科の未実施分から5問だけ抽出できます。英語には「聞く」ボタンで英文を読み上げるリスニング風の問題もあり、英文は解答・解説を見ると表示されます。選択した問題だけが実施済みとしてこの端末に記録され、次回の抽出から外れます。解答・解説を見ただけでは実施済みになりません。選択してから解答を見ると、正解・不正解もこの端末に記録されます。間違えた問題は、「実施」のボタンから5問ずつ復習でき、「弱点だけ5問」では間違いが多い教科・分野の問題を優先して抽出でき、正解すると復習の対象から外れます（解答を見た後の選択は記録に数えません）。間違えた問題は、「実績」の「間違いノート」でも解説と一緒に見返せます。間違えた問題は1日後・3日後・1週間後・2週間後・1か月後にも再出題され、「忘れた頃の復習」から期限が来た分を解けます。</p>
+  <p class="lead clamp-text">大学入学共通テストの範囲に合わせた10教科×5問です。「実施」で今日の問題と復習を解き、「実績」で間違いノート・ブックマークから解き直し、苦手・正解率・カレンダー・週次レポートで記録を活用し、「設定」で正解した問題の表示の切り替えと、記録の書き出し・読み込み・消去ができます。教科は情報・英語・数学・数学A・数学Ⅱ・生物・現代文・言語文化・歴史総合・公共です。数学Ⅱでは、問題の上の「単位円スライダー」で角度を動かして sin・cos・tan の値とグラフを同時に確認できます。教科タブで切り替えるほか、短時間でやるなら「未実施 ランダム5問」で全教科の未実施分から5問だけ抽出できます。英語には「聞く」ボタンで英文を読み上げるリスニング風の問題もあり、英文は解答・解説を見ると表示されます。選択した問題だけが実施済みとしてこの端末に記録され、次回の抽出から外れます。解答・解説を見ただけでは実施済みになりません。選択してから解答を見ると、正解・不正解もこの端末に記録されます。間違えた問題は、「実施」のボタンから5問ずつ復習でき、「弱点だけ5問」では間違いが多い教科・分野の問題を優先して抽出でき、正解すると復習の対象から外れます（解答を見た後の選択は記録に数えません）。間違えた問題は、「実績」の「間違いノート」でも解説と一緒に見返せます。間違えた問題は1日後・3日後・1週間後・2週間後・1か月後にも再出題され、「忘れた頃の復習」から期限が来た分を解けます。</p>
 
   <div class="compact-spacer" id="pageNavSpacer" aria-hidden="true"></div>
   <nav class="page-nav" aria-label="ページ">
@@ -447,22 +503,43 @@
       <button class="back-btn" id="backToSubjectsBtn" type="button" hidden>教科別に戻る</button>
       <span class="viewing" id="qViewing"></span>
     </div>
-
-    <details class="unit-circle" id="unitCircleBox" hidden>
-      <summary>単位円スライダー（sin・cos・tan）</summary>
-      <p class="uc-angle" id="ucAngle"></p>
-      <div class="uc-values">
-        <div><small>sin</small><span id="ucSin"></span></div>
-        <div><small>cos</small><span id="ucCos"></span></div>
-        <div><small>tan</small><span id="ucTan"></span></div>
-      </div>
-      <svg class="uc-svg" id="ucCircle" viewBox="0 0 320 240" role="img" aria-label="単位円。点をドラッグすると角度が変わります"></svg>
-      <input class="uc-slider" id="ucSlider" type="range" min="0" max="360" step="1" value="60" aria-label="角度">
-      <div class="uc-special" id="ucSpecial" aria-label="特殊角"></div>
-      <svg class="uc-svg uc-graph" id="ucGraphSinCos" viewBox="0 0 320 130" role="img" aria-label="sinとcosのグラフ"></svg>
-      <svg class="uc-svg uc-graph" id="ucGraphTan" viewBox="0 0 320 110" role="img" aria-label="tanのグラフ"></svg>
-    </details>
     <p class="weak-reason" id="weakReason" hidden></p>
+    <section class="uc-card" id="unitCircle" hidden aria-label="単位円スライダー">
+      <button class="uc-toggle" id="ucToggle" type="button" aria-expanded="false" aria-controls="ucBody">
+        <span>単位円スライダー<span class="uc-toggle-sub">sin・cos・tan 同時表示</span></span>
+        <span class="uc-chevron" id="ucChevron" aria-hidden="true">▸</span>
+      </button>
+      <div class="uc-body" id="ucBody" hidden>
+        <div class="uc-angle-row">
+          <span class="uc-angle" id="ucAngle"></span>
+          <span class="uc-hint">円の点をドラッグしても動かせます</span>
+        </div>
+        <div class="uc-values">
+          <div class="uc-value uc-v-sin"><span class="uc-v-name">sin θ</span><span class="uc-v-num" id="ucSin"></span><span class="uc-v-exact" id="ucSinExact"></span></div>
+          <div class="uc-value uc-v-cos"><span class="uc-v-name">cos θ</span><span class="uc-v-num" id="ucCos"></span><span class="uc-v-exact" id="ucCosExact"></span></div>
+          <div class="uc-value uc-v-tan"><span class="uc-v-name">tan θ</span><span class="uc-v-num" id="ucTan"></span><span class="uc-v-exact" id="ucTanExact"></span></div>
+        </div>
+        <input class="uc-slider" id="ucSlider" type="range" min="0" max="360" step="1" value="30" aria-label="角度（度）">
+        <div class="uc-special" id="ucSpecial" role="group" aria-label="特殊角"></div>
+        <div class="uc-figs">
+          <figure class="uc-fig uc-fig-circle">
+            <svg id="ucCircle" viewBox="0 0 260 260" role="img" aria-label="単位円"></svg>
+            <figcaption>横の長さが cos θ、縦の長さが sin θ、右端の縦線の長さが tan θ です。</figcaption>
+          </figure>
+          <div class="uc-graphs">
+            <figure class="uc-fig">
+              <figcaption class="uc-legend"><span class="uc-dot sin"></span>sin θ　<span class="uc-dot cos"></span>cos θ</figcaption>
+              <svg id="ucGraphSC" viewBox="0 0 560 190" role="img" aria-label="sinとcosのグラフ"></svg>
+            </figure>
+            <figure class="uc-fig">
+              <figcaption class="uc-legend"><span class="uc-dot tan"></span>tan θ（−3〜3 で表示）</figcaption>
+              <svg id="ucGraphTan" viewBox="0 0 560 160" role="img" aria-label="tanのグラフ"></svg>
+            </figure>
+          </div>
+        </div>
+        <p class="uc-note" id="ucNote">θ = 90°・270° では cos θ = 0 になるので、tan θ = sin θ / cos θ は定義できません。グラフの破線がその位置です。</p>
+      </div>
+    </section>
     <div class="qlist" id="qlist"></div>
     <button class="reveal-all" id="revealAllBtn" type="button">この教科の解答をすべて見る</button>
     <p class="score" id="score" hidden aria-live="polite"></p>
@@ -547,7 +624,7 @@
       <div class="theme"><h3>英語</h3><p class="clamp-text">リーディングに必要な語彙・文法に加え、短い英文や案内文を読み取る問題と、「聞く」ボタンで英文を読み上げるリスニング風の問題。</p></div>
       <div class="theme"><h3>数学</h3><p class="clamp-text">数と式・二次関数・三角比・確率・整数・図形の性質など、数学I・Aの範囲から。</p></div>
       <div class="theme"><h3>数学A</h3><p class="clamp-text">場合の数と確率、図形の性質、整数の性質を中心に、数え上げと証明の考え方を問う問題。</p></div>
-      <div class="theme"><h3>数学Ⅱ</h3><p class="clamp-text">いろいろな式・図形と方程式・三角関数・指数関数と対数関数・微分法と積分法の範囲から。</p></div>
+      <div class="theme"><h3>数学Ⅱ</h3><p class="clamp-text">いろいろな式・図形と方程式・三角関数・指数関数と対数関数・微分法と積分法の範囲から。問題の上には、角度を動かして sin・cos・tan を同時に見る単位円スライダーもあります。</p></div>
       <div class="theme"><h3>生物</h3><p class="clamp-text">細胞・遺伝・体内環境・生態系など、生物基礎を中心とした知識と考察。</p></div>
       <div class="theme"><h3>現代文</h3><p class="clamp-text">評論・小説・実用文の短い文章を読み、主張や心情を捉える問題と、語彙・漢字。</p></div>
       <div class="theme"><h3>言語文化</h3><p class="clamp-text">古文の単語・文法、漢文の句法、古典文学の基礎知識。</p></div>
@@ -748,7 +825,22 @@ var QUESTIONS = [
  p:"フルカラーはRGB各8ビット。組み合わせは掛け算で数える。"},
 {d:"情報社会",q:"複数のサービスで同じパスワードを使い回すことが危険な理由として最も適切なものはどれか。",c:["パスワードの入力が遅くなるから","1つのサービスから漏れたパスワードで、他のサービスにも不正ログインされやすくなるから","パスワードが自動で変更されてしまうから","通信速度が低下するから"],a:1,
  e:"漏れたIDとパスワードの組み合わせを他のサービスで試す攻撃（リスト型攻撃）があるため、使い回すと被害が広がりやすい。サービスごとに異なるパスワードを使うことが大切である。",
- p:"パスワードはサービスごとに別々に。漏れた1つで全部開かないようにする。"}
+ p:"パスワードはサービスごとに別々に。漏れた1つで全部開かないようにする。"},
+{d:"プログラミング",q:"要素数が100の配列を先頭から順に調べる線形探索で、探す値が最後の要素にあった。比較回数は何回か。",c:["1回","50回","99回","100回"],a:3,
+ e:"先頭から1つずつ比較するので、最後の100番目の要素にたどり着くまでに100回比較する。1回・50回・99回では最後まで到達しない。",
+ p:"線形探索は整列不要だが、最悪で要素数と同じ回数だけ比較する。"},
+{d:"情報デザイン",q:"解像度300dpiで、横2インチの画像を読み取った。横方向のピクセル数として正しいものはどれか。",c:["150ピクセル","302ピクセル","600ピクセル","90000ピクセル"],a:2,
+ e:"dpiは1インチあたりのドット数なので、300×2=600ピクセル。150は割り算、302は足し算、90000は面積の計算と混同した値である。",
+ p:"ピクセル数＝解像度(dpi)×長さ(インチ)。"},
+{d:"ネットワーク",q:"電子メールで、他の受信者にアドレスを見せないように宛先を指定する欄はどれか。",c:["To","Cc","Bcc","件名"],a:2,
+ e:"Bccは他の受信者に表示されない。ToとCcのアドレスは受信者に見え、件名は宛先指定の欄ではない。",
+ p:"見せたくない宛先はBcc。ただしBcc同士でも互いのアドレスは見えない。"},
+{d:"データ活用",q:"標準偏差が大きいデータの説明として最も適切なものはどれか。",c:["値が平均の近くに集まっている","値のばらつきが大きい","平均値が必ず大きい","データの個数が多い"],a:1,
+ e:"標準偏差は平均からの散らばりの大きさを表す。平均の近くに集まれば小さくなり、平均の大きさや個数そのものとは直接関係しない。",
+ p:"標準偏差＝ばらつきの目安。平均値とは別の情報である。"},
+{d:"情報社会",q:"デジタル署名によって主に確認できることとして最も適切なものはどれか。",c:["文書が改ざんされていないことと、署名した本人であること","文書の内容が誰にも読めないこと","文書が自動で要約されること","受信者の端末にウイルスがないこと"],a:0,
+ e:"デジタル署名は改ざんの検知と署名者の確認に使われる。内容を隠すのは暗号化の役割で、要約やウイルス検査の機能はない。",
+ p:"署名＝本人確認と改ざん検知、暗号化＝内容を隠す。役割を分けて覚える。"}
 ];
 
 /* 英語・数学・生物は [分野, 問題文, 選択肢, 正解番号, 解説, ポイント, 読み上げる英文(任意)] の形式。
@@ -792,7 +884,12 @@ var ENGLISH = toQuestions([
 ["語彙","Water is essential for life. 下線部の意味に最も近いものはどれか。（essential）",["余分な","必要不可欠な","危険な","珍しい"],1,"essentialは「必要不可欠な」。水は生命に欠かせないという文意である。","essential＝欠かせない。necessaryより強い表現。"],
 ["文法","空所に入る最も適切なものはどれか。\nIf I (　　) you, I would apologize at once.",["am","was","were","be"],2,"現在の事実に反する仮定を表す仮定法過去では、主語がIでもbe動詞はwereを使うのが原則である。","If I were you は仮定法の定型表現。"],
 ["語彙","Can I borrow your pen for a moment? 下線部の意味に最も近いものはどれか。（borrow）",["貸す","借りる","買う","返す"],1,"borrowは「借りる」。貸す場合はlendを使う。","borrow＝借りる、lend＝貸す。主語の向きで区別する。"],
-["文法","空所に入る最も適切なものはどれか。\nIt (　　) since this morning.",["is rain","has been raining","rain","rained tomorrow"],1,"朝から今まで雨が降り続けているので、現在完了進行形 has been raining が適切である。","since＋時点と、続いている動作は現在完了進行形。"]
+["文法","空所に入る最も適切なものはどれか。\nIt (　　) since this morning.",["is rain","has been raining","rain","rained tomorrow"],1,"朝から今まで雨が降り続けているので、現在完了進行形 has been raining が適切である。","since＋時点と、続いている動作は現在完了進行形。"],
+["リスニング","英文を聞いて、案内の内容に合うものはどれか。",["電車は3番線から出発する","電車は5分遅れて出発する","電車は運休になった","切符の払い戻しができる"],0,"出発ホームが2番線から3番線に変更されたと案内している。遅延・運休・払い戻しには触れていない。","変更案内では「何が、どこへ変わったか」を聞き取る。","Attention, please. The train for the city center will now depart from platform 3, not platform 2."],
+["語彙","The meeting was postponed until next week. 下線部の意味に最も近いものはどれか。（postponed）",["中止された","延期された","短縮された","記録された"],1,"postponeは「延期する」。until next weekとあるので中止ではなく来週へ移された。短縮・記録の意味はない。","postpone＝延期する、cancel＝中止する。"],
+["文法","空所に入る最も適切なものはどれか。\nI met a student (　　) father is a doctor.",["who","whom","whose","which"],2,"fatherの所有者を表すので所有格の関係代名詞whoseを使う。who・whomは人そのもの、whichは物を受ける。","名詞が続く空所ではwhoseを疑う。"],
+["語彙","In spite of the rain, the match continued. 下線部の意味に最も近いものはどれか。（In spite of）",["〜のおかげで","〜にもかかわらず","〜の代わりに","〜に加えて"],1,"in spite ofは「〜にもかかわらず」。雨でも試合が続いたという文意に合う。他の選択肢は逆の関係になる。","in spite of＋名詞＝〜にもかかわらず。despiteも同じ意味。"],
+["文法","空所に入る最も適切なものはどれか。\n(　　) along the river, she found a small cafe.",["Walk","Walked","Walking","To walking"],2,"主語sheの動作を表す分詞構文なのでWalkingが入る。Walkは動詞の原形、Walkedは過去形で文頭に置けず、To walkingは形が誤りである。","文頭の分詞構文は動詞のing形で主語の動作を表す。"]
 ]);
 
 var MATH = toQuestions([
@@ -833,7 +930,12 @@ var MATH = toQuestions([
 ["集合","全体集合U={1,2,3,4,5,6,7,8}、A={2,4,6,8} のとき、Aの補集合はどれか。",["{1,3,5,7}","{2,4,6,8}","{1,2,3,4}","{5,6,7,8}"],0,"全体集合のうちAに含まれない要素は1、3、5、7である。","補集合は「全体からその集合を除いた残り」。"],
 ["データの分析","データ 2, 4, 5, 7, 9, 11, 13, 15 の四分位範囲はどれか。",["6","7","7.5","8"],2,"下位半分2,4,5,7の中央値（第1四分位数）は4.5、上位半分9,11,13,15の中央値（第3四分位数）は12。四分位範囲は12 − 4.5 = 7.5である。","四分位範囲＝第3四分位数 − 第1四分位数。"],
 ["二次関数","不等式 x² − 7x + 10 < 0 の解はどれか。",["x < 2","2 < x < 5","x > 5","x < 2 または x > 5"],1,"x² − 7x + 10 = (x − 2)(x − 5)。上に開く放物線がx軸より下にあるのは2つの解の間、2 < x < 5である。","二次不等式は放物線とx軸の位置関係で考える。"],
-["三角比","2辺の長さが6と8で、その間の角が30°の三角形の面積はどれか。",["12","24","48","12√3"],0,"面積は (1/2)×6×8×sin30° = 24×(1/2) = 12である。","三角形の面積＝(1/2)ab sinC。Cは2辺の間の角。"]
+["三角比","2辺の長さが6と8で、その間の角が30°の三角形の面積はどれか。",["12","24","48","12√3"],0,"面積は (1/2)×6×8×sin30° = 24×(1/2) = 12である。","三角形の面積＝(1/2)ab sinC。Cは2辺の間の角。"],
+["二次関数","放物線 y = (x − 3)² + 2 の軸の方程式はどれか。",["x = −3","x = 3","y = 2","y = 3"],1,"頂点は(3, 2)なので軸はx=3。x=−3は符号の誤り、y=2・y=3は横の直線で軸ではない。","y=(x−p)²+qの頂点は(p, q)、軸はx=p。"],
+["三角比","2辺の長さが5と6で、その間の角が60°の三角形において、残りの1辺の長さはどれか。",["√11","√31","√61","11"],1,"余弦定理より、残りの辺の2乗は5²+6²−2×5×6×cos60°=25+36−30=31。よって長さは√31。√61は符号を誤った値、11は2辺の和である。","余弦定理：c²=a²+b²−2ab cosC。"],
+["集合と命題","条件「x = 2」は、条件「x² = 4」であるための何条件か。",["必要条件であるが十分条件ではない","十分条件であるが必要条件ではない","必要十分条件である","必要条件でも十分条件でもない"],1,"x=2ならx²=4が成り立つので十分条件。一方、x²=4でもx=−2の場合があるので必要条件ではない。","「pならばq」が真なら、pはqの十分条件。反例で必要条件かどうかを確かめる。"],
+["データの分析","データのすべての値に3を加えたとき、平均値と分散の変化として正しいものはどれか。",["平均値は3増え、分散は変わらない","平均値も分散も3増える","平均値は変わらず、分散は3増える","平均値も分散も変わらない"],0,"全体が3だけ平行移動するので平均値は3増えるが、値同士の散らばりは変わらないため分散は不変である。","定数を加えると平均だけが動き、分散・標準偏差は変わらない。"],
+["図形の計量","1辺の長さが4の正三角形の面積はどれか。",["4√3","8","8√3","16"],0,"面積は(1/2)×4×4×sin60°=8×(√3/2)=4√3。8はsin60°を1とした値、8√3は2倍、16は正方形の面積である。","正三角形の面積は(√3/4)×(1辺)²。"]
 ]);
 
 var BIOLOGY = toQuestions([
@@ -872,7 +974,12 @@ var BIOLOGY = toQuestions([
 ["遺伝情報","DNAの複製の仕組みとして正しいものはどれか。",["元のDNAは分解され、新しいDNAだけが残る","元の2本の鎖がそれぞれ鋳型となり、新しい鎖がつくられる","タンパク質が鋳型となってDNAがつくられる","RNAがそのままDNAに変わる"],1,"DNA複製では、元の2本鎖がほどけ、それぞれを鋳型に相補的な新しい鎖が合成される（半保存的複製）。","半保存的複製＝元の鎖を1本ずつ受け継ぐ。"],
 ["生態系","分解されにくい物質が食物連鎖の上位の生物の体内に高濃度で蓄積する現象を何というか。",["生物濃縮","窒素固定","遷移","共生"],0,"食物連鎖を通じて物質が濃縮され、上位の捕食者ほど体内濃度が高くなる現象を生物濃縮という。","生物濃縮は上位の生物ほど影響を受けやすい。"],
 ["進化","ヒトの腕とコウモリの翼のように、働きは違っても起源が同じ器官を何というか。",["相同器官","相似器官","痕跡器官","感覚器官"],0,"起源が同じで、進化の過程で形や働きが変化した器官を相同器官という。起源が違っても働きが似る場合は相似器官である。","相同＝起源が同じ、相似＝働きが似ている。"],
-["免疫","マクロファージが異物を取り込んで分解する働きはどれか。",["食作用","抗体産生","血液凝固","ホルモン分泌"],0,"マクロファージなどの食細胞は、異物を取り込んで分解する食作用によって体内を守る。抗体をつくるのは形質細胞である。","食作用は自然免疫の中心的な働き。"]
+["免疫","マクロファージが異物を取り込んで分解する働きはどれか。",["食作用","抗体産生","血液凝固","ホルモン分泌"],0,"マクロファージなどの食細胞は、異物を取り込んで分解する食作用によって体内を守る。抗体をつくるのは形質細胞である。","食作用は自然免疫の中心的な働き。"],
+["遺伝情報","DNAの鋳型鎖に対して相補的なmRNAがつくられる過程を何というか。",["複製","転写","翻訳","突然変異"],1,"DNAの塩基配列を写し取ってmRNAをつくるのが転写。複製はDNA自体の複写、翻訳はmRNAからタンパク質をつくる過程、突然変異は塩基配列の変化である。","転写＝DNA→mRNA、翻訳＝mRNA→タンパク質。"],
+["遺伝","血液型がA型（遺伝子型IAi）の人とB型（遺伝子型IBi）の人の間に生まれる子が、O型（ii）になる割合はどれか。",["0","1/4","1/2","3/4"],1,"親はそれぞれIAとi、IBとiを半分ずつ子へ渡す。iiになるのは(1/2)×(1/2)=1/4。0・1/2・3/4は組み合わせの数え方の誤りである。","配偶子の組み合わせを表にして数える。"],
+["体内環境","交感神経が働いたときに起こる変化として正しいものはどれか。",["心拍数が増加する","消化が活発になる","瞳孔が縮小する","気管支が収縮する"],0,"交感神経は活動時に働き、心拍数を増やす。消化の促進・瞳孔の縮小は副交感神経の働きで、気管支は交感神経で拡張する。","交感神経＝活動・緊張、副交感神経＝休息・消化。"],
+["生態系","個体数を推定するため、100個体に印を付けて放した。後日50個体を捕らえたところ、印のある個体が10個体いた。推定される個体数はおよそどれか。",["200個体","500個体","1000個体","5000個体"],1,"印のある割合が全体でも同じとみなすと、100÷全体=10÷50。全体=100×50÷10=500個体。他の値は比の立て方の誤りである。","標識再捕獲法：印の割合が等しいとして比例式を立てる。"],
+["植物の働き","光合成の明反応（光化学反応）が行われる葉緑体内の構造はどれか。",["ストロマ","チラコイド","ミトコンドリア","液胞"],1,"明反応はチラコイド膜で行われ、ATPとNADPHがつくられる。ストロマではカルビン回路、ミトコンドリアは呼吸、液胞は貯蔵の場である。","チラコイド＝明反応、ストロマ＝炭素固定。"]
 ]);
 
 var MODERN = toQuestions([
@@ -912,7 +1019,12 @@ var MODERN = toQuestions([
 ["語彙","「拙速な判断を避ける」の下線部「拙速」の意味として最も適切なものはどれか。",["慎重で正確なこと","できは悪いが速いこと","速くて正確なこと","遅くて正確なこと"],1,"拙速は、出来上がりは劣るが、とにかく速いことをいう。","拙速の反対は巧遅（巧みだが遅い）。"],
 ["漢字","「事態は漸進的に改善した」の「漸進」の読みとして正しいものはどれか。",["ざんしん","ぜんしん","ぜんせい","しんぜん"],1,"漸進は「ぜんしん」と読み、少しずつ進むことを表す。","漸は「ようやく・しだいに」の意でゼンと読む。"],
 ["小説読解","「彼女は優勝のトロフィーを棚の奥に置き、決勝で敗れた友人の顔を思い浮かべて、しばらく黙っていた。」この描写から読み取れる彼女の様子として最も適切なものはどれか。",["優勝を自慢したくてたまらない","友人の気持ちを思い、喜びを表に出しきれずにいる","トロフィーを捨てたいと思っている","決勝の結果を忘れてしまった"],1,"トロフィーを奥に置き、敗れた友人を思って黙る様子から、友人への配慮が読み取れる。","行動の描写から心情を読み取る。"],
-["実用文","次の案内の内容に合うものはどれか。\n「参加申込は先着30名とし、定員に達し次第締め切ります。参加費は当日、会場でお支払いください。」",["申込は抽選で決まる","参加費は事前に振り込む","定員に達すると申込は締め切られる","参加費は無料である"],2,"先着30名で、定員に達し次第締め切るとある。参加費は当日に会場で支払う。","案内文は条件（先着・定員・支払い方法）を正確に読む。"]
+["実用文","次の案内の内容に合うものはどれか。\n「参加申込は先着30名とし、定員に達し次第締め切ります。参加費は当日、会場でお支払いください。」",["申込は抽選で決まる","参加費は事前に振り込む","定員に達すると申込は締め切られる","参加費は無料である"],2,"先着30名で、定員に達し次第締め切るとある。参加費は当日に会場で支払う。","案内文は条件（先着・定員・支払い方法）を正確に読む。"],
+["評論読解","次の文章の主張として最も適切なものはどれか。\n「便利な道具は、私たちの手間を減らしてくれる。しかし、道具に任せきりにすれば、自分で判断する力は使われないまま弱っていく。便利さを受け取ることと、判断を手放すことは、同じではない。」",["便利な道具は使うべきではない","便利さを利用しても、判断は自分で引き受けるべきである","手間を減らすことが最も重要である","判断する力は道具によって強くなる"],1,"道具の便利さを認めつつ、判断を手放すこととは別だと述べている。道具の全面否定でも、手間の削減の優先でもなく、判断力が強くなるとも言っていない。","「しかし」の後ろに筆者の主張が来ることが多い。"],
+["小説読解","次の場面から読み取れる彼女の心情として最も適切なものはどれか。\n「引っ越しの朝、彼女は母が作った弁当を鞄の奥にそっと入れた。『ありがとう』の一言は、結局、口から出なかった。」",["母への感謝を言葉にできず、心に残している","弁当を食べる気がない","引っ越しをやめたいと思っている","母とけんかをしている"],0,"弁当をそっと入れる行動と、言えなかった一言から、感謝を伝えられないもどかしさが読み取れる。食べる気がない、引っ越し中止、けんかの根拠はない。","言えなかった言葉と小さな行動に心情が表れる。"],
+["実用文","次の案内の内容に合うものはどれか。\n「参加費の割引は、事前に申し込んだ学生に限ります。当日受付の学生と、事前申込の一般の方は通常料金です。」",["学生であれば誰でも割引になる","事前申込をした一般の方も割引になる","事前申込をした学生だけが割引になる","当日受付でも割引になる"],2,"割引の条件は「事前申込」と「学生」の両方を満たすこと。学生だけ、事前申込だけ、当日受付では条件を満たさない。","条件が複数あるときは、すべて満たす場合だけが対象になる。"],
+["語彙","「杞憂に終わった」の下線部「杞憂」の意味として最も適切なものはどれか。",["根拠のない心配","深い悲しみ","強い怒り","確かな予感"],0,"杞憂は、取り越し苦労、根拠のない心配のこと。悲しみ・怒り・予感の意味ではない。","杞憂＝無用な心配。故事成語として覚える。"],
+["漢字","「汎用性が高い」の「汎用」の読みとして正しいものはどれか。",["はんよう","ぼんよう","はんゆう","ふよう"],0,"汎用は「はんよう」と読む。広くいろいろな用途に使えること。他の読みは誤りである。","汎は「はん」。汎用・汎用性で使う。"]
 ]);
 
 var LANGUAGE_CULTURE = toQuestions([
@@ -952,7 +1064,12 @@ var LANGUAGE_CULTURE = toQuestions([
 ["古文文法","「候ふ」が表す敬意の種類として正しいものはどれか。",["尊敬","謙譲","丁寧","自発"],2,"「候ふ」は、話し手が聞き手に対して丁寧に述べる丁寧語である。","候ふ・侍りは丁寧語。"],
 ["漢文句法","漢文「莫言」の読みとして正しいものはどれか。",["いふなかれ","いふべし","いはず","いはんとす"],0,"「莫」は禁止を表す再読文字で、「なかれ」と読む。莫言は「言ふなかれ（言うな）」となる。","莫＝なかれ（禁止）、勿も同じく禁止。"],
 ["文学史","平安時代前期に成立した、最初の勅撰和歌集はどれか。",["万葉集","古今和歌集","新古今和歌集","小倉百人一首"],1,"古今和歌集は紀貫之らが撰した最初の勅撰和歌集である。万葉集は勅撰ではない。","古今和歌集＝最初の勅撰和歌集、紀貫之。"],
-["和歌","和歌で、一つの言葉に二つの意味を重ねて用いる技法を何というか。",["枕詞","掛詞","序詞","縁語"],1,"掛詞は、同音の言葉に二つの意味を持たせる技法である。例えば「松」と「待つ」を重ねる。","掛詞＝一語に二つの意味。枕詞は特定の語にかかる。"]
+["和歌","和歌で、一つの言葉に二つの意味を重ねて用いる技法を何というか。",["枕詞","掛詞","序詞","縁語"],1,"掛詞は、同音の言葉に二つの意味を持たせる技法である。例えば「松」と「待つ」を重ねる。","掛詞＝一語に二つの意味。枕詞は特定の語にかかる。"],
+["古文単語","「あやしき者ども集まりて」の「あやし」の意味として最も適切なものはどれか。",["身分が低い","美しい","悲しい","うるさい"],0,"ここでの「あやし」は身分が低い、卑しいという意味。不思議だという意味もあるが、人の形容では身分の低さを表す。美しい・悲しい・うるさいの意味はない。","あやし＝不思議だ／身分が低い。文脈で使い分ける。"],
+["古文文法","「もし世にあらましかば」の「まし」の意味として最も適切なものはどれか。",["推量","反実仮想","打消","使役"],1,"「もし〜ましかば」は、事実に反することを仮定する反実仮想の形。単なる推量ではなく、打消・使役でもない。","「もし〜ましかば」は反実仮想の合図。"],
+["漢文句法","漢文「不可言」の読みとして正しいものはどれか。",["言うべからず","言うべし","言わざるべし","言うことなかれ"],0,"不可は「〜べからず」と読み、禁止や不可能を表す。「言うべし」は可言、「言うことなかれ」は勿言の読みである。","不可＝べからず、可＝べし。"],
+["文学史","日本最古の歌集で、奈良時代に成立したものはどれか。",["古今和歌集","万葉集","新古今和歌集","小倉百人一首"],1,"万葉集は奈良時代に成立した日本最古の歌集。古今和歌集は平安時代前期、新古今和歌集は鎌倉時代初期、小倉百人一首は鎌倉時代の撰集である。","万葉集（奈良）→古今和歌集（平安）→新古今和歌集（鎌倉）の順。"],
+["古文単語","古語「らうたし」の意味として最も適切なものはどれか。",["かわいらしい","恐ろしい","物足りない","忙しい"],0,"らうたしは、かわいらしい、いじらしいという意味。恐ろしい・物足りない・忙しいの意味はない。","らうたし＝かわいらしい。うつくしと近い意味で使われる。"]
 ]);
 
 var HISTORY = toQuestions([
@@ -992,7 +1109,12 @@ var HISTORY = toQuestions([
 ["現代の日本","戦後の農地改革の内容として正しいものはどれか。",["地主の農地を国が買い上げ、小作人に売り渡した","農地をすべて国営農場にした","小作料を米で納める制度を強化した","農業を禁止して工業化を進めた"],0,"農地改革では地主の土地を国が買い上げて小作人に売り渡し、自作農を増やした。","農地改革＝自作農の創設。"],
 ["現代の日本","東京でオリンピックが開催された年はどれか。",["1954年","1964年","1974年","1984年"],1,"1964年に東京オリンピックが開かれ、東海道新幹線も同年に開業した。","東京五輪と東海道新幹線は1964年。"],
 ["グローバル化","1995年に、GATTを引き継いで設立された国際機関はどれか。",["IMF","WTO（世界貿易機関）","OECD","APEC"],1,"WTOは1995年に設立され、自由貿易のルールづくりや紛争処理を担う。","WTO＝1995年、GATTの後継。"],
-["近代化","1853年にアメリカのペリーが来航した場所と目的の組み合わせとして正しいものはどれか。",["浦賀に来航し、開国を求めた","長崎に来航し、貿易を禁止した","函館に来航し、領土の割譲を求めた","鹿児島に来航し、賠償金を求めた"],0,"ペリーは1853年に浦賀へ来航し、日本に開国を求めた。翌1854年に日米和親条約が結ばれた。","ペリー来航1853年、和親条約1854年。"]
+["近代化","1853年にアメリカのペリーが来航した場所と目的の組み合わせとして正しいものはどれか。",["浦賀に来航し、開国を求めた","長崎に来航し、貿易を禁止した","函館に来航し、領土の割譲を求めた","鹿児島に来航し、賠償金を求めた"],0,"ペリーは1853年に浦賀へ来航し、日本に開国を求めた。翌1854年に日米和親条約が結ばれた。","ペリー来航1853年、和親条約1854年。"],
+["近代化","1868年に明治政府が出し、公議世論の尊重などを示した文書はどれか。",["五箇条の御誓文","大日本帝国憲法","教育勅語","治安維持法"],0,"五箇条の御誓文は1868年に出された新政府の方針。大日本帝国憲法は1889年、教育勅語は1890年、治安維持法は1925年である。","1868年五箇条の御誓文、1889年大日本帝国憲法。"],
+["国際秩序","1919年にドイツと連合国との間で結ばれた、第一次世界大戦の講和条約はどれか。",["ポーツマス条約","ベルサイユ条約","サンフランシスコ平和条約","下関条約"],1,"ベルサイユ条約は1919年の第一次世界大戦の講和条約。ポーツマス条約は1905年、下関条約は1895年、サンフランシスコ平和条約は1951年である。","第一次世界大戦の講和はベルサイユ条約（1919年）。"],
+["冷戦","1949年に中国で成立した国家はどれか。",["中華民国","中華人民共和国","満洲国","大韓民国"],1,"1949年に毛沢東を指導者とする中華人民共和国が成立した。中華民国は1912年成立、満洲国は1932年、大韓民国は1948年に成立した。","1949年中華人民共和国成立、1950年朝鮮戦争開始。"],
+["現代の日本","1960年に改定され、日米の安全保障体制をめぐって大きな反対運動が起こった条約はどれか。",["日米和親条約","日米修好通商条約","日米安全保障条約","日米地位協定"],2,"1960年に日米安全保障条約が改定され、安保闘争が起こった。和親条約は1854年、修好通商条約は1858年、地位協定は1960年の条約に伴う協定である。","安保条約は1951年締結、1960年改定。"],
+["グローバル化","2008年にアメリカの大手投資銀行の破綻をきっかけに広がった世界的な金融危機を何というか。",["世界恐慌","石油危機","リーマン・ショック","アジア通貨危機"],2,"2008年のリーマン・ブラザーズ破綻から広がったのがリーマン・ショック。世界恐慌は1929年、石油危機は1973年、アジア通貨危機は1997年である。","1929年世界恐慌、2008年リーマン・ショック。"]
 ]);
 
 var PUBLIC = toQuestions([
@@ -1032,7 +1154,12 @@ var PUBLIC = toQuestions([
 ["司法","日本の裁判制度における三審制の説明として正しいものはどれか。",["原則として3回まで裁判を受けることができる","裁判官が3人で判決を決める","裁判は3日以内に終わらなければならない","同じ事件を3つの裁判所で同時に審理する"],0,"三審制では、第一審の判決に不服があれば控訴・上告ができ、原則として3回まで裁判を受けられる。","三審制＝控訴と上告で慎重に審理する。"],
 ["財政","政府が歳入の不足を補うために発行する債券を何というか。",["株式","国債","社債","手形"],1,"国債は政府が発行する債券で、購入者から資金を借り入れる形になる。株式や社債は企業が発行する。","国債＝政府の借金。発行残高が財政の課題になる。"],
 ["労働","最低賃金制度の説明として正しいものはどれか。",["使用者は、最低賃金額以上の賃金を支払わなければならない","賃金はすべて国が支払う","最低賃金は労働者が自由に決める","最低賃金は正社員にだけ適用される"],0,"最低賃金法により、使用者は最低賃金額以上の賃金を支払う義務がある。パートやアルバイトにも適用される。","最低賃金は雇用形態を問わず適用される。"],
-["社会保障","日本の公的年金の財政方式として正しいものはどれか。",["現役世代の保険料で高齢者の給付を支える賦課方式が中心である","自分の積立金だけを取り崩す方式である","税金を使わず寄付だけで運営される","企業が全額負担する方式である"],0,"日本の公的年金は、現役世代が納める保険料でその時代の高齢者への給付を支える賦課方式が中心である。","賦課方式＝世代間の支え合い。"]
+["社会保障","日本の公的年金の財政方式として正しいものはどれか。",["現役世代の保険料で高齢者の給付を支える賦課方式が中心である","自分の積立金だけを取り崩す方式である","税金を使わず寄付だけで運営される","企業が全額負担する方式である"],0,"日本の公的年金は、現役世代が納める保険料でその時代の高齢者への給付を支える賦課方式が中心である。","賦課方式＝世代間の支え合い。"],
+["政治","衆議院の解散について正しいものはどれか。",["衆議院の解散は、内閣の助言と承認により天皇が行う","最高裁判所が解散を決定する","参議院が衆議院を解散させる","解散すると参議院も同時に解散する"],0,"衆議院の解散は内閣の助言と承認に基づく天皇の国事行為。裁判所や参議院が決めるものではなく、参議院は解散しない。","解散は衆議院だけ。内閣の助言と承認が必要である。"],
+["地方自治","地方公共団体の住民が、条例の制定や改廃を直接請求するために必要な署名数は原則としてどれか。",["有権者の50分の1以上","有権者の3分の1以上","有権者の過半数","署名は不要である"],0,"条例の制定・改廃の直接請求には有権者の50分の1以上の署名が必要。3分の1以上は議会の解散請求や首長・議員の解職請求の要件である。","直接請求は、条例請求が50分の1、解散・解職請求が3分の1。"],
+["経済","ある商品の供給曲線が右へ移動する要因として最も適切なものはどれか。",["その商品の価格が上がった","生産技術が進歩して費用が下がった","消費者の所得が増えた","代替品の価格が下がった"],1,"技術進歩で費用が下がると、同じ価格でも供給量が増え、供給曲線は右へ移動する。価格自体の変化は曲線上の移動、所得や代替品の価格は需要側の要因である。","価格の変化は曲線上の移動、価格以外の要因は曲線自体の移動。"],
+["金融","日本銀行が国債などを売買して、市場に出回るお金の量を調節する金融政策を何というか。",["公開市場操作","預金準備率操作","財政投融資","為替介入"],0,"国債等の売買で通貨量を調節するのが公開市場操作。預金準備率操作は準備率の変更、財政投融資は政府の資金運用、為替介入は政府・日銀による外国為替の売買である。","公開市場操作＝国債等の売買による通貨量の調節。"],
+["国際社会","国際連合の総会における表決の原則として正しいものはどれか。",["人口に比例して票数が決まる","一国一票である","常任理事国だけが投票できる","分担金の多い国ほど票数が多い"],1,"国連総会では加盟国が一国一票で表決する。人口や分担金で票数は変わらず、常任理事国の拒否権は安全保障理事会の仕組みである。","総会は一国一票、安保理の常任理事国には拒否権。"]
 ]);
 
 var MATH_A = toQuestions([
@@ -1072,7 +1199,12 @@ var MATH_A = toQuestions([
 ["場合の数","3種類のジュースから、重複を許して合計4本を選ぶ選び方は何通りか。ただし選ぶ順序は考えない。",["12通り","15通り","24通り","81通り"],1,"重複組合せは3H4 = C(3+4−1, 4) = C(6,4) = 15通りである。","重複組合せ nHr = C(n+r−1, r)。"],
 ["整数の性質","3⁵を8で割った余りはどれか。",["1","3","5","7"],1,"3⁵ = 243。243 = 8×30 + 3なので、余りは3である。","合同式では3²=9≡1 (mod 8) とまとめると速い。"],
 ["図形の性質","三角形の外心について正しいものはどれか。",["3つの内角の二等分線の交点である","3辺の垂直二等分線の交点で、3つの頂点から等しい距離にある","3本の中線の交点である","3つの頂点から対辺へ引いた垂線の交点である"],1,"外心は3辺の垂直二等分線の交点で、外接円の中心となり、3頂点から等距離にある。内角の二等分線の交点は内心、中線の交点は重心である。","外心＝垂直二等分線、内心＝角の二等分線、重心＝中線。"],
-["場合の数","色の異なる4個のビーズをひもで輪の形につなぐとき、できる輪は何通りか。ただし回転や裏返しで重なるものは同じとみなす。",["3通り","6通り","12通り","24通り"],0,"じゅず順列は (4−1)! ÷ 2 = 3通りである。回転で重なる分と裏返しで重なる分を割る。","じゅず順列＝(n−1)!/2。円順列は(n−1)!。"]
+["場合の数","色の異なる4個のビーズをひもで輪の形につなぐとき、できる輪は何通りか。ただし回転や裏返しで重なるものは同じとみなす。",["3通り","6通り","12通り","24通り"],0,"じゅず順列は (4−1)! ÷ 2 = 3通りである。回転で重なる分と裏返しで重なる分を割る。","じゅず順列＝(n−1)!/2。円順列は(n−1)!。"],
+["場合の数","0、1、2、3、4の5つの数字から異なる3つを選んで3桁の偶数を作るとき、できる偶数は何通りか。",["18通り","24通り","30通り","60通り"],2,"一の位が0のとき、残りは4×3=12通り。一の位が2または4のとき、百の位は0と一の位を除く3通り、十の位は残り3通りで、2×3×3=18通り。合計30通り。","0を含む場合は、一の位が0かどうかで場合分けする。"],
+["確率","硬貨を4回投げて、表がちょうど2回出る確率はどれか。",["1/4","3/8","1/2","5/8"],1,"表が出る回は4回中2回の選び方で6通り、全事象は16通り。6/16=3/8。1/4・1/2・5/8は数え方の誤りである。","ちょうどk回は、組合せの数÷2の累乗。"],
+["整数の性質","5¹⁰を7で割った余りはどれか。",["1","2","3","5"],1,"5²=25は7で割ると余り4、5⁴の余りは4²=16より2、5⁸の余りは2²=4。5¹⁰=5⁸×5²なので余りは4×4=16より2。","累乗の余りは、余り同士をかけて求める。"],
+["図形の性質","三角形の3つの頂点を通る円の中心を何というか。",["内心","外心","重心","垂心"],1,"外心は3辺の垂直二等分線の交点で、外接円の中心。内心は内接円の中心、重心は中線の交点、垂心は頂点から対辺への垂線の交点である。","外心＝外接円、内心＝内接円の中心。"],
+["場合の数","男子3人と女子2人が1列に並ぶとき、女子2人が隣り合わない並び方は何通りか。",["36通り","48通り","72通り","96通り"],2,"全並び方は5!=120通り。女子2人が隣り合う並び方は、女子を1組とみて4!×2!=48通り。120−48=72通り。","隣り合わない並び方は、全体から隣り合う場合を引く。"]
 ]);
 
 var MATH_II = toQuestions([
@@ -1112,7 +1244,12 @@ var MATH_II = toQuestions([
 ["三角関数","cos15°の値はどれか。",["(√6 − √2)/4","(√6 + √2)/4","√3/2","1/2"],1,"cos15° = cos(45° − 30°) = cos45°cos30° + sin45°sin30° = (√6 + √2)/4である。","15°は45°−30°、75°は45°+30°に分ける。"],
 ["指数関数と対数関数","log₂3 = a のとき、log₂12 の値はどれか。",["a + 1","a + 2","2a","4a"],1,"12 = 4×3なので、log₂12 = log₂4 + log₂3 = 2 + aである。","対数は積を和に変える。log₂4 = 2。"],
 ["微分法と積分法","定積分 ∫₀³(2x + 1)dx の値はどれか。",["9","12","15","18"],1,"不定積分はx² + x。x=3で9 + 3 = 12、x=0で0なので、定積分は12である。","定積分は原始関数に上限・下限を代入して引く。"],
-["いろいろな式","複素数3 − 4iの絶対値はどれか。ただしiは虚数単位である。",["1","5","7","25"],1,"複素数a + biの絶対値は√(a² + b²)。√(3² + (−4)²) = √25 = 5である。","絶対値は複素数平面上の原点からの距離。"]
+["いろいろな式","複素数3 − 4iの絶対値はどれか。ただしiは虚数単位である。",["1","5","7","25"],1,"複素数a + biの絶対値は√(a² + b²)。√(3² + (−4)²) = √25 = 5である。","絶対値は複素数平面上の原点からの距離。"],
+["いろいろな式","多項式 x² + ax + 6 が x − 2 で割り切れるとき、定数aの値はどれか。",["−5","−1","1","5"],0,"因数定理よりx=2を代入して0になる。4+2a+6=0よりa=−5。他の値は代入しても0にならない。","x−kで割り切れるなら、x=kを代入すると0になる。"],
+["図形と方程式","2点A(0, 0)、B(6, 3)を結ぶ線分ABを2:1に内分する点の座標はどれか。",["(2, 1)","(3, 1.5)","(4, 2)","(4, 1)"],2,"内分点は((1×0+2×6)/3, (1×0+2×3)/3)=(4, 2)。(2, 1)は1:2の内分点、(3, 1.5)は中点である。","内分点は、相手側の比をかけて足し、比の和で割る。"],
+["三角関数","sin(α+β) を表す式として正しいものはどれか。",["sinα cosβ + cosα sinβ","sinα cosβ − cosα sinβ","cosα cosβ − sinα sinβ","sinα sinβ + cosα cosβ"],0,"加法定理よりsin(α+β)=sinα cosβ+cosα sinβ。符号を変えた式はsin(α−β)、cosを含む式はcos(α±β)の形である。","sinの加法定理は、sinとcosの積の和。"],
+["指数関数と対数関数","方程式 log₂(x−2) + log₂(x+2) = 5 の解はどれか。",["x = 6","x = −6","x = 6、−6","x = 34"],0,"左辺はlog₂(x²−4)=5よりx²−4=32、x²=36、x=±6。ただし真数条件x−2>0よりx>2なので、解はx=6のみ。","対数方程式は、真数条件を最初に確認する。"],
+["微分法と積分法","定積分 ∫₋₁¹(x³ + 2x)dx の値はどれか。",["−2","0","2","4"],1,"被積分関数は奇関数で、原点対称な区間での定積分は0になる。原始関数で計算しても、上下限の値が等しく差は0である。","奇関数の対称区間の定積分は0、偶関数は2倍して半区間。"]
 ]);
 
 var SUBJECTS = [
@@ -2323,116 +2460,218 @@ window.addEventListener("resize", setupClampTexts);
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(setupClampTexts);
 
 
-/* ---- 単位円スライダー（数学Ⅱ・記録なし） ---- */
-var ucDeg = 60;
-var UC_SPECIAL = {
-  0:["0","0","1","0"],30:["π/6","1/2","√3/2","1/√3"],45:["π/4","1/√2","1/√2","1"],
-  60:["π/3","√3/2","1/2","√3"],90:["π/2","1","0",null],120:["2π/3","√3/2","−1/2","−√3"],
-  135:["3π/4","1/√2","−1/√2","−1"],150:["5π/6","1/2","−√3/2","−1/√3"],
-  180:["π","0","−1","0"],210:["7π/6","−1/2","−√3/2","1/√3"],
-  225:["5π/4","−1/√2","−1/√2","1"],240:["4π/3","−√3/2","−1/2","√3"],
-  270:["3π/2","−1","0",null],300:["5π/3","−√3/2","1/2","−√3"],
-  315:["7π/4","−1/√2","1/√2","−1"],330:["11π/6","−1/2","√3/2","−1/√3"],
-  360:["2π","0","1","0"]
+/* 単位円スライダー（数学Ⅱの問題の上。記録は付けない参照ツール） */
+var ucAngle = 30; /* 度。0〜360 */
+var ucOpen = false;
+var UC_SPECIAL = [0,30,45,60,90,120,135,150,180,210,225,240,270,300,315,330];
+var UC_EXACT = {
+  0:  {rad:"0",     sin:"0",      cos:"1",       tan:"0"},
+  30: {rad:"π/6",   sin:"1/2",    cos:"√3/2",    tan:"1/√3"},
+  45: {rad:"π/4",   sin:"1/√2",   cos:"1/√2",    tan:"1"},
+  60: {rad:"π/3",   sin:"√3/2",   cos:"1/2",     tan:"√3"},
+  90: {rad:"π/2",   sin:"1",      cos:"0",       tan:""},
+  120:{rad:"2π/3",  sin:"√3/2",   cos:"−1/2",    tan:"−√3"},
+  135:{rad:"3π/4",  sin:"1/√2",   cos:"−1/√2",   tan:"−1"},
+  150:{rad:"5π/6",  sin:"1/2",    cos:"−√3/2",   tan:"−1/√3"},
+  180:{rad:"π",     sin:"0",      cos:"−1",      tan:"0"},
+  210:{rad:"7π/6",  sin:"−1/2",   cos:"−√3/2",   tan:"1/√3"},
+  225:{rad:"5π/4",  sin:"−1/√2",  cos:"−1/√2",   tan:"1"},
+  240:{rad:"4π/3",  sin:"−√3/2",  cos:"−1/2",    tan:"√3"},
+  270:{rad:"3π/2",  sin:"−1",     cos:"0",       tan:""},
+  300:{rad:"5π/3",  sin:"−√3/2",  cos:"1/2",     tan:"−√3"},
+  315:{rad:"7π/4",  sin:"−1/√2",  cos:"1/√2",    tan:"−1"},
+  330:{rad:"11π/6", sin:"−1/2",   cos:"√3/2",    tan:"−1/√3"},
+  360:{rad:"2π",    sin:"0",      cos:"1",       tan:"0"}
 };
-function ucFmt(v){ var t=v.toFixed(3); return t==="-0.000" ? "0.000" : t.replace("-","−"); }
-function ucValue(deg, exact, v){
-  if(exact===null) return "定義できない";
-  return ucFmt(v) + (exact!==undefined && deg in UC_SPECIAL ? "（"+exact+"）" : "");
+function ucFmt(v){
+  var t = v.toFixed(3);
+  return t === "-0.000" ? "0.000" : t;
 }
-function ucPath(fn, yMin, yMax, w, h, pad){
-  var d="", pen=false;
-  for(var deg=0; deg<=360; deg+=2){
-    var v=fn(deg*Math.PI/180);
-    if(!isFinite(v) || v<yMin || v>yMax){ pen=false; continue; }
-    var x=pad+(w-2*pad)*deg/360, y=pad+(h-2*pad)*(yMax-v)/(yMax-yMin);
-    d+=(pen?"L":"M")+x.toFixed(1)+" "+y.toFixed(1)+" "; pen=true;
+function ucR1(v){ return Math.round(v * 10) / 10; }
+function ucCircleSvg(rad, sin, cos, tan, tanUndefined){
+  var cx = 122, cy = 130, r = 92;
+  var px = cx + r * cos, py = cy - r * sin;
+  var tx = cx + r; /* tanを表す縦線 x=1 の位置 */
+  var out = "";
+  out += '<line class="uc-axis" x1="14" y1="' + cy + '" x2="246" y2="' + cy + '"/>';
+  out += '<line class="uc-axis" x1="' + cx + '" y1="14" x2="' + cx + '" y2="246"/>';
+  out += '<circle class="uc-circle-line" cx="' + cx + '" cy="' + cy + '" r="' + r + '"/>';
+  out += '<line class="uc-tangent" x1="' + tx + '" y1="' + (cy - r * 1.18) + '" x2="' + tx + '" y2="' + (cy + r * 1.18) + '"/>';
+  out += '<text class="uc-label" x="' + (tx + 5) + '" y="' + (cy - r * 1.18 + 4) + '">x=1</text>';
+  out += '<text class="uc-label" x="238" y="' + (cy - 7) + '">x</text>';
+  out += '<text class="uc-label" x="' + (cx + 7) + '" y="24">y</text>';
+  out += '<text class="uc-label" x="' + (cx - 6) + '" y="' + (cy + 18) + '">O</text>';
+  /* 角度の弧 */
+  if (ucAngle > 0 && ucAngle < 360){
+    var ar = 30, large = ucAngle > 180 ? 1 : 0;
+    out += '<path class="uc-arc" d="M ' + ucR1(cx + ar) + ' ' + cy
+      + ' A ' + ar + ' ' + ar + ' 0 ' + large + ' 0 '
+      + ucR1(cx + ar * cos) + ' ' + ucR1(cy - ar * sin) + '"/>';
+    var mid = rad / 2;
+    out += '<text class="uc-plabel" x="' + ucR1(cx + 44 * Math.cos(mid) - 4)
+      + '" y="' + ucR1(cy - 44 * Math.sin(mid) + 5) + '">θ</text>';
+  }
+  /* tan の線分（表示範囲に収まるときだけ。半径の延長との交点まで） */
+  if (!tanUndefined && Math.abs(tan) <= 1.18){
+    var ty = cy - r * tan;
+    out += '<line class="uc-ext" x1="' + ucR1(px) + '" y1="' + ucR1(py)
+      + '" x2="' + tx + '" y2="' + ucR1(ty) + '"/>';
+    out += '<line class="uc-seg-tan" x1="' + tx + '" y1="' + cy + '" x2="' + tx + '" y2="' + ucR1(ty) + '"/>';
+  }
+  /* cos（横）・sin（縦）の線分と射影 */
+  out += '<line class="uc-proj" x1="' + ucR1(px) + '" y1="' + ucR1(py) + '" x2="' + ucR1(px) + '" y2="' + cy + '"/>';
+  out += '<line class="uc-proj" x1="' + ucR1(px) + '" y1="' + ucR1(py) + '" x2="' + cx + '" y2="' + ucR1(py) + '"/>';
+  out += '<line class="uc-seg-cos" x1="' + cx + '" y1="' + cy + '" x2="' + ucR1(px) + '" y2="' + cy + '"/>';
+  out += '<line class="uc-seg-sin" x1="' + ucR1(px) + '" y1="' + cy + '" x2="' + ucR1(px) + '" y2="' + ucR1(py) + '"/>';
+  out += '<line class="uc-radius" x1="' + cx + '" y1="' + cy + '" x2="' + ucR1(px) + '" y2="' + ucR1(py) + '"/>';
+  out += '<circle class="uc-point" cx="' + ucR1(px) + '" cy="' + ucR1(py) + '" r="9"/>';
+  var lx = px + (cos >= 0 ? 13 : -13), anchor = cos >= 0 ? "start" : "end";
+  out += '<text class="uc-plabel" text-anchor="' + anchor + '" x="' + ucR1(lx)
+    + '" y="' + ucR1(py + (sin >= 0 ? -10 : 20)) + '">P</text>';
+  return out;
+}
+function ucPlotX(deg){ return 42 + deg / 360 * 500; } /* グラフ共通：0°→42、360°→542 */
+function ucCurve(fn, yCenter, yScale, yLimit){
+  var d = "", pen = false;
+  for (var deg = 0; deg <= 360; deg += 1){
+    var v = fn(deg * Math.PI / 180);
+    if (!isFinite(v) || Math.abs(v) > yLimit){ pen = false; continue; }
+    d += (pen ? " L " : " M ") + ucR1(ucPlotX(deg)) + " " + ucR1(yCenter - v * yScale);
+    pen = true;
   }
   return d;
 }
-function ucGraphBase(w,h,pad,yMin,yMax,label){
-  var y0=pad+(h-2*pad)*yMax/(yMax-yMin);
-  var x90=pad+(w-2*pad)*90/360, x270=pad+(w-2*pad)*270/360;
-  return '<line x1="'+pad+'" y1="'+y0+'" x2="'+(w-pad)+'" y2="'+y0+'" stroke="var(--line)" stroke-width="1.5"/>'
-    + '<line x1="'+pad+'" y1="'+pad+'" x2="'+pad+'" y2="'+(h-pad)+'" stroke="var(--line)" stroke-width="1.5"/>'
-    + (label==="tan" ? '<line x1="'+x90+'" y1="'+pad+'" x2="'+x90+'" y2="'+(h-pad)+'" stroke="var(--bad)" stroke-dasharray="4 4"/>'
-      + '<line x1="'+x270+'" y1="'+pad+'" x2="'+x270+'" y2="'+(h-pad)+'" stroke="var(--bad)" stroke-dasharray="4 4"/>' : '')
-    + '<text x="'+(pad+2)+'" y="'+(pad+10)+'" font-size="11" font-weight="700" fill="var(--sub)">'+label+'</text>'
-    + '<text x="'+(w-pad-24)+'" y="'+(h-2)+'" font-size="11" fill="var(--sub)">360°</text>';
-}
-function ucDrawGraphs(){
-  var w=320,h=130,pad=18;
-  $("ucGraphSinCos").innerHTML = ucGraphBase(w,h,pad,-1.2,1.2,"sin / cos")
-    + '<path d="'+ucPath(Math.sin,-1.2,1.2,w,h,pad)+'" fill="none" stroke="var(--accent)" stroke-width="2.5"/>'
-    + '<path d="'+ucPath(Math.cos,-1.2,1.2,w,h,pad)+'" fill="none" stroke="var(--good)" stroke-width="2.5"/>'
-    + '<circle id="ucMarkSin" r="5" fill="var(--accent)"/><circle id="ucMarkCos" r="5" fill="var(--good)"/>';
-  var h2=110;
-  $("ucGraphTan").innerHTML = ucGraphBase(w,h2,pad,-3,3,"tan")
-    + '<path d="'+ucPath(Math.tan,-3,3,w,h2,pad)+'" fill="none" stroke="var(--bad)" stroke-width="2.5"/>'
-    + '<circle id="ucMarkTan" r="5" fill="var(--bad)"/>';
-}
-function ucMark(id, deg, v, w, h, pad, yMin, yMax){
-  var el=$(id); if(!el) return;
-  if(!isFinite(v) || v<yMin || v>yMax){ el.setAttribute("visibility","hidden"); return; }
-  el.setAttribute("visibility","visible");
-  el.setAttribute("cx", pad+(w-2*pad)*deg/360);
-  el.setAttribute("cy", pad+(h-2*pad)*(yMax-v)/(yMax-yMin));
-}
-function ucSet(deg){
-  ucDeg = ((Math.round(deg)%360)+360)%360;
-  if(deg===360) ucDeg=360;
-  var rad=ucDeg*Math.PI/180, sn=Math.sin(rad), cs=Math.cos(rad), tn=Math.tan(rad);
-  var sp=UC_SPECIAL[ucDeg];
-  $("ucAngle").textContent = ucDeg+"°"+(sp ? "（"+sp[0]+"）" : "（"+(rad).toFixed(3)+" rad）");
-  $("ucSin").textContent = ucValue(ucDeg, sp?sp[1]:undefined, sn);
-  $("ucCos").textContent = ucValue(ucDeg, sp?sp[2]:undefined, cs);
-  $("ucTan").textContent = (ucDeg===90||ucDeg===270) ? "定義できない" : ucValue(ucDeg, sp?sp[3]:undefined, tn);
-  $("ucSlider").value = ucDeg;
-  document.querySelectorAll("#ucSpecial button").forEach(function(b){
-    b.setAttribute("aria-pressed", +b.getAttribute("data-deg")===ucDeg ? "true" : "false");
+function ucGraphFrame(yCenter, height, yTicks){
+  var out = "";
+  yTicks.forEach(function(t){
+    var y = yCenter - t.v * t.scale;
+    out += '<line class="' + (t.v === 0 ? "uc-axis" : "uc-grid")
+      + '" x1="42" y1="' + ucR1(y) + '" x2="542" y2="' + ucR1(y) + '"/>';
+    out += '<text class="uc-label" text-anchor="end" x="36" y="' + ucR1(y + 4) + '">' + t.label + '</text>';
   });
-  var cx=160, cy=120, r=92, x=cx+r*cs, y=cy-r*sn;
-  $("ucCircle").innerHTML =
-    '<line x1="20" y1="'+cy+'" x2="300" y2="'+cy+'" stroke="var(--line)" stroke-width="1.5"/>'
-    + '<line x1="'+cx+'" y1="12" x2="'+cx+'" y2="228" stroke="var(--line)" stroke-width="1.5"/>'
-    + '<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="none" stroke="var(--accent)" stroke-width="2.5"/>'
-    + '<line x1="'+cx+'" y1="'+cy+'" x2="'+x+'" y2="'+y+'" stroke="var(--ink)" stroke-width="2.5"/>'
-    + '<line x1="'+x+'" y1="'+y+'" x2="'+x+'" y2="'+cy+'" stroke="var(--accent)" stroke-dasharray="4 4"/>'
-    + '<line x1="'+x+'" y1="'+y+'" x2="'+cx+'" y2="'+y+'" stroke="var(--good)" stroke-dasharray="4 4"/>'
-    + '<circle id="ucPoint" cx="'+x+'" cy="'+y+'" r="11" fill="var(--bad)" stroke="var(--card)" stroke-width="3" style="cursor:grab"/>'
-    + '<text x="292" y="'+(cy-6)+'" font-size="12" font-weight="700" fill="var(--sub)">x</text>'
-    + '<text x="'+(cx+6)+'" y="20" font-size="12" font-weight="700" fill="var(--sub)">y</text>';
-  ucMark("ucMarkSin", ucDeg, sn, 320,130,18,-1.2,1.2);
-  ucMark("ucMarkCos", ucDeg, cs, 320,130,18,-1.2,1.2);
-  ucMark("ucMarkTan", ucDeg, tn, 320,110,18,-3,3);
+  [0, 90, 180, 270, 360].forEach(function(deg){
+    var x = ucPlotX(deg);
+    out += '<line class="uc-grid" x1="' + ucR1(x) + '" y1="8" x2="' + ucR1(x)
+      + '" y2="' + (height - 24) + '"/>';
+    out += '<text class="uc-label" text-anchor="middle" x="' + ucR1(x)
+      + '" y="' + (height - 6) + '">' + deg + '°</text>';
+  });
+  return out;
+}
+function ucGraphScSvg(sin, cos){
+  var yC = 86, scale = 62;
+  var out = ucGraphFrame(yC, 190, [
+    {v:1, scale:scale, label:"1"}, {v:0, scale:scale, label:"0"}, {v:-1, scale:scale, label:"−1"}]);
+  out += '<path class="uc-curve-cos" d="' + ucCurve(Math.cos, yC, scale, 1.01) + '"/>';
+  out += '<path class="uc-curve-sin" d="' + ucCurve(Math.sin, yC, scale, 1.01) + '"/>';
+  var x = ucPlotX(ucAngle);
+  out += '<line class="uc-now" x1="' + ucR1(x) + '" y1="8" x2="' + ucR1(x) + '" y2="166"/>';
+  out += '<circle cx="' + ucR1(x) + '" cy="' + ucR1(yC - cos * scale)
+    + '" r="6" style="fill:var(--accent);stroke:var(--card);stroke-width:2"/>';
+  out += '<circle cx="' + ucR1(x) + '" cy="' + ucR1(yC - sin * scale)
+    + '" r="6" style="fill:var(--sin);stroke:var(--card);stroke-width:2"/>';
+  return out;
+}
+function ucGraphTanSvg(tan, tanUndefined){
+  var yC = 70, scale = 58 / 3; /* −3〜3 を上下58pxに */
+  var out = ucGraphFrame(yC, 160, [
+    {v:3, scale:scale, label:"3"}, {v:0, scale:scale, label:"0"}, {v:-3, scale:scale, label:"−3"}]);
+  [90, 270].forEach(function(deg){
+    var x = ucPlotX(deg);
+    out += '<line class="uc-asym" x1="' + ucR1(x) + '" y1="8" x2="' + ucR1(x) + '" y2="136"/>';
+    out += '<text class="uc-asym-label" x="' + ucR1(x + 5) + '" y="20">定義できない</text>';
+  });
+  out += '<path class="uc-curve-tan" d="' + ucCurve(Math.tan, yC, scale, 3) + '"/>';
+  var x = ucPlotX(ucAngle);
+  out += '<line class="uc-now" x1="' + ucR1(x) + '" y1="8" x2="' + ucR1(x) + '" y2="136"/>';
+  if (!tanUndefined){
+    var clamped = Math.max(-3, Math.min(3, tan));
+    out += '<circle cx="' + ucR1(x) + '" cy="' + ucR1(yC - clamped * scale)
+      + '" r="6" style="fill:var(--tan);stroke:var(--card);stroke-width:2"/>';
+  }
+  return out;
+}
+function ucUpdate(){
+  var rad = ucAngle * Math.PI / 180;
+  var sin = Math.sin(rad), cos = Math.cos(rad);
+  var tanUndefined = (ucAngle % 180 === 90);
+  var tan = tanUndefined ? NaN : Math.tan(rad);
+  var exact = UC_EXACT[ucAngle] || null;
+  $("ucAngle").textContent = "θ = " + ucAngle + "°（"
+    + (exact ? exact.rad : ucFmt(rad) + " rad") + "）";
+  $("ucSin").textContent = ucFmt(sin);
+  $("ucCos").textContent = ucFmt(cos);
+  var tanEl = $("ucTan");
+  tanEl.textContent = tanUndefined ? "定義できない" : ucFmt(tan);
+  tanEl.classList.toggle("undefined", tanUndefined);
+  $("ucSinExact").textContent = exact ? "= " + exact.sin : "";
+  $("ucCosExact").textContent = exact ? "= " + exact.cos : "";
+  $("ucTanExact").textContent = (exact && exact.tan) ? "= " + exact.tan : "";
+  $("ucNote").classList.toggle("alert", tanUndefined);
+  var slider = $("ucSlider");
+  if (+slider.value !== ucAngle) slider.value = ucAngle;
+  slider.setAttribute("aria-valuetext", ucAngle + "度");
+  var btns = $("ucSpecial").children;
+  for (var i = 0; i < btns.length; i++){
+    btns[i].setAttribute("aria-pressed",
+      (+btns[i].dataset.deg === ucAngle) ? "true" : "false");
+  }
+  $("ucCircle").innerHTML = ucCircleSvg(rad, sin, cos, tan, tanUndefined);
+  $("ucCircle").setAttribute("aria-label",
+    "単位円。θは" + ucAngle + "度、点Pの座標は cos θ が" + ucFmt(cos)
+    + "、sin θ が" + ucFmt(sin));
+  $("ucGraphSC").innerHTML = ucGraphScSvg(sin, cos);
+  $("ucGraphTan").innerHTML = ucGraphTanSvg(tan, tanUndefined);
+}
+function ucSetAngle(deg){
+  ucAngle = Math.max(0, Math.min(360, Math.round(deg)));
+  ucUpdate();
 }
 (function ucInit(){
-  var box=$("ucSpecial");
-  [0,30,45,60,90,120,135,150,180,210,225,240,270,300,315,330].forEach(function(deg){
-    var b=document.createElement("button");
-    b.type="button"; b.textContent=deg+"°"; b.setAttribute("data-deg",deg);
-    b.setAttribute("aria-pressed","false");
-    b.addEventListener("click",function(){ ucSet(deg); });
-    box.appendChild(b);
+  var box = $("ucSpecial");
+  UC_SPECIAL.forEach(function(deg){
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.dataset.deg = deg;
+    btn.textContent = deg + "°";
+    btn.setAttribute("aria-pressed", "false");
+    btn.setAttribute("aria-label", "角度を" + deg + "度にする");
+    btn.addEventListener("click", function(){ ucSetAngle(deg); });
+    box.appendChild(btn);
   });
-  $("ucSlider").addEventListener("input",function(){ ucSet(+this.value); });
-  var dragging=false;
-  function fromEvent(ev){
-    var rect=$("ucCircle").getBoundingClientRect();
-    var x=(ev.clientX-rect.left)/rect.width*320-160;
-    var y=120-(ev.clientY-rect.top)/rect.height*240;
-    ucSet(Math.atan2(y,x)*180/Math.PI);
+  $("ucSlider").addEventListener("input", function(){ ucSetAngle(+this.value); });
+  $("ucToggle").addEventListener("click", function(){
+    ucOpen = !ucOpen;
+    $("ucBody").hidden = !ucOpen;
+    this.setAttribute("aria-expanded", ucOpen ? "true" : "false");
+    $("ucChevron").textContent = ucOpen ? "▾" : "▸";
+    if (ucOpen) ucUpdate();
+  });
+  var svg = $("ucCircle"), dragging = false;
+  function angleFromEvent(e){
+    var rect = svg.getBoundingClientRect();
+    var x = (e.clientX - rect.left) / rect.width * 260;
+    var y = (e.clientY - rect.top) / rect.height * 260;
+    var deg = Math.atan2(130 - y, x - 122) * 180 / Math.PI;
+    if (deg < 0) deg += 360;
+    ucSetAngle(deg);
   }
-  $("ucCircle").addEventListener("pointerdown",function(ev){ dragging=true; this.setPointerCapture(ev.pointerId); fromEvent(ev); });
-  $("ucCircle").addEventListener("pointermove",function(ev){ if(dragging) fromEvent(ev); });
-  $("ucCircle").addEventListener("pointerup",function(){ dragging=false; });
-  $("ucCircle").addEventListener("pointercancel",function(){ dragging=false; });
-  ucDrawGraphs();
-  ucSet(60);
+  svg.addEventListener("pointerdown", function(e){
+    dragging = true;
+    if (svg.setPointerCapture) svg.setPointerCapture(e.pointerId);
+    angleFromEvent(e);
+    e.preventDefault();
+  });
+  svg.addEventListener("pointermove", function(e){
+    if (dragging) angleFromEvent(e);
+  });
+  ["pointerup", "pointercancel"].forEach(function(type){
+    svg.addEventListener(type, function(){ dragging = false; });
+  });
+  ucUpdate();
 })();
 
 function render(){
-  $("unitCircleBox").hidden = !(!randomMode && !reviewKind && SUBJECTS[viewSubject].name === "数学Ⅱ");
   var date = dateOfDay(viewN);
   $("todayLabel").innerHTML = "<b>" + fmtDate(dateOfDay(todayN)) + "</b> の問題";
   $("qViewing").textContent = (viewN === todayN)
@@ -2597,6 +2836,8 @@ function render(){
   var weakReasonEl = $("weakReason");
   weakReasonEl.hidden = !(reviewKind === "weak" && weakReason);
   weakReasonEl.textContent = weakReasonEl.hidden ? "" : weakReason;
+  /* 単位円スライダーは数学Ⅱの教科別表示のときだけ、問題の上に出す */
+  $("unitCircle").hidden = !!randomMode || !!reviewKind || subject.name !== "数学Ⅱ";
   var visibleItems = [], hiddenCount = 0;
   items.forEach(function(item, idx){
     if (isHiddenCorrect(item)) hiddenCount++;
