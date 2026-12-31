@@ -40,11 +40,12 @@
   .lead{color:var(--sub);font-size:14.5px;margin:0 0 14px}
   .lead details{display:inline}
   .lead summary{display:inline;color:var(--accent);font-weight:700;cursor:pointer;padding:6px 2px}
+  .count-row{display:flex;gap:8px;margin:0 0 12px}
+  .count-btn{flex:1;background:var(--card);color:var(--ink);border:1.5px solid var(--line);border-radius:12px;
+    font:inherit;font-weight:700;font-size:14px;padding:8px 2px;min-height:44px;cursor:pointer}
+  .count-btn b{font-family:"Zen Maru Gothic",sans-serif;font-size:18px;font-weight:900;color:var(--accent)}
   .date{font-weight:700;font-size:15px;color:var(--sub)}
   .date b{color:var(--ink);font-size:17px}
-  .read-status{display:flex;gap:8px;margin:0 0 12px}
-  .read-status button{flex:1;background:var(--card);color:var(--accent);border:1.5px solid var(--line);border-radius:12px;
-    font:inherit;font-weight:900;font-size:14px;padding:8px 4px;min-height:44px;cursor:pointer}
   .tabbar{position:sticky;top:0;z-index:30;background:var(--bg);padding:10px 0 12px;border-bottom:1px solid var(--line)}
   .tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
   .tab{background:var(--card);color:var(--ink);border:1.5px solid var(--line);border-radius:14px;
@@ -124,12 +125,11 @@
   <div class="date" id="todayLine"></div>
   <h1>朝刊の活用術ナレッジ</h1>
   <p class="lead">朝刊の読み物3本（AI活用術・GitHub無料活用・Claude活用）をためて、後から探して見返せます。
-    <details><summary>くわしく</summary><span> 毎朝の朝刊で届く読み物だけを日付ごとに蓄積しています。見出しをタップすると本文が開き、出典リンクと関連記事も見られます。お気に入り・既読・後で読むは記事ごとの印としてこの端末に保存され、一覧の絞り込みにも使えます。テーマ別では、記事に付けたタグごとに横断して読めます。未読の記事は本文を開くと既読になり、「後で読む」を付けた記事は開いても後で読むのまま残ります。</span></details>
+    <details><summary>くわしく</summary><span> 毎朝の朝刊で届く読み物だけを日付ごとに蓄積しています。見出しをタップすると本文が開き、出典リンクと関連記事も見られます。お気に入り・既読・後で読むは記事ごとの印としてこの端末に保存され、一覧の絞り込みにも使えます。テーマ別では、記事に付けたタグごとに横断して読めます。未読の記事は本文を開くと既読になり、後で読むは開いても残ります。既読と後で読むは同時には付きません。</span></details>
   </p>
-
-  <div class="read-status" aria-label="未読と後で読むの件数">
-    <button id="unreadCountBtn" type="button">未読 0件</button>
-    <button id="laterCountBtn" type="button">後で読む 0件</button>
+  <div class="count-row" aria-label="未読と後で読むの件数">
+    <button class="count-btn" id="countUnreadBtn">未読 <b id="countUnread">0</b>件</button>
+    <button class="count-btn" id="countLaterBtn">後で読む <b id="countLater">0</b>件</button>
   </div>
 
   <div class="tabbar">
@@ -208,6 +208,45 @@
    新しい記事は配列の先頭に足す（表示は日付順に並び替える）。
    ============================================================ */
 var ARTICLES = [
+  {
+    id:"2027-01-01-ai", date:"2027-01-01", category:"AI活用術",
+    title:"AIの答えを信じる前に置く小さな検証ゲート",
+    summary:"AIの答えは滑らかでも正しいとは限らないため、結論・根拠・不確かな点を分け、数字や日付、リンクなど行動に影響するものだけ一次情報で確かめる小さな検証ゲートの置き方。",
+    body:[
+      "AIに調べものや文章作成、コードのたたき台を任せると、答えがとても滑らかに返ってきます。滑らかさは正しさとは別で、出典が実在しない、日付がずれている、条件を一つ落としている、といった間違いも同じ滑らかさで出てきます。ここで役に立つのが、「生成」と「検証」を分けて、答えを受け取る前に小さな検証ゲートを置く考え方です。アメリカのNIST（国立標準技術研究所）は、生成AI向けのリスク管理プロファイル「NIST AI 600-1」を2024年7月に公開し、生成AI特有のリスクとして、もっともらしい誤情報（コンファビュレーション）、情報の完全性、プライバシー、知的財産などを挙げています。組織向けの文書ですが、考え方は個人利用にも縮めて使えます。",
+      "縮め方はシンプルです。まず、AIに答えを出させるとき、結論だけでなく「根拠」と「不確かな点」を分けて書かせます。たとえば「結論／根拠として使った情報／確認できていないこと」の3欄に分けると、後で確かめる場所がはっきりします。次に、数字・日付・固有名詞・リンクは、一次情報で1つずつ照合します。全部を疑う必要はなく、行動に影響するものだけを確かめるのが続けるコツです。料金や発売日、申込期限のような「間違えると困るもの」を優先してください。",
+      "もう一つのゲートは、反例を探させることです。「この結論が間違いだとしたら、どこが一番怪しいか」「反対の立場なら何を指摘するか」と聞くと、AI自身に弱点を列挙させられます。ただし、反例探しもAIの生成物なので、それ自体を事実として受け取らず、確認の手がかりとして使うのが安全です。コードなら、テストや型チェック、実際に動かすことが検証ゲートになります。文章なら、出典リンクを開いて該当箇所があるかを見ることです。",
+      "今日から試せる手順はこうです。1）依頼文の最後に「根拠と不確かな点を分けて書いてください」を足す。2）返ってきた答えの中で、数字・日付・名前・リンクに印を付ける。3）印の付いたものだけ一次情報で確かめる。4）確かめられなかったものは「未確認」と明記して残す。先回りの注意点として、AIが付けた出典リンクは、実在しても内容が主張を支えていないことがあります。リンクがあることと、根拠になっていることは分けて見てください。この小さなゲートがあるだけで、AIの速さを使いながら、間違いをそのまま持ち込む事故をかなり減らせます。"
+    ],
+    tags:["評価","プロンプト","手順"],
+    source:{label:"NIST AI 600-1 Generative AI Profile", url:"https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-generative-artificial-intelligence"}
+  },
+  {
+    id:"2027-01-01-github", date:"2027-01-01", category:"GitHub無料活用",
+    title:"Dependabotで依存関係を見守る",
+    summary:"GitHub Freeでも使えるDependabotで、脆弱性のある依存関係のアラートと、dependabot.ymlによるバージョン更新プルリクエストを使い分け、個人開発の保守を楽にする方法。",
+    body:[
+      "自分の小さなアプリやサイトでも、使っているライブラリやGitHub Actionsのバージョンは少しずつ古くなります。手で全部を追うのは大変ですが、GitHubのDependabotを使うと、依存関係の更新や、脆弱性が見つかった依存関係のアラートを、GitHub側で見守ってもらえます。GitHub FreeでもDependabotアラートは含まれていて、個人アカウントで利用できます。公開リポジトリでも非公開リポジトリでも使えるのが、個人開発にはありがたいところです。",
+      "Dependabotには大きく2つの顔があります。一つは「アラート」で、依存関係グラフとGitHub Advisory Databaseを照合し、脆弱性のある依存関係が見つかると知らせてくれます。もう一つは「バージョン更新」で、`.github/dependabot.yml` という設定ファイルを置くと、新しいバージョンが出たときに、更新用のプルリクエストを自動で作ってくれます。アラートは「危ないものが混ざっていないか」、バージョン更新は「古くなっていないか」を見るもの、と分けると分かりやすいです。",
+      "試し方は、まず対象リポジトリで依存関係グラフとDependabotアラートを有効にすることから始めます。次に、バージョン更新を使いたい場合は `.github/dependabot.yml` を作り、`version: 2` と、監視したいパッケージエコシステム（npm、pip、github-actionsなど）、場所、確認の頻度（daily／weekly／monthly）を書きます。個人の小さなプロジェクトなら weekly で十分なことが多く、プルリクエストが増えすぎて埋もれるのを防げます。GitHub Actions自体の更新も対象にできるので、ワークフローで使っているアクションのバージョン追従にも使えます。",
+      "先回りの注意点は3つあります。1つ目は、Dependabotのプルリクエストは自動でマージせず、テストが通るかを見てから取り込むことです。メジャーバージョン更新では破壊的変更が含まれることがあります。2つ目は、公開リポジトリでは設定ファイルやプルリクエストも公開されるので、秘密情報を設定に書かないことです。プライベートレジストリの認証情報が必要な場合は、公式ドキュメントの手順で安全に扱ってください。3つ目は、アラートが来ないことが「安全の証明」ではないことです。依存関係グラフに載っていないものは対象外になるため、まずはマニフェストやロックファイルが正しく置かれているかを確認してください。無料でここまで見守ってもらえるのは、個人開発の保守をかなり楽にしてくれます。"
+    ],
+    tags:["Dependabot","セキュリティ","自動化"],
+    source:{label:"GitHub Docs「Configuring Dependabot alerts」", url:"https://docs.github.com/en/code-security/how-tos/secure-your-supply-chain/secure-your-dependencies/configure-dependabot-alerts"}
+  },
+  {
+    id:"2027-01-01-claude", date:"2027-01-01", category:"Claude活用",
+    title:"Claude CodeのOutput Stylesで返答の形を切り替える",
+    summary:"Claude CodeのOutput Stylesで、ConciseやExplanatoryなどの返答の形を切り替えたり、自分用の型をMarkdownで作ったりして、毎回の依頼文を短くする方法。",
+    body:[
+      "Claude Codeには「Output Styles（出力スタイル）」という仕組みがあります。これは、セッション中のすべての返答について、Claudeの役割・口調・返答の形式を決める指示のセットです。毎回「短く答えて」「理由も説明して」と書き直す代わりに、スタイルとして一度選んでおく形です。公式ドキュメントでは、既定のDefaultに加えて、Proactive、Concise、Explanatory、Learningの4つの組み込みスタイルが紹介されています。",
+      "それぞれの性格はかなり違います。Proactiveは、日常的な判断で止まらず、合理的な前提を置いて作業を進めるスタイルです。Conciseは、結果を先に書き、前置きや経過説明、まとめを省くスタイルで、返答が長く感じるときに向いています。Explanatoryは、コードの選択理由を短い「Insight」ブロックで添えるスタイルで、新しいコードベースを理解しながら進めたいときに役立ちます。Learningは、Insightに加えて、小さなコードの一部を自分で書く形にしてくれるので、手を動かしながら覚えたい人向けです。プライベートで小さなアプリを作るときは、普段はConcise、仕組みを理解したい日はExplanatory、という使い分けがしっくりきそうです。",
+      "切り替え方は、セッションで `/output-style concise` のように実行するか、`/config` のメニューでOutput styleを選ぶ方法があります。選択はプロジェクトの `.claude/settings.local.json` に保存されます。自分用のスタイルを作ることもでき、Markdownファイルに指示を書いて、`~/.claude/output-styles/`（全プロジェクト共通）や `.claude/output-styles/`（そのプロジェクト用）に置きます。たとえば「結論を先に1行、次に理由、最後に確認事項」のような自分の型をスタイル化しておくと、毎回の依頼文が短くなります。",
+      "先回りの注意点として、出力スタイルは指示であって、「必ず起きる／絶対に起きない」を保証する仕組みではありません。公式ドキュメントもその点をはっきり書いています。必ず実行させたい処理はhooks、プロジェクトの前提や約束はCLAUDE.md、返答の形はOutput Styles、と役割を分けると混乱しません。また、コマンドやメニューの利用にはClaude Codeのバージョン条件がある場合があるので、見つからないときはまず更新を確認してください。料金や利用枠そのものが変わる機能ではありませんが、ExplanatoryやLearningは返答が長くなりやすい分、トークン消費も増えやすい点は頭に置いておくとよいです。"
+    ],
+    tags:["Claude Code","Output Styles","手順"],
+    source:{label:"Claude Code Docs「Output styles」", url:"https://code.claude.com/docs/en/output-styles"}
+  },
   {
     id:"2026-12-31-ai", date:"2026-12-31", category:"AI活用術",
     title:"長い資料をAIに渡すときは、資料を先に、質問を最後に",
@@ -818,19 +857,7 @@ var IDB_KEY = "state-v1";
 var reconciled = false;
 var explicitEmptyAt = 0;
 
-function emptyState(){ return {marks:{}, lastExport:null, updatedAt:0, readSeededAt:null}; }
-var READ_SEED_BEFORE = "2026-12-31";
-function seedReadMarks(target){
-  if(!target || target.readSeededAt) return false;
-  ARTICLES.forEach(function(a){
-    if(a.date >= READ_SEED_BEFORE) return;
-    var m = target.marks[a.id] || {fav:false, read:false, later:false};
-    if(!m.later) m.read = true;
-    if(m.fav || m.read || m.later) target.marks[a.id] = m;
-  });
-  target.readSeededAt = new Date().toISOString();
-  return true;
-}
+function emptyState(){ return {marks:{}, lastExport:null, updatedAt:0, readBaselineApplied:false}; }
 function normalizeState(raw){
   if(!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
   var src = raw;
@@ -841,15 +868,32 @@ function normalizeState(raw){
   Object.keys(marks).forEach(function(id){
     var m = marks[id];
     if(m && typeof m === "object"){
-      var c = {fav:!!m.fav, read:!!m.read && !m.later, later:!!m.later};
+      var c = {fav:!!m.fav, read:!!m.read, later:!!m.later};
+      if(c.later) c.read = false;
       if(c.fav || c.read || c.later) clean[id] = c;
     }
   });
   return {marks:clean, lastExport:src.lastExport || null,
           updatedAt:(typeof src.updatedAt === "number") ? src.updatedAt : 0,
-          readSeededAt:src.readSeededAt || null};
+          readBaselineApplied:!!src.readBaselineApplied};
 }
-function isEmptyState(s){ return !s || Object.keys(s.marks).length === 0; }
+function isEmptyState(s){
+  return !s || (Object.keys(s.marks).length === 0 && !s.readBaselineApplied);
+}
+/* 2026-12-31分から未読として追う。初回だけ、それより前の記事へ既読を付ける
+   （後で読む・お気に入りは残す）。適用済みかどうかは記録に残し、二度と付け直さない。 */
+var READ_BASELINE_DATE = "2026-12-31";
+function applyReadBaseline(){
+  if(state.readBaselineApplied) return false;
+  ARTICLES.forEach(function(a){
+    if(a.date >= READ_BASELINE_DATE) return;
+    var m = state.marks[a.id] || {fav:false, read:false, later:false};
+    if(m.later) m.read = false; else m.read = true;
+    state.marks[a.id] = m;
+  });
+  state.readBaselineApplied = true;
+  return true;
+}
 function stateCount(s){ return s ? Object.keys(s.marks).length : 0; }
 function pickBest(candidates){
   var list = candidates.filter(Boolean);
@@ -873,6 +917,7 @@ function loadInitialState(){
   return pickBest([readLSState(LS_KEY), readLSState(LS_BACKUP_KEY)]) || emptyState();
 }
 var state = loadInitialState();
+applyReadBaseline();
 function writeLSState(s){
   try{
     var text = JSON.stringify(s);
@@ -941,25 +986,27 @@ function reconcileStorage(){
     reconciled = true;
     if(winner && !isEmptyState(winner)){
       if(isEmptyState(state)){
-        if(explicitEmptyAt > (winner.updatedAt||0)){ persistState(state,{allowEmpty:true,forceIDB:true}); return; }
+        if(explicitEmptyAt > (winner.updatedAt||0)){
+          state.readBaselineApplied = true;
+          persistState(state,{allowEmpty:true,forceIDB:true});
+          renderAll();
+          return;
+        }
         state = winner;
       }else if((winner.updatedAt||0) > (state.updatedAt||0)){
         state = winner;
       }
-      if(seedReadMarks(state)) state.updatedAt = Date.now();
-      writeLSState(state);
-      idbPutState(state);
-      renderAll();
-    }else{
-      if(seedReadMarks(state)) saveState(true, true);
-      else if(!isEmptyState(state)){ writeLSState(state); idbPutState(state); }
-      renderAll();
     }
+    if(applyReadBaseline()) state.updatedAt = Date.now();
+    writeLSState(state);
+    idbPutState(state);
+    renderAll();
   });
 }
 
 /* ---- 表示 ---- */
 var expanded = {};
+var readExempt = {}; /* 開いて自動で既読になった記事を、閉じるまで絞り込み一覧に残す */
 var openThemes = {};
 var filterCat = "";
 var filterMark = "";
@@ -969,6 +1016,24 @@ var sorted = ARTICLES.slice().sort(function(a,b){
 });
 function byId(id){ for(var i=0;i<ARTICLES.length;i++) if(ARTICLES[i].id===id) return ARTICLES[i]; return null; }
 function markOf(id){ return state.marks[id] || {fav:false, read:false, later:false}; }
+function autoMarkRead(id){
+  var m = markOf(id);
+  if(m.read || m.later) return false; /* 後で読むは開いても残す */
+  m.read = true;
+  state.marks[id] = m;
+  readExempt[id] = true;
+  saveState(true);
+  return true;
+}
+function renderCounts(){
+  var unread = 0, later = 0;
+  ARTICLES.forEach(function(a){
+    var m = markOf(a.id);
+    if(m.later) later++; else if(!m.read) unread++;
+  });
+  document.getElementById("countUnread").textContent = unread;
+  document.getElementById("countLater").textContent = later;
+}
 function fmtDate(iso){
   var p = iso.split("-");
   var d = new Date(+p[0], +p[1]-1, +p[2]);
@@ -1035,10 +1100,12 @@ function renderList(){
     if(filterCat && a.category !== filterCat) return false;
     if(tag && a.tags.indexOf(tag) < 0) return false;
     var m = markOf(a.id);
-    if(filterMark === "fav" && !m.fav) return false;
-    if(filterMark === "later" && !m.later) return false;
-    if(filterMark === "unread" && (m.read || m.later)) return false;
-    if(filterMark === "read" && !m.read) return false;
+    if(!(expanded[a.id] && readExempt[a.id])){
+      if(filterMark === "fav" && !m.fav) return false;
+      if(filterMark === "later" && !m.later) return false;
+      if(filterMark === "unread" && (m.read || m.later)) return false;
+      if(filterMark === "read" && !m.read) return false;
+    }
     if(q){
       var hay = (a.title+" "+a.summary+" "+a.body.join(" ")+" "+a.tags.join(" ")+" "+a.category+" "+a.date).toLowerCase();
       if(hay.indexOf(q) < 0) return false;
@@ -1073,27 +1140,15 @@ function renderTheme(){
     return html + '</div>';
   }).join("");
 }
-function markCounts(){
-  var counts = {fav:0, read:0, later:0, unread:0};
-  ARTICLES.forEach(function(a){
-    var m = markOf(a.id);
-    if(m.fav) counts.fav++;
-    if(m.read) counts.read++;
-    else if(m.later) counts.later++;
-    else counts.unread++;
-  });
-  return counts;
-}
-function renderReadStatus(){
-  var counts = markCounts();
-  document.getElementById("unreadCountBtn").textContent = "未読 "+counts.unread+"件";
-  document.getElementById("laterCountBtn").textContent = "後で読む "+counts.later+"件";
-}
 function renderSettings(){
-  var counts = markCounts();
-  document.getElementById("statFav").textContent = counts.fav;
-  document.getElementById("statRead").textContent = counts.read;
-  document.getElementById("statLater").textContent = counts.later;
+  var fav=0, read=0, later=0;
+  Object.keys(state.marks).forEach(function(id){
+    var m = state.marks[id];
+    if(m.fav) fav++; if(m.read) read++; if(m.later) later++;
+  });
+  document.getElementById("statFav").textContent = fav;
+  document.getElementById("statRead").textContent = read;
+  document.getElementById("statLater").textContent = later;
   document.getElementById("statTotal").textContent = ARTICLES.length;
   var note = document.getElementById("exportNote");
   if(state.lastExport){
@@ -1103,14 +1158,7 @@ function renderSettings(){
     note.textContent = "まだ書き出していません。端末を変えるときのために、たまに書き出しておくと安心です。";
   }
 }
-function renderAll(){ renderReadStatus(); renderLatest(); renderList(); renderTheme(); renderSettings(); }
-function markReadOnOpen(id){
-  var m = markOf(id);
-  if(m.read || m.later) return;
-  m.read = true;
-  state.marks[id] = m;
-  saveState(true);
-}
+function renderAll(){ renderCounts(); renderLatest(); renderList(); renderTheme(); renderSettings(); }
 
 function switchPage(name){
   ["latest","list","theme","settings"].forEach(function(p){
@@ -1120,16 +1168,24 @@ function switchPage(name){
   window.scrollTo(0,0);
 }
 function openArticle(id){
-  markReadOnOpen(id);
   expanded[id] = true;
+  autoMarkRead(id);
   filterCat = ""; filterMark = "";
   document.getElementById("searchInput").value = "";
   document.getElementById("tagSelect").value = "";
   syncChips();
   renderAll();
   switchPage("list");
-  var el = document.getElementById("card-"+id);
+  var el = document.querySelector('#articleList [id="card-'+id+'"]');
   if(el) el.scrollIntoView({behavior:"smooth", block:"start"});
+}
+function goMarkFilter(v){
+  filterCat = ""; filterMark = v; readExempt = {};
+  document.getElementById("searchInput").value = "";
+  document.getElementById("tagSelect").value = "";
+  syncChips();
+  renderList();
+  switchPage("list");
 }
 function syncChips(){
   document.querySelectorAll("#catChips .chip").forEach(function(c){
@@ -1146,17 +1202,18 @@ document.addEventListener("click", function(ev){
   if(t.hasAttribute("data-toggle")){
     var id = t.getAttribute("data-toggle");
     expanded[id] = !expanded[id];
-    if(expanded[id]) markReadOnOpen(id);
-    renderAll();
+    if(expanded[id]) autoMarkRead(id); else delete readExempt[id];
+    renderCounts(); renderLatest(); renderList(); renderSettings();
   }else if(t.hasAttribute("data-mark")){
     var mid = t.getAttribute("data-id"), key = t.getAttribute("data-mark");
     var m = markOf(mid);
     m[key] = !m[key];
     if(key === "read" && m.read) m.later = false;
     if(key === "later" && m.later) m.read = false;
+    delete readExempt[mid];
     if(m.fav || m.read || m.later) state.marks[mid] = m; else delete state.marks[mid];
     saveState(true);
-    renderAll();
+    renderCounts(); renderLatest(); renderList(); renderSettings();
   }else if(t.hasAttribute("data-open")){
     openArticle(t.getAttribute("data-open"));
   }else if(t.hasAttribute("data-tag")){
@@ -1173,16 +1230,8 @@ document.addEventListener("click", function(ev){
 ["latest","list","theme","settings"].forEach(function(p){
   document.getElementById("tab-"+p).onclick = function(){ switchPage(p); };
 });
-function showMarkList(mark){
-  filterCat = ""; filterMark = mark;
-  document.getElementById("searchInput").value = "";
-  document.getElementById("tagSelect").value = "";
-  syncChips();
-  renderAll();
-  switchPage("list");
-}
-document.getElementById("unreadCountBtn").onclick = function(){ showMarkList("unread"); };
-document.getElementById("laterCountBtn").onclick = function(){ showMarkList("later"); };
+document.getElementById("countUnreadBtn").onclick = function(){ goMarkFilter("unread"); };
+document.getElementById("countLaterBtn").onclick = function(){ goMarkFilter("later"); };
 document.getElementById("searchInput").addEventListener("input", renderList);
 document.getElementById("tagSelect").addEventListener("change", renderList);
 
@@ -1191,7 +1240,7 @@ document.getElementById("exportBtn").onclick = function(){
   var now = new Date();
   var pad = function(n){ return (n<10?"0":"")+n; };
   var fname = "chokan-knowledge-records-"+now.getFullYear()+pad(now.getMonth()+1)+pad(now.getDate())+".json";
-  var payload = {app:"zhao-kan-nohuo-yong-shu-naretuzi", version:1, exportedAt:now.toISOString(), marks:state.marks, readSeededAt:state.readSeededAt};
+  var payload = {app:"zhao-kan-nohuo-yong-shu-naretuzi", version:1, exportedAt:now.toISOString(), marks:state.marks, readBaselineApplied:!!state.readBaselineApplied};
   var text = JSON.stringify(payload,null,2);
   function markExported(){
     state.lastExport = new Date().toISOString(); saveState();
@@ -1228,7 +1277,6 @@ document.getElementById("importFile").addEventListener("change", function(ev){
       var data = JSON.parse(text);
       var norm = normalizeState(data);
       if(!norm) throw new Error("bad");
-      seedReadMarks(norm);
       pendingImport = norm;
       document.getElementById("importSummary").textContent =
         "印の記録 "+Object.keys(norm.marks).length+"件を読み込みます。今の記録は置き換えられます。よろしいですか？";
@@ -1241,7 +1289,8 @@ document.getElementById("importFile").addEventListener("change", function(ev){
 document.getElementById("importYes").onclick = function(){
   if(!pendingImport) return;
   state.marks = pendingImport.marks;
-  state.readSeededAt = pendingImport.readSeededAt || null;
+  state.readBaselineApplied = !!pendingImport.readBaselineApplied;
+  applyReadBaseline();
   if(pendingImport.lastExport) state.lastExport = pendingImport.lastExport;
   saveState(true, true); pendingImport = null;
   document.getElementById("importConfirm").hidden = true;
@@ -1282,7 +1331,7 @@ document.getElementById("importNo").onclick = function(){
     b.className = "chip"; b.textContent = x.label;
     b.setAttribute("data-markfilter", x.v);
     b.setAttribute("aria-pressed", x.v === filterMark ? "true" : "false");
-    b.onclick = function(){ filterMark = x.v; syncChips(); renderList(); };
+    b.onclick = function(){ filterMark = x.v; readExempt = {}; syncChips(); renderList(); };
     markBox.appendChild(b);
   });
   renderAll();
